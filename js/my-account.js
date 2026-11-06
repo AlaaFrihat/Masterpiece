@@ -16,22 +16,19 @@
     }
   };
 
-  // Ensure an active consumer session exists; fallback to demo consumer if none set
+  // Ensure an active consumer session exists; redirect to login if not authenticated
   let session = read(SESSION_KEY);
   if (!session || !session.email) {
-    session = {
-      email: "demo@agrismart.com",
-      name: "Agrismart Demo",
-      accountType: "personal",
-    };
-    try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    } catch {}
+    const isSub = location.pathname.includes("/customer/");
+    const loginUrl = isSub ? "../auth/login.html" : "auth/login.html";
+    location.replace(`${loginUrl}?required=1&returnTo=${encodeURIComponent(location.pathname)}`);
+    return;
   }
 
   // If a business/merchant account is logged in, redirect them to the merchant profile
   if (session?.accountType === "business") {
-    location.replace("merchant-account.html");
+    const isSub = location.pathname.includes("/customer/");
+    location.replace(isSub ? "../merchant/account.html" : "merchant-account.html");
     return;
   }
 
@@ -725,7 +722,8 @@
             ? "تم تسجيل خروجك بنجاح."
             : "You have signed out successfully.",
         );
-        location.href = "index.html";
+        const isSub = location.pathname.includes("/customer/");
+        location.href = isSub ? "../index.html" : "index.html";
       });
     }
 
@@ -1021,7 +1019,10 @@
         try {
           let seedUsers = [];
           try {
-            const response = await fetch("data/users.json", {
+            const usersDataUrl = location.pathname.includes("/customer/") || location.pathname.includes("/admin/") || location.pathname.includes("/merchant/")
+              ? "../data/users.json"
+              : "data/users.json";
+            const response = await fetch(usersDataUrl, {
               cache: "no-store",
             });
             if (response.ok) seedUsers = await response.json();

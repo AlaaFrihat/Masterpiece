@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html>
+<body>
+<script>
+  localStorage.setItem('agrismartAdminSession', JSON.stringify({
+    name: 'Alaa Frihat',
+    email: 'alaafrihat52@gmail.com',
+    role: 'admin',
+    title: 'Botanical Operations Director'
+  }));
+
+  const sampleTickets = [
+    {
+      id: "TKT-2026-3237",
+      subject: "dsasd",
+      message: "asds",
+      department: "Courier & Driver Dispatch",
+      departmentAr: "Ù…Ù†Ø¯ÙˆØ¨Ùˆ Ø§Ù„ØªÙˆØµÙŠÙ„ ÙˆØ§Ø³ØªÙ„Ø§Ù… Ø§Ù„Ø´ØªÙ„Ø§Øª",
+      priority: "normal",
+      status: "open",
+      date: "Today, 03:31 PM",
+      dateAr: "Ø§Ù„ÙŠÙˆÙ…ØŒ 03:31 PM",
+      merchantName: "Rawabi Jerash Greenhouses",
+      merchantNameAr: "Ù…Ø´ØªÙ„ Ø±ÙˆØ§Ø¨ÙŠ Ø¬Ø±Ø´"
+    },
+    {
+      id: "TKT-2026-8239",
+      subject: "saasd",
+      message: "dasdd",
+      department: "Courier & Driver Dispatch",
+      departmentAr: "Ù…Ù†Ø¯ÙˆØ¨Ùˆ Ø§Ù„ØªÙˆØµÙŠÙ„ ÙˆØ§Ø³ØªÙ„Ø§Ù… Ø§Ù„Ø´ØªÙ„Ø§Øª",
+      priority: "normal",
+      status: "open",
+      date: "Today, 03:31 PM",
+      dateAr: "Ø§Ù„ÙŠÙˆÙ…ØŒ 03:31 PM",
+      merchantName: "Rawabi Jerash Greenhouses",
+      merchantNameAr: "Ù…Ø´ØªÙ„ Ø±ÙˆØ§Ø¨ÙŠ Ø¬Ø±Ø´"
+    },
+    {
+      id: "TKT-2026-0849",
+      subject: "Driver Crate Exchange at Greenhouse Gate",
+      message: "Driver arrived without insulated horticultural carriers for delicate orchids. Requested dispatch support.",
+      department: "Courier & Driver Dispatch",
+      departmentAr: "Ù…Ù†Ø¯ÙˆØ¨Ùˆ Ø§Ù„ØªÙˆØµÙŠÙ„ ÙˆØ§Ø³ØªÙ„Ø§Ù… Ø§Ù„Ø´ØªÙ„Ø§Øª",
+      priority: "high",
+      status: "open",
+      date: "Today, 10:15 AM",
+      dateAr: "Ø§Ù„ÙŠÙˆÙ…ØŒ 10:15 Øµ",
+      orderId: "#AG-M804",
+      merchantName: "Petra Heritage Wild Flora",
+      merchantNameAr: "Ù…Ø´ØªÙ„ Ø§Ù„Ø¨ØªØ±Ø§Ø¡ Ù„Ù„Ù†Ø¨Ø§ØªØ§Øª Ø§Ù„Ø¨Ø±ÙŠØ©"
+    }
+  ];
+  localStorage.setItem('agrismartMerchantTickets', JSON.stringify(sampleTickets));
+
+  // Redirect to customers.html and filter to merchant tickets
+  location.href = '../admin/customers.html';
+</script>
+</body>
+</html>

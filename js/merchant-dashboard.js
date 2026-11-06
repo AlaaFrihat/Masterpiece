@@ -224,7 +224,8 @@
     })();
 
     if (!session) {
-      location.replace("login.html?required=1");
+      const isSub = location.pathname.includes("/merchant/");
+      location.replace(isSub ? "../auth/login.html?required=1" : "auth/login.html?required=1");
       return;
     }
 
@@ -656,7 +657,7 @@
                   <span style="color:var(--m-text-muted);font-size:0.85rem;">—</span>
                 `
                 }
-                <a href="merchant-invoice.html?id=${encodeURIComponent(order.id)}" class="btn-icon-sm" title="${isArabic() ? "طباعة بوليصة التجهيز والشحن" : "Print Packing Slip"}" style="text-decoration:none;display:inline-flex;">
+                <a href="${location.pathname.includes('/merchant/') ? 'invoice.html' : 'merchant/invoice.html'}?id=${encodeURIComponent(order.id)}" class="btn-icon-sm" title="${isArabic() ? "طباعة بوليصة التجهيز والشحن" : "Print Packing Slip"}" style="text-decoration:none;display:inline-flex;">
                   📄
                 </a>
                 ${
@@ -1091,5 +1092,347 @@
     };
     window.addEventListener("agrismart:languagechange", handleLanguageChange);
     document.addEventListener("agrismart:languagechange", handleLanguageChange);
+  // ══════════════════════════════════════════════════════════
+  // ── MERCHANT CUSTOMER COUPONS MODULE ──
+  // ══════════════════════════════════════════════════════════
+  const merchantCouponsTableBody = document.getElementById("merchantCouponsTableBody");
+  const merchantCouponModal = document.getElementById("merchantCouponModal");
+  const merchantCouponForm = document.getElementById("merchantCouponForm");
+  const merchantCouponSearchInput = document.getElementById("merchantCouponSearchInput");
+  const merchantCouponStatusFilter = document.getElementById("merchantCouponStatusFilter");
+  const merchantCouponUserSelect = document.getElementById("merchantCouponUserSelect");
+  const merchantCouponTargetType = document.getElementById("merchantCouponTargetType");
+  const merchantCouponUserSelectGroup = document.getElementById("merchantCouponUserSelectGroup");
+  const merchantCustomEmailWrap = document.getElementById("merchantCustomEmailWrap");
+  const merchantCouponCustomEmail = document.getElementById("merchantCouponCustomEmail");
+  const merchantCouponCode = document.getElementById("merchantCouponCode");
+  const merchantCouponType = document.getElementById("merchantCouponType");
+  const merchantCouponValue = document.getElementById("merchantCouponValue");
+  const merchantCouponValueLabel = document.getElementById("merchantCouponValueLabel");
+  const merchantCouponExpiry = document.getElementById("merchantCouponExpiry");
+  const btnMerchantGenCode = document.getElementById("btnMerchantGenCode");
+
+  const badgeCouponsCount = document.getElementById("badgeCouponsCount");
+  const merchantKpiActiveCoupons = document.getElementById("merchantKpiActiveCoupons");
+  const merchantKpiTargetedCoupons = document.getElementById("merchantKpiTargetedCoupons");
+  const merchantKpiDiscountGiven = document.getElementById("merchantKpiDiscountGiven");
+
+  // Populate Customer List for Merchant
+  function populateMerchantCustomerOptions(selectedEmail = "") {
+    if (!merchantCouponUserSelect) return;
+    merchantCouponUserSelect.innerHTML = "";
+
+    const userList = [
+      { name: "Alaa Frihat", email: "alaafrihat52@gmail.com" },
+      { name: "Sarah Mansour", email: "sarah.m@botanicmail.com" },
+      { name: "Tariq Haddad", email: "tariq.h@ammanstore.jo" },
+      { name: "Lina Al-Husseini", email: "lina.plantnook@gmail.com" },
+      { name: "Omar Qasim", email: "omar.qasim@outlook.com" },
+      { name: "Agrismart Demo User", email: "demo@agrismart.com" },
+    ];
+
+    try {
+      const stored = JSON.parse(localStorage.getItem("agrismartUsers") || "[]");
+      if (Array.isArray(stored)) {
+        stored.forEach((u) => {
+          if (u.email && !userList.some((x) => x.email.toLowerCase() === u.email.toLowerCase())) {
+            userList.push({ name: u.name || u.email, email: u.email });
+          }
+        });
+      }
+    } catch { /* ignore */ }
+
+    userList.forEach((u) => {
+      const opt = document.createElement("option");
+      opt.value = u.email;
+      opt.textContent = `${u.name} (${u.email})`;
+      opt.dataset.name = u.name;
+      if (selectedEmail && u.email.toLowerCase() === selectedEmail.toLowerCase()) {
+        opt.selected = true;
+      }
+      merchantCouponUserSelect.appendChild(opt);
+    });
+
+    const customOpt = document.createElement("option");
+    customOpt.value = "__custom__";
+    customOpt.textContent = "➕ Enter Other Customer Email...";
+    merchantCouponUserSelect.appendChild(customOpt);
+  }
+
+  function generateMerchantCouponCode(customerName = "") {
+    let prefix = "RAWABI-";
+    if (customerName) {
+      const first = customerName.split(" ")[0].toUpperCase().replace(/[^A-Z]/g, "");
+      if (first.length >= 3) prefix = `RAWABI-${first}`;
+    }
+    const val = merchantCouponValue ? merchantCouponValue.value : "15";
+    const rand = Math.random().toString(36).substring(2, 5).toUpperCase();
+    return `${prefix}${val}-${rand}`;
+  }
+
+  function renderMerchantCoupons() {
+    if (!merchantCouponsTableBody || !window.AgrismartCoupons) return;
+    const all = window.AgrismartCoupons.getAll();
+    const query = merchantCouponSearchInput ? merchantCouponSearchInput.value.trim().toLowerCase() : "";
+    const statusFilter = merchantCouponStatusFilter ? merchantCouponStatusFilter.value : "all";
+
+    // Filter coupons relevant to merchant or store
+    let filtered = all.filter((c) => {
+      if (statusFilter !== "all" && c.status !== statusFilter) return false;
+      if (query) {
+        const str = `${c.code} ${c.targetEmail || ""} ${c.targetName || ""} ${c.note || ""}`.toLowerCase();
+        if (!str.includes(query)) return false;
+      }
+      return true;
+    });
+
+    const activeList = all.filter((c) => c.status === "active");
+    const targetedList = all.filter((c) => c.targetType === "user");
+
+    if (badgeCouponsCount) badgeCouponsCount.textContent = String(activeList.length);
+    if (merchantKpiActiveCoupons) merchantKpiActiveCoupons.textContent = String(activeList.length);
+    if (merchantKpiTargetedCoupons) merchantKpiTargetedCoupons.textContent = String(targetedList.length);
+
+    if (!filtered.length) {
+      merchantCouponsTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 2.5rem 1rem; color: var(--m-text-muted);">No coupons found. Click <strong>"+ Create Customer Coupon"</strong> to issue an exclusive discount.</td></tr>`;
+      return;
+    }
+
+    merchantCouponsTableBody.innerHTML = filtered
+      .map((c) => {
+        const isUser = c.targetType === "user" && c.targetEmail;
+        const targetHtml = isUser
+          ? `<div><strong>${c.targetName || c.targetEmail}</strong><br><small style="color:var(--m-text-muted);">${c.targetEmail}</small></div>`
+          : `<span class="category-tag">🌐 All Store Patrons</span>`;
+
+        const discountHtml = c.discountType === "fixed"
+          ? `<strong style="color: #b45309;">$${Number(c.discountValue).toFixed(2)} OFF</strong>`
+          : `<strong style="color: #00873a;">${c.discountValue}% OFF</strong>`;
+
+        const minSpendText = c.minSpend > 0 ? `$${Number(c.minSpend).toFixed(2)}` : "None ($0)";
+        const statusHtml = c.status === "active"
+          ? `<span class="stock-badge in-stock">● Active</span>`
+          : `<span class="stock-badge low-stock">⏸ Paused</span>`;
+
+        return `
+          <tr data-coupon-code="${c.code}">
+            <td>
+              <div style="display:inline-flex; align-items:center; gap:6px;">
+                <code style="padding: 3px 8px; border-radius: 6px; background: #f0fdf4; color: #166534; font-weight: 700; border: 1px dashed #86efac;">${c.code}</code>
+                <button type="button" class="btn-copy-merchant-coupon" data-code="${c.code}" title="Copy code" style="border:1px solid #d1d5db; background:#fff; border-radius:4px; padding:2px 6px; cursor:pointer;">📋</button>
+              </div>
+            </td>
+            <td>${discountHtml}</td>
+            <td>${targetHtml}</td>
+            <td><small>${minSpendText}</small></td>
+            <td><small>${c.expiryDate || "No Expiry"}</small></td>
+            <td>${statusHtml}</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="btn-toggle-merchant-coupon" data-code="${c.code}" title="${c.status === "active" ? "Pause coupon" : "Activate coupon"}" style="border:1px solid #e5e7eb; background:#fff; border-radius:6px; padding:4px 8px; cursor:pointer;">
+                  ${c.status === "active" ? "⏸" : "▶"}
+                </button>
+                <button type="button" class="btn-delete-merchant-coupon" data-code="${c.code}" title="Delete coupon" style="border:1px solid #fca5a5; background:#fff; border-radius:6px; padding:4px 8px; cursor:pointer; color:#b91c1c;">
+                  🗑️
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  function openMerchantModal(prefillEmail = "", prefillName = "") {
+    if (!merchantCouponModal) return;
+    populateMerchantCustomerOptions(prefillEmail);
+
+    if (merchantCouponExpiry && !merchantCouponExpiry.value) {
+      const exp = new Date(Date.now() + 30 * 86400000);
+      merchantCouponExpiry.value = exp.toISOString().slice(0, 10);
+    }
+
+    if (merchantCouponCode) {
+      merchantCouponCode.value = generateMerchantCouponCode(prefillName);
+    }
+
+    merchantCouponModal.classList.add("is-open");
+  }
+
+  function closeMerchantModal() {
+    if (merchantCouponModal) merchantCouponModal.classList.remove("is-open");
+  }
+
+  // Bind Buttons
+  const openMerchantCouponTopBtn = document.getElementById("openMerchantCouponTopBtn");
+  if (openMerchantCouponTopBtn) {
+    openMerchantCouponTopBtn.addEventListener("click", () => openMerchantModal());
+  }
+
+  const openMerchantAddCouponBtn = document.getElementById("openMerchantAddCouponBtn");
+  if (openMerchantAddCouponBtn) {
+    openMerchantAddCouponBtn.addEventListener("click", () => openMerchantModal());
+  }
+
+  const closeMerchantCouponBtn = document.getElementById("closeMerchantCouponBtn");
+  if (closeMerchantCouponBtn) {
+    closeMerchantCouponBtn.addEventListener("click", closeMerchantModal);
+  }
+
+  const cancelMerchantCouponBtn = document.getElementById("cancelMerchantCouponBtn");
+  if (cancelMerchantCouponBtn) {
+    cancelMerchantCouponBtn.addEventListener("click", closeMerchantModal);
+  }
+
+  if (merchantCouponModal) {
+    merchantCouponModal.addEventListener("click", (e) => {
+      if (e.target === merchantCouponModal) closeMerchantModal();
+    });
+  }
+
+  if (merchantCouponTargetType) {
+    merchantCouponTargetType.addEventListener("change", () => {
+      const isUser = merchantCouponTargetType.value === "user";
+      if (merchantCouponUserSelectGroup) {
+        merchantCouponUserSelectGroup.style.display = isUser ? "block" : "none";
+      }
+    });
+  }
+
+  if (merchantCouponUserSelect) {
+    merchantCouponUserSelect.addEventListener("change", () => {
+      const isCustom = merchantCouponUserSelect.value === "__custom__";
+      if (merchantCustomEmailWrap) merchantCustomEmailWrap.style.display = isCustom ? "block" : "none";
+      const selOpt = merchantCouponUserSelect.selectedOptions[0];
+      const custName = selOpt ? (selOpt.dataset.name || "") : "";
+      if (merchantCouponCode) merchantCouponCode.value = generateMerchantCouponCode(custName);
+    });
+  }
+
+  if (btnMerchantGenCode) {
+    btnMerchantGenCode.addEventListener("click", () => {
+      const selOpt = merchantCouponUserSelect ? merchantCouponUserSelect.selectedOptions[0] : null;
+      const custName = selOpt ? (selOpt.dataset.name || "") : "";
+      if (merchantCouponCode) merchantCouponCode.value = generateMerchantCouponCode(custName);
+    });
+  }
+
+  if (merchantCouponType) {
+    merchantCouponType.addEventListener("change", () => {
+      const isFixed = merchantCouponType.value === "fixed";
+      if (merchantCouponValueLabel) {
+        merchantCouponValueLabel.textContent = isFixed ? "Cash Discount Amount ($)" : "Discount Rate (%)";
+      }
+      if (merchantCouponValue) {
+        merchantCouponValue.max = isFixed ? "500" : "100";
+        merchantCouponValue.value = isFixed ? "10" : "15";
+      }
+    });
+  }
+
+  // Form Submit
+  if (merchantCouponForm) {
+    merchantCouponForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!window.AgrismartCoupons) return;
+
+      const code = merchantCouponCode.value.trim().toUpperCase();
+      const targetType = merchantCouponTargetType.value;
+      let targetEmail = "";
+      let targetName = "All Store Patrons";
+
+      if (targetType === "user") {
+        if (merchantCouponUserSelect.value === "__custom__") {
+          targetEmail = merchantCouponCustomEmail.value.trim();
+          targetName = targetEmail;
+        } else {
+          targetEmail = merchantCouponUserSelect.value;
+          const opt = merchantCouponUserSelect.selectedOptions[0];
+          targetName = opt ? (opt.dataset.name || targetEmail) : targetEmail;
+        }
+        if (!targetEmail) {
+          showToast("Please enter a valid customer email.", true);
+          return;
+        }
+      }
+
+      const discountType = merchantCouponType.value;
+      const discountValue = Number(merchantCouponValue.value) || 15;
+      const minSpend = Number(document.getElementById("merchantCouponMinSpend").value) || 0;
+      const expiryDate = merchantCouponExpiry.value;
+      const usageLimit = parseInt(document.getElementById("merchantCouponUsageLimit").value, 10) || 1;
+      const note = document.getElementById("merchantCouponNote").value.trim();
+
+      const result = window.AgrismartCoupons.create({
+        code,
+        discountType,
+        discountValue,
+        targetType,
+        targetEmail,
+        targetName,
+        minSpend,
+        expiryDate,
+        usageLimit,
+        createdBy: "merchant",
+        creatorName: "Al-Rawabi Botanical Nursery",
+        note,
+      });
+
+      if (result.success) {
+        closeMerchantModal();
+        renderMerchantCoupons();
+        const discDesc = discountType === "fixed" ? `$${discountValue} OFF` : `${discountValue}% OFF`;
+        showToast(`🎉 Coupon "${code}" (${discDesc}) successfully issued for ${targetName}!`);
+        merchantCouponForm.reset();
+      } else {
+        showToast(`⚠️ ${result.error}`, true);
+      }
+    });
+  }
+
+  // Table Actions
+  if (merchantCouponsTableBody) {
+    merchantCouponsTableBody.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest(".btn-copy-merchant-coupon");
+      if (copyBtn) {
+        const code = copyBtn.dataset.code;
+        if (navigator.clipboard) navigator.clipboard.writeText(code);
+        showToast(`📋 Coupon code "${code}" copied!`);
+        return;
+      }
+
+      const toggleBtn = e.target.closest(".btn-toggle-merchant-coupon");
+      if (toggleBtn) {
+        const code = toggleBtn.dataset.code;
+        const newStatus = window.AgrismartCoupons.toggleStatus(code);
+        renderMerchantCoupons();
+        showToast(`Coupon "${code}" is now ${newStatus === "active" ? "Active ●" : "Paused ⏸"}.`);
+        return;
+      }
+
+      const delBtn = e.target.closest(".btn-delete-merchant-coupon");
+      if (delBtn) {
+        const code = delBtn.dataset.code;
+        if (confirm(`Are you sure you want to delete coupon "${code}"?`)) {
+          window.AgrismartCoupons.delete(code);
+          renderMerchantCoupons();
+          showToast(`Coupon "${code}" deleted.`);
+        }
+        return;
+      }
+    });
+  }
+
+  if (merchantCouponSearchInput) {
+    merchantCouponSearchInput.addEventListener("input", renderMerchantCoupons);
+  }
+  if (merchantCouponStatusFilter) {
+    merchantCouponStatusFilter.addEventListener("change", renderMerchantCoupons);
+  }
+
+  window.addEventListener("agrismart:couponschange", renderMerchantCoupons);
+
+  // Initial render
+  renderMerchantCoupons();
   });
 })();

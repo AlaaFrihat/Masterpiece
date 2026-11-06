@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+  <script>
+    // Test directly in this frame by loading seeds.js logic or opening iframe
+    const ifr = document.createElement('iframe');
+    ifr.src = '../seeds.html';
+    ifr.style.width = '1200px';
+    ifr.style.height = '800px';
+    document.body.appendChild(ifr);
+
+    ifr.onload = () => {
+      setTimeout(() => {
+        const doc = ifr.contentDocument;
+        const countEl = doc.getElementById('resultCount');
+        const results = [];
+        results.push('INITIAL COUNT: ' + countEl.textContent);
+
+        const testFilter = (val, expectedName) => {
+          const cb = doc.querySelector('.category-filter[value="' + val + '"]');
+          if (!cb) {
+            results.push('ERROR: checkbox ' + val + ' not found');
+            return;
+          }
+          cb.checked = true;
+          cb.dispatchEvent(new Event('change', { bubbles: true }));
+          const visibleCards = [...doc.querySelectorAll('.product-column:not(.d-none)')];
+          results.push(expectedName + ' (' + val + '): count=' + countEl.textContent + ', visibleCards=' + visibleCards.length);
+          cb.checked = false;
+          cb.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+
+        testFilter('seeds', 'Seeds');
+        testFilter('flowers', 'Flowers');
+        testFilter('vegetables', 'Vegetables');
+        testFilter('herbs', 'Herbs');
+        testFilter('fruits', 'Fruits');
+        testFilter('fertilizers', 'Fertilizers');
+
+        const out = document.createElement('pre');
+        out.id = 'output';
+        out.textContent = results.join('\n');
+        document.body.appendChild(out);
+      }, 500);
+    };
+  </script>
+</body>
+</html>

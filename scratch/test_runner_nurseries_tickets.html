@@ -1,0 +1,22 @@
+﻿<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="margin:0; background:#f0f2f5;">
+  <iframe id="testFrame" src="../admin/nurseries.html" style="width:1440px; height:1200px; border:none;"></iframe>
+  <script>
+    const iframe = document.getElementById('testFrame');
+    iframe.onload = () => {
+      setTimeout(() => {
+        try {
+          const doc = iframe.contentDocument || iframe.contentWindow.document;
+          // Click tickets tab
+          const tabBtn = doc.getElementById('tabBtnTickets');
+          if (tabBtn) tabBtn.click();
+        } catch (e) {
+          console.error(e);
+        }
+      }, 500);
+    };
+  </script>
+</body>
+</html>

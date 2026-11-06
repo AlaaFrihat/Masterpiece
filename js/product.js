@@ -22,21 +22,80 @@ tailwind.config = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Quantity Selector
+  // Real-Time Product Discount Sync
+  const syncProductDiscount = () => {
+    if (!window.AgrismartDiscounts) return;
+    const isAr = (localStorage.getItem("agrismartLanguage") || "en") === "ar";
+    const disc = window.AgrismartDiscounts.get("peace lily");
+    const priceBox = document.querySelector(
+      ".flex.items-center.space-x-2\\.5, .flex.items-center.space-x-2",
+    );
+    if (!priceBox) return;
+
+    const badge = priceBox.querySelector("span:first-child");
+    const currentPriceEl = priceBox.querySelector(".text-2xl");
+    const oldPriceEl = priceBox.querySelector(".line-through");
+
+    if (disc && disc.percent > 0) {
+      if (badge) {
+        badge.textContent = isAr ? `خصم ${disc.percent}%` : `${disc.percent}%`;
+        badge.style.display = "";
+      }
+      if (currentPriceEl) {
+        currentPriceEl.textContent = `$${disc.discountPrice.toFixed(2)}`;
+      }
+      if (oldPriceEl) {
+        oldPriceEl.textContent = `$${disc.originalPrice.toFixed(2)}`;
+        oldPriceEl.style.display = "";
+      }
+    } else if (disc && disc.percent === 0) {
+      if (badge) badge.style.display = "none";
+      if (oldPriceEl) oldPriceEl.style.display = "none";
+      if (currentPriceEl) currentPriceEl.textContent = "$18.50";
+    }
+  };
+  syncProductDiscount();
+  window.addEventListener("agrismart:discountchange", syncProductDiscount);
+  document.addEventListener("agrismart:languagechange", syncProductDiscount);
+
+  // 1. Quantity Selector with Real Stock Limit
   const minusBtn = document.getElementById("qty-minus");
   const plusBtn = document.getElementById("qty-plus");
   const quantityValue = document.getElementById("qty-value");
 
   if (minusBtn && plusBtn && quantityValue) {
+    const productStock =
+      (window.AgrismartStock &&
+        window.AgrismartStock.getStock("peace_lily", "Peace Lily")) ||
+      8;
+
+    const updateBtns = () => {
+      let cur = parseInt(quantityValue.textContent, 10) || 1;
+      if (cur >= productStock) {
+        plusBtn.disabled = true;
+        plusBtn.style.opacity = "0.4";
+        plusBtn.style.cursor = "not-allowed";
+      } else {
+        plusBtn.disabled = false;
+        plusBtn.style.opacity = "1";
+        plusBtn.style.cursor = "pointer";
+      }
+    };
+    updateBtns();
+
     plusBtn.addEventListener("click", () => {
-      let current = parseInt(quantityValue.textContent);
-      quantityValue.textContent = current + 1;
+      let current = parseInt(quantityValue.textContent, 10) || 1;
+      if (current < productStock) {
+        quantityValue.textContent = current + 1;
+        updateBtns();
+      }
     });
 
     minusBtn.addEventListener("click", () => {
-      let current = parseInt(quantityValue.textContent);
+      let current = parseInt(quantityValue.textContent, 10) || 1;
       if (current > 1) {
         quantityValue.textContent = current - 1;
+        updateBtns();
       }
     });
   }

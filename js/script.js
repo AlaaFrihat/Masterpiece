@@ -215,7 +215,12 @@ function renderBadge(b) {
   if (!b) return "";
   const map = { sale: "badge--sale", new: "badge--new", hot: "badge--hot" };
   const lbl = { sale: "Sale", new: "New", hot: "🔥 Hot" };
-  return `<span class="badge ${map[b]}">${lbl[b]}</span>`;
+  if (b.includes("% OFF") || b.includes("%")) {
+    const isAr = (localStorage.getItem("agrismartLanguage") || "en") === "ar";
+    const text = isAr ? b.replace("% OFF", "% خصم") : b;
+    return `<span class="badge badge--sale" style="background:#ef4444; color:#fff; font-weight:700;">${text}</span>`;
+  }
+  return `<span class="badge ${map[b] || "badge--sale"}">${lbl[b] || b}</span>`;
 }
 
 /* ── Wishlist State ──────────────────────────────────────── */
@@ -304,8 +309,24 @@ function closeWish() {
 
 /* ── Product Card Builder ──────────────────────────────── */
 function buildCard(p) {
-  const oldPriceHtml = p.oldPrice
-    ? `<span class="product-card__price-old">$${p.oldPrice.toFixed(2)}</span>`
+  let effectivePrice = p.price;
+  let effectiveOldPrice = p.oldPrice;
+  let badgeToRender = p.badge;
+
+  if (
+    window.AgrismartDiscounts &&
+    typeof window.AgrismartDiscounts.get === "function"
+  ) {
+    const disc = window.AgrismartDiscounts.get(p.name || p.id);
+    if (disc && disc.percent > 0) {
+      effectivePrice = disc.discountPrice;
+      effectiveOldPrice = disc.originalPrice || p.oldPrice || p.price;
+      badgeToRender = `${disc.percent}% OFF`;
+    }
+  }
+
+  const oldPriceHtml = effectiveOldPrice
+    ? `<span class="product-card__price-old">$${effectiveOldPrice.toFixed(2)}</span>`
     : "";
   const isWished = wishlist[p.id] ? "1" : "0";
   const fill = wishlist[p.id] ? "#f84141" : "none";
@@ -315,8 +336,8 @@ function buildCard(p) {
     <div class="product-card">
       <div class="product-card__img-wrap">
         <div class="product-card__img-placeholder"><img src="${p.img}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;"></div>
-        <div class="product-card__badge-wrap">${renderBadge(p.badge)}</div>
-        <div class="product-card__wish" onclick="toggleWish(this, '${p.id}', '${p.name}', ${p.price}, '${p.img}')" data-wished="${isWished}">
+        <div class="product-card__badge-wrap">${renderBadge(badgeToRender)}</div>
+        <div class="product-card__wish" onclick="toggleWish(this, '${p.id}', '${p.name}', ${effectivePrice}, '${p.img}')" data-wished="${isWished}">
           <svg viewBox="0 0 24 24" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
           </svg>
@@ -328,10 +349,10 @@ function buildCard(p) {
         ${renderStars(p.stars, p.reviews)}
         <div class="product-card__footer">
           <div>
-            <span class="product-card__price">$${p.price.toFixed(2)}</span>
+            <span class="product-card__price">$${effectivePrice.toFixed(2)}</span>
             ${oldPriceHtml}
           </div>
-          <div class="product-card__add" onclick="addToCart('${p.id}','${p.name}',${p.price},'${p.img}')">+</div>
+          <div class="product-card__add" onclick="addToCart('${p.id}','${p.name}',${effectivePrice},'${p.img}')">+</div>
         </div>
       </div>
     </div>`;
@@ -344,6 +365,15 @@ function renderGrid(containerId, data) {
 }
 renderGrid("productGrid", plants);
 renderGrid("productGrid2", plants2);
+
+window.addEventListener("agrismart:discountchange", () => {
+  renderGrid("productGrid", plants);
+  renderGrid("productGrid2", plants2);
+});
+document.addEventListener("agrismart:languagechange", () => {
+  renderGrid("productGrid", plants);
+  renderGrid("productGrid2", plants2);
+});
 
 /* ── Category Filter ───────────────────────────────────── */
 function filterProducts(cat) {

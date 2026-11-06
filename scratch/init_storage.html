@@ -1,0 +1,51 @@
+﻿<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<script>
+  // Admin Session
+  localStorage.setItem('agrismartAdminSession', JSON.stringify({
+    name: 'Alaa Frihat',
+    email: 'alaafrihat52@gmail.com',
+    role: 'admin',
+    title: 'Operations Lead'
+  }));
+
+  // Contact Inquiries (including Alaa Frihat's inquiry from user request)
+  const inquiries = [
+    {
+      id: "INQ-8821",
+      name: "Alaa Frihat",
+      firstName: "Alaa",
+      lastName: "Frihat",
+      email: "alaafrihat52@gmail.com",
+      phone: "+962 6 555 0100",
+      topic: "Order & Delivery",
+      subject: "Order #AG-8821 Packaging & Dispatch Schedule",
+      message: "Hello team, I would like to check on my Monstera order dispatch time and verify that hydration moss wrap is applied before courier pickup.",
+      attachment: "order_receipt_8821.pdf",
+      date: new Date().toISOString(),
+      dateFormatted: "Just now",
+      status: "new"
+    },
+    {
+      id: "INQ-8762",
+      name: "Rania Al-Majali",
+      firstName: "Rania",
+      lastName: "Al-Majali",
+      email: "rania.majali@example.com",
+      phone: "+962 7 9876 5432",
+      topic: "Plant Health",
+      subject: "Monstera lower leaf chlorosis inquiry",
+      message: "Lower leaves showing slight yellowing after dry winter heating. Requesting botanical guidance on misting schedule.",
+      attachment: "leaf_chlorosis.jpg",
+      date: new Date(Date.now() - 3600000 * 5).toISOString(),
+      dateFormatted: "5 hours ago",
+      status: "replied"
+    }
+  ];
+  localStorage.setItem('agrismart_contact_messages', JSON.stringify(inquiries));
+  document.body.innerText = "STORAGE_INITIALIZED_OK";
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<div id="status" style="font-size:20px; font-family:sans-serif; padding:10px;">Starting test...</div>
+<iframe id="appFrame" src="index.html" style="width:1000px; height:600px; border:1px solid #ccc;"></iframe>
+<script>
+localStorage.removeItem('agrismartSession');
+localStorage.removeItem('agrismartAdminSession');
+
+const status = document.getElementById('status');
+const frame = document.getElementById('appFrame');
+
+frame.onload = function() {
+    setTimeout(() => {
+        try {
+            const frameDoc = frame.contentDocument || frame.contentWindow.document;
+            const loginBtn = frameDoc.querySelector('[data-auth-control]');
+            if (!loginBtn) {
+                status.innerHTML = '<span style="color:red">FAIL: data-auth-control not found</span>';
+                return;
+            }
+            const href = loginBtn.href;
+            const text = loginBtn.textContent.trim();
+            status.innerHTML = 'Found Button: text="' + text + '", href="' + href + '". Clicking now...';
+
+            // Simulate click
+            loginBtn.click();
+
+            // After click, monitor navigation
+            let checks = 0;
+            const timer = setInterval(() => {
+                checks++;
+                try {
+                    const currentUrl = frame.contentWindow.location.href;
+                    if (currentUrl.includes('auth/login.html') || currentUrl.includes('login.html')) {
+                        clearInterval(timer);
+                        status.innerHTML = '<span style="color:green; font-weight:bold;">SUCCESS! Navigated to: ' + currentUrl + '</span>';
+                    }
+                } catch(e) {
+                    // cross origin or navigating
+                }
+                if (checks > 15) {
+                    clearInterval(timer);
+                    status.innerHTML += ' (Done checking)';
+                }
+            }, 300);
+
+        } catch(err) {
+            status.innerHTML = '<span style="color:red">Error: ' + err.message + '</span>';
+        }
+    }, 400);
+};
+</script>
+</body>
+</html>

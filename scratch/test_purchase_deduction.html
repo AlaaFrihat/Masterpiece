@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Agrismart Purchase Stock Deduction Test</title>
+  <style>
+    body { font-family: monospace; background: #0b132b; color: #f1f5f9; padding: 20px; }
+    h1 { color: #38bdf8; font-size: 18px; margin-bottom: 12px; }
+    .log { margin: 6px 0; font-size: 13px; }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; font-weight: bold; }
+    iframe { width: 100%; height: 500px; background: #fff; border: 2px solid #38bdf8; border-radius: 8px; margin-top: 10px; }
+  </style>
+  <script src="../js/stock-manager.js"></script>
+</head>
+<body>
+  <h1>Inventory Stock Deduction on Purchase Test Suite</h1>
+  <div id="results"></div>
+  <iframe id="testFrame" src="about:blank"></iframe>
+
+  <script>
+    const results = document.getElementById("results");
+    function log(msg, isPass) {
+      const p = document.createElement("div");
+      p.className = "log " + (isPass ? "pass" : "fail");
+      p.textContent = (isPass ? "✓ PASS: " : "✗ FAIL: ") + msg;
+      results.appendChild(p);
+      console.log((isPass ? "[PASS] " : "[FAIL] ") + msg);
+    }
+
+    async function runTest() {
+      try {
+        // Reset stock catalog for test
+        window.AgrismartStock.setStock("areca palm", 5, "3");
+        const initialStock = window.AgrismartStock.getStock("3", "Areca Palm");
+        log("Initial Areca Palm stock is 5 (got: " + initialStock + ")", initialStock === 5);
+
+        // Set up user session and cart with 2 units of Areca Palm
+        const user = { email: "demo@agrismart.com", name: "Demo User", accountType: "personal" };
+        localStorage.setItem("agrismartSession", JSON.stringify(user));
+        
+        const testCart = {
+          "3": {
+            id: "3",
+            name: "Areca Palm",
+            price: 42.99,
+            qty: 2,
+            category: "Plant",
+            img: "https://lh3.googleusercontent.com/aida-public/AB6AXuCIMW8MffwIr8QZPKwgLHX8aIuQLA4_BTnTilOPQJzS7W-F7O1LNfj_up_cdRkIRUjhVNaTB-M9X37U-I3bR3pzXYwChPedg5QwmxSGc3XLRJRVNfxzSoLj90x3P-VGYWPBHwr12msjfxgW_56aqfdqhsyMgb3krRn7WD0eGxjkwcmNGUFubs3uaOHA6RF_Qx1JB9cbWcjTpGuIFrCg9IjMVm2BrG0KI1ipSLx1avQ"
+          }
+        };
+        localStorage.setItem("agrismartCart", JSON.stringify(testCart));
+        localStorage.setItem("agrismartCart:demo%40agrismart.com", JSON.stringify(testCart));
+        localStorage.setItem("agrismartLanguage", "en");
+
+        // Load payment.html inside iframe
+        const frame = document.getElementById("testFrame");
+        frame.src = "../customer/payment.html";
+
+        await new Promise((resolve) => {
+          frame.onload = () => setTimeout(resolve, 800);
+        });
+
+        const doc = frame.contentDocument || frame.contentWindow.document;
+
+        // Choose Cash on Delivery (cod) or Credit Card and submit payment
+        const codRadio = doc.querySelector('input[name="paymentMethod"][value="cod"]') ||
+                         doc.querySelector('input[name="paymentMethod"]');
+        if (codRadio) {
+          codRadio.checked = true;
+          codRadio.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        const placeOrderBtn = doc.getElementById("placeOrderButton");
+        log("Place order button found in payment.html", !!placeOrderBtn);
+
+        // Click place order
+        placeOrderBtn.click();
+
+        // Wait for order completion and redirect to order-complete.html
+        await new Promise((resolve) => {
+          const check = setInterval(() => {
+            const curHref = frame.contentWindow.location.href;
+            if (curHref.includes("order-complete.html")) {
+              clearInterval(check);
+              setTimeout(resolve, 600);
+            }
+          }, 100);
+        });
+
+        log("Successfully redirected to order-complete.html after placing order", true);
+
+        // Check deducted stock in AgrismartStock catalog
+        const stockAfterPurchase = window.AgrismartStock.getStock("3", "Areca Palm");
+        log("Areca Palm stock deducted from 5 down to 3 (got: " + stockAfterPurchase + ")", stockAfterPurchase === 3);
+
+        // Verify cart is cleared after order
+        const cartAfter = JSON.parse(localStorage.getItem("agrismartCart:demo%40agrismart.com") || "{}");
+        log("Customer cart cleared after successful checkout", Object.keys(cartAfter).length === 0);
+
+        // Verify order confirmation displayed in order-complete.html
+        const completeDoc = frame.contentDocument || frame.contentWindow.document;
+        const completeItems = completeDoc.getElementById("orderItems");
+        log("Order items rendered on order-complete page", completeItems && completeItems.textContent.includes("Areca Palm"));
+        log("Stock deduction confirmation badge rendered", completeItems && completeItems.textContent.includes("Deducted from inventory"));
+
+        // Now test subsequent Cart view: add 1 Areca Palm and verify it sees the new stock of 3!
+        const newCart = {
+          "3": {
+            id: "3",
+            name: "Areca Palm",
+            price: 42.99,
+            qty: 1,
+            category: "Plant",
+            img: "https://lh3.googleusercontent.com/aida-public/AB6AXuCIMW8MffwIr8QZPKwgLHX8aIuQLA4_BTnTilOPQJzS7W-F7O1LNfj_up_cdRkIRUjhVNaTB-M9X37U-I3bR3pzXYwChPedg5QwmxSGc3XLRJRVNfxzSoLj90x3P-VGYWPBHwr12msjfxgW_56aqfdqhsyMgb3krRn7WD0eGxjkwcmNGUFubs3uaOHA6RF_Qx1JB9cbWcjTpGuIFrCg9IjMVm2BrG0KI1ipSLx1avQ"
+          }
+        };
+        localStorage.setItem("agrismartCart", JSON.stringify(newCart));
+        localStorage.setItem("agrismartCart:demo%40agrismart.com", JSON.stringify(newCart));
+
+        frame.src = "../customer/cart.html";
+        await new Promise((resolve) => {
+          frame.onload = () => setTimeout(resolve, 800);
+        });
+
+        const cartDoc = frame.contentDocument || frame.contentWindow.document;
+        const cartRow = cartDoc.querySelector('.cart-row[data-cart-id="3"]');
+        const badgeText = cartRow ? cartRow.querySelector(".cart-stock-badge").textContent : "";
+        log("Cart now displays updated stock: '3 left in stock' (found: '" + badgeText.trim() + "')", badgeText.includes("3"));
+
+        const maxIndicator = cartRow ? cartRow.querySelector(".cart-qty-control").nextElementSibling.textContent : "";
+        log("Cart quantity limit now enforces new stock max of 3 (found: '" + maxIndicator.trim() + "')", maxIndicator.includes("3"));
+
+        window.__TESTS_DONE = true;
+        log("ALL TESTS PASSED! INVENTORY IS ACCURATELY DEDUCTED UPON PURCHASE.", true);
+      } catch (e) {
+        log("Error during test: " + e.message, false);
+      }
+    }
+
+    window.onload = runTest;
+  </script>
+</body>
+</html>

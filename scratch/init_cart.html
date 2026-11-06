@@ -1,0 +1,22 @@
+﻿<!DOCTYPE html><html><body><script>
+localStorage.setItem('agrismartSession', JSON.stringify({
+  email: 'demo@agrismart.com',
+  name: 'Demo User',
+  accountType: 'personal'
+}));
+localStorage.setItem('agrismartLanguage', 'en');
+var testCart = {
+  'shop_0': {
+    name: 'Fiddle Leaf Fig',
+    price: 23.19,
+    oldPrice: 28.99,
+    discount: '20%',
+    qty: 1,
+    stock: 48,
+    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA_L4cTO3ar9Qc7G98PzFmzbuGdY6qTgulnq3k7CDjmFsmgD_DaJIe6dNINqe8vDZ-G0qfc0pJdxNny4bkz0E4HaF7lk5yIdZQs9NojIEQ9swpJF6dzpp5ctCQmpO6CkByYxiThWF_1BBnXFAtayAh4RS9y5v5QF3pJkrZ7uZSHmm_nBUUrGUT96GCSh58kqHau4NJZlxoiZrCkQHvh28Kas-_XPbfJLAiglezWvBU'
+  }
+};
+localStorage.setItem('agrismartCart', JSON.stringify(testCart));
+localStorage.setItem('agrismartCart:demo%40agrismart.com', JSON.stringify(testCart));
+document.body.innerText = 'CART_INITIALIZED';
+</script></body></html>

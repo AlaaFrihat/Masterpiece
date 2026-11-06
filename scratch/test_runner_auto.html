@@ -1,0 +1,28 @@
+﻿<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<iframe id="frame" src="http://localhost:8989/index.html"></iframe>
+<script>
+localStorage.removeItem('agrismartSession');
+localStorage.removeItem('agrismartAdminSession');
+
+const frame = document.getElementById('frame');
+frame.onload = function() {
+    setTimeout(() => {
+        const doc = frame.contentDocument;
+        const btn = doc.querySelector('[data-auth-control]');
+        if (!btn) {
+            fetch('http://localhost:8989/report?msg=BTN_NOT_FOUND');
+            return;
+        }
+        const hrefBefore = btn.href;
+        btn.click();
+        setTimeout(() => {
+            fetch('http://localhost:8989/report?href=' + encodeURIComponent(hrefBefore) + '&after=' + encodeURIComponent(frame.contentWindow.location.href));
+        }, 1000);
+    }, 500);
+};
+</script>
+</body>
+</html>

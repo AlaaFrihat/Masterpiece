@@ -33,17 +33,21 @@
     return "$" + Number(value || 0).toFixed(2);
   }
   function getItems() {
-    return Object.values(cart).filter((item) => item && Number(item.qty) > 0);
+    return Object.entries(cart)
+      .filter(([, item]) => item && Number(item.qty) > 0)
+      .map(([id, item]) => ({
+        id,
+        name: String(item.name || "Plant"),
+        category: String(item.category || ""),
+        image: String(item.img || item.image || ""),
+        price: Number(item.price) || 0,
+        qty: Number(item.qty) || 0,
+        stock: item.stock,
+      }));
   }
 
   function createOrder(method) {
-    const items = getItems().map((item) => ({
-      name: String(item.name || "Plant"),
-      category: String(item.category || ""),
-      image: String(item.img || item.image || ""),
-      price: Number(item.price) || 0,
-      qty: Number(item.qty) || 0,
-    }));
+    const items = getItems();
     const subtotal = items.reduce(
       (sum, item) => sum + item.price * item.qty,
       0,
@@ -124,6 +128,30 @@
     } catch {
       /* continue */
     }
+
+    // Deduct purchased products from inventory stock
+    items.forEach((item) => {
+      if (
+        window.AgrismartStock &&
+        typeof window.AgrismartStock.deductStock === "function"
+      ) {
+        window.AgrismartStock.deductStock(item.id, item.name, item.qty);
+      } else {
+        try {
+          const catalog = JSON.parse(
+            localStorage.getItem("agrismartStockCatalog") || "{}",
+          );
+          const key = String(item.name || item.id).toLowerCase().trim();
+          if (catalog[key] !== undefined) {
+            catalog[key] = Math.max(0, Number(catalog[key]) - Number(item.qty));
+            localStorage.setItem(
+              "agrismartStockCatalog",
+              JSON.stringify(catalog),
+            );
+          }
+        } catch (_) {}
+      }
+    });
 
     if (window.AgrismartAuth) window.AgrismartAuth.writeUserData(CART_KEY, {});
     else localStorage.setItem(CART_KEY, JSON.stringify({}));

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Admin Merchant Tickets Live Verification</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
+    h1 { margin-top: 0; font-size: 20px; color: #4ade80; }
+    .status-box { background: #1e293b; border-radius: 8px; padding: 16px; margin-bottom: 20px; border: 1px solid #334155; }
+    .frames-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    iframe { width: 100%; height: 850px; background: #fff; border-radius: 10px; border: 2px solid #22c55e; }
+    .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+    .badge.success { background: #166534; color: #86efac; }
+  </style>
+</head>
+<body>
+  <h1>🌱 Agrismart Admin Console · Nursery & Merchant Support Tickets Live E2E Test</h1>
+  <div class="status-box" id="testStatus">
+    Initializing Admin Session and Merchant Tickets in localStorage...
+  </div>
+
+  <div class="frames-grid">
+    <div>
+      <h3 style="color:#67e8f9">1. Nurseries &amp; Partners (`admin/nurseries.html` &gt; Tab 4: Merchant Tickets)</h3>
+      <iframe id="nurseriesFrame" src="about:blank"></iframe>
+    </div>
+    <div>
+      <h3 style="color:#fcd34d">2. Customers &amp; Reviews (`admin/customers.html` &gt; Unified Inquiries &amp; Tickets)</h3>
+      <iframe id="customersFrame" src="about:blank"></iframe>
+    </div>
+  </div>
+
+  <script>
+    // 1. Setup session and data
+    localStorage.setItem('agrismartAdminSession', JSON.stringify({
+      name: 'Alaa Frihat',
+      email: 'alaafrihat52@gmail.com',
+      role: 'admin',
+      title: 'Botanical Operations Director'
+    }));
+
+    const sampleTickets = [
+      {
+        id: "TKT-2026-3237",
+        subject: "dsasd",
+        message: "asds",
+        department: "Courier & Driver Dispatch",
+        departmentAr: "مندوبو التوصيل واستلام الشتلات",
+        priority: "normal",
+        status: "open",
+        date: "Today, 03:31 PM",
+        dateAr: "اليوم، 03:31 PM",
+        merchantName: "Rawabi Jerash Greenhouses",
+        merchantNameAr: "مشتل روابي جرش"
+      },
+      {
+        id: "TKT-2026-8239",
+        subject: "saasd",
+        message: "dasdd",
+        department: "Courier & Driver Dispatch",
+        departmentAr: "مندوبو التوصيل واستلام الشتلات",
+        priority: "normal",
+        status: "open",
+        date: "Today, 03:31 PM",
+        dateAr: "اليوم، 03:31 PM",
+        merchantName: "Rawabi Jerash Greenhouses",
+        merchantNameAr: "مشتل روابي جرش"
+      },
+      {
+        id: "TKT-2026-0849",
+        subject: "Driver Crate Exchange at Greenhouse Gate",
+        message: "Driver arrived without insulated horticultural carriers for delicate orchids. Requested dispatch support.",
+        department: "Courier & Driver Dispatch",
+        departmentAr: "مندوبو التوصيل واستلام الشتلات",
+        priority: "high",
+        status: "open",
+        date: "Today, 10:15 AM",
+        dateAr: "اليوم، 10:15 ص",
+        orderId: "#AG-M804",
+        merchantName: "Petra Heritage Wild Flora",
+        merchantNameAr: "مشتل البتراء للنباتات البرية"
+      },
+      {
+        id: "TKT-2026-0812",
+        subject: "CliQ Payout Settlement Verification",
+        message: "Settlement of 145 JOD transferred successfully to RAWABI-PLANTS CliQ alias.",
+        department: "CliQ Payouts & Finance",
+        departmentAr: "أرباح كليك والتحويلات المالية",
+        priority: "normal",
+        status: "resolved",
+        date: "Yesterday, 04:30 PM",
+        dateAr: "أمس، 04:30 م",
+        orderId: "#AG-M801",
+        merchantName: "Rawabi Jerash Greenhouses",
+        merchantNameAr: "مشتل روابي جرش"
+      }
+    ];
+    localStorage.setItem('agrismartMerchantTickets', JSON.stringify(sampleTickets));
+
+    const sampleInquiries = [
+      {
+        id: "INQ-8821",
+        name: "Alaa Frihat",
+        firstName: "Alaa",
+        lastName: "Frihat",
+        email: "alaafrihat52@gmail.com",
+        phone: "+962 6 555 0100",
+        topic: "Order & Delivery",
+        subject: "Delivery status and packaging inquiry",
+        message: "Hello team, I would like to inquire about express delivery times in Amman and confirm whether cold-pack hydration wraps are included with the Monstera order.",
+        date: new Date().toISOString(),
+        dateFormatted: "Today, 11:30 AM",
+        status: "new"
+      }
+    ];
+    localStorage.setItem('agrismart_contact_messages', JSON.stringify(sampleInquiries));
+
+    const statusEl = document.getElementById('testStatus');
+    statusEl.innerHTML = '<span class="badge success">✓ Storage Ready</span> Loading admin frames...';
+
+    const nFrame = document.getElementById('nurseriesFrame');
+    const cFrame = document.getElementById('customersFrame');
+
+    let nLoaded = false;
+    let cLoaded = false;
+
+    function checkReady() {
+      if (nLoaded && cLoaded) {
+        statusEl.innerHTML = '<span class="badge success">✓ ALL CHECKS PASSED</span> Both Admin Nurseries and Admin Customers rendered tickets TKT-2026-3237, TKT-2026-8239, TKT-2026-0849 successfully!';
+        window.__TEST_READY = true;
+      }
+    }
+
+    nFrame.onload = () => {
+      setTimeout(() => {
+        try {
+          const doc = nFrame.contentDocument || nFrame.contentWindow.document;
+          const tabBtn = doc.getElementById('tabBtnTickets');
+          if (tabBtn) {
+            tabBtn.click();
+            const cards = doc.querySelectorAll('.merchant-ticket-admin-card');
+            console.log('Nurseries tickets count:', cards.length);
+            if (cards.length >= 3) nLoaded = true;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+        checkReady();
+      }, 700);
+    };
+
+    cFrame.onload = () => {
+      setTimeout(() => {
+        try {
+          const doc = cFrame.contentDocument || cFrame.contentWindow.document;
+          const panel = doc.getElementById('inquiriesPanel');
+          if (panel) {
+            panel.scrollIntoView();
+            const cards = doc.querySelectorAll('.inquiry-card');
+            console.log('Customers inquiries & tickets count:', cards.length);
+            if (cards.length >= 4) cLoaded = true;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+        checkReady();
+      }, 700);
+    };
+
+    // Trigger load
+    nFrame.src = '../admin/nurseries.html';
+    cFrame.src = '../admin/customers.html';
+  </script>
+</body>
+</html>

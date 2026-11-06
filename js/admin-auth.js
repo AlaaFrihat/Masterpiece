@@ -9,6 +9,13 @@
       role: "admin",
       title: "Operations Lead",
     },
+    {
+      name: "Alaa Frihat",
+      email: "alaafrihat52@gmail.com",
+      password: "Admin123!",
+      role: "admin",
+      title: "Botanical Operations Director",
+    },
   ];
 
   const read = (key) => {
@@ -18,11 +25,17 @@
       return null;
     }
   };
+  const isAdminFolder = location.pathname.includes("/admin/") || location.pathname.endsWith("/admin");
   const isAdminPage = document.body?.dataset.adminPage === "true";
   const session = () => read(SESSION_KEY);
-  const logout = () => {
-    localStorage.removeItem(SESSION_KEY);
-    location.href = "index.html";
+  const logout = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    try {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem("agrismartAdminSession");
+    } catch {}
+    location.href = isAdminFolder ? "../index.html" : "index.html";
   };
   const isSignedIn = () => session()?.role === "admin";
 
@@ -77,18 +90,37 @@
 
     // Route guard for protected admin pages
     if (isAdminPage && !isSignedIn()) {
-      location.replace("admin-login.html?required=1");
+      location.replace(isAdminFolder ? "login.html?required=1" : "admin-login.html?required=1");
       return;
     }
 
     // Auto-redirect if already signed in on login page
     if (form && isSignedIn()) {
-      location.replace("admin-dashboard.html");
+      location.replace(isAdminFolder ? "dashboard.html" : "admin-dashboard.html");
       return;
     }
 
-    // Login Form Handler
+    // Login Form Handler & Logout Alert
     if (form) {
+      if (location.search.includes("logged_out=1")) {
+        const isAr =
+          (localStorage.getItem("agrismartLanguage") ||
+            localStorage.getItem(LANG_KEY) ||
+            "en") === "ar";
+        const logoutNotice = document.createElement("div");
+        logoutNotice.className = "admin-logout-alert";
+        logoutNotice.innerHTML = `<span>✓</span> <span>${
+          isAr
+            ? "تم تسجيل الخروج من لوحة تحكم المشرف بنجاح."
+            : "You have been logged out of the Admin Console."
+        }</span>`;
+        form.before(logoutNotice);
+
+        if (form.elements.password) {
+          form.elements.password.value = "";
+        }
+      }
+
       const error = document.getElementById("adminLoginError");
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -97,7 +129,8 @@
         let admins = DEFAULT_ADMINS;
 
         try {
-          const response = await fetch("data/admins.json", {
+          const adminsUrl = isAdminFolder ? "../data/admins.json" : "data/admins.json";
+          const response = await fetch(adminsUrl, {
             cache: "no-store",
           });
           if (response.ok) {
@@ -129,7 +162,7 @@
             title: match.title || "Operations Lead",
           }),
         );
-        location.href = "admin-dashboard.html";
+        location.href = isAdminFolder ? "dashboard.html" : "admin-dashboard.html";
       });
     }
 
@@ -138,6 +171,17 @@
       button.addEventListener("click", logout);
       if (!button.querySelector("span")) {
         button.innerHTML = `<span>${button.textContent.trim()}</span>`;
+      }
+    });
+
+    // Global click listener for any logout triggers anywhere in document
+    document.addEventListener("click", (e) => {
+      const logoutBtn = e.target.closest(
+        "[data-admin-logout], .logout-button, #dropdownLogoutBtn, .profile-logout-btn",
+      );
+      if (logoutBtn) {
+        e.preventDefault();
+        logout(e);
       }
     });
 
@@ -167,24 +211,26 @@
 
     // Unified Admin Navigation & Active State Sync
     const SECTION_PAGE_MAP = {
-      overview: "admin-dashboard.html",
-      orders: "admin-dashboard-live.html",
-      inventory: "admin-inventory.html",
-      categories: "admin-categories.html",
-      customers: "admin-customers.html",
-      analytics: "admin-analytics.html",
-      settings: "admin-settings.html",
+      overview: isAdminFolder ? "dashboard.html" : "admin/dashboard.html",
+      orders: isAdminFolder ? "live.html" : "admin/live.html",
+      inventory: isAdminFolder ? "inventory.html" : "admin/inventory.html",
+      categories: isAdminFolder ? "categories.html" : "admin/categories.html",
+      nurseries: isAdminFolder ? "nurseries.html" : "admin/nurseries.html",
+      customers: isAdminFolder ? "customers.html" : "admin/customers.html",
+      analytics: isAdminFolder ? "analytics.html" : "admin/analytics.html",
+      settings: isAdminFolder ? "settings.html" : "admin/settings.html",
     };
 
     const determineCurrentSection = () => {
       const path = location.pathname.toLowerCase();
-      if (path.includes("admin-dashboard-live.html")) return "orders";
-      if (path.includes("admin-inventory.html")) return "inventory";
-      if (path.includes("admin-categories.html")) return "categories";
-      if (path.includes("admin-customers.html")) return "customers";
-      if (path.includes("admin-analytics.html")) return "analytics";
-      if (path.includes("admin-settings.html")) return "settings";
-      if (path.includes("admin-dashboard.html")) {
+      if (path.includes("admin-dashboard-live.html") || path.endsWith("/live.html") || path.includes("/live.html")) return "orders";
+      if (path.includes("admin-inventory.html") || path.endsWith("/inventory.html") || path.includes("/inventory.html")) return "inventory";
+      if (path.includes("admin-categories.html") || path.endsWith("/categories.html") || path.includes("/categories.html")) return "categories";
+      if (path.includes("admin-nurseries.html") || path.endsWith("/nurseries.html") || path.includes("/nurseries.html")) return "nurseries";
+      if (path.includes("admin-customers.html") || path.endsWith("/customers.html") || path.includes("/customers.html")) return "customers";
+      if (path.includes("admin-analytics.html") || path.endsWith("/analytics.html") || path.includes("/analytics.html")) return "analytics";
+      if (path.includes("admin-settings.html") || path.endsWith("/settings.html") || path.includes("/settings.html")) return "settings";
+      if (path.includes("admin-dashboard.html") || path.endsWith("/dashboard.html") || path.includes("/dashboard.html")) {
         const p = new URLSearchParams(location.search).get("section");
         if (p && p !== "overview" && SECTION_PAGE_MAP[p]) {
           location.replace(SECTION_PAGE_MAP[p]);
@@ -221,6 +267,12 @@
           text.includes("تصنيفات")
         )
           button.dataset.section = "categories";
+        else if (
+          text.includes("nurseries") ||
+          text.includes("partners") ||
+          text.includes("مشاتل")
+        )
+          button.dataset.section = "nurseries";
         else if (
           text.includes("customers") ||
           text.includes("reviews") ||

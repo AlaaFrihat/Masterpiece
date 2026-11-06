@@ -1,0 +1,40 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Click Test</title>
+</head>
+<body>
+<iframe id="testFrame" src="index.html" style="width:1200px; height:800px;"></iframe>
+<div id="result" style="font-size:24px; font-weight:bold; padding:20px;"></div>
+<script>
+localStorage.removeItem('agrismartSession');
+localStorage.removeItem('agrismartAdminSession');
+
+const frame = document.getElementById('testFrame');
+frame.onload = function() {
+    try {
+        const frameDoc = frame.contentDocument || frame.contentWindow.document;
+        const btn = frameDoc.getElementById('loginPageButton');
+        if (!btn) {
+            document.getElementById('result').textContent = "ERROR: loginPageButton not found in frame!";
+            return;
+        }
+        const initialHref = btn.href;
+        document.getElementById('result').textContent = "Initial btn.href = " + initialHref;
+
+        // Click the button
+        setTimeout(() => {
+            btn.click();
+            setTimeout(() => {
+                const currentLoc = frame.contentWindow.location.href;
+                document.getElementById('result').textContent = "After click, frame location = " + currentLoc;
+            }, 800);
+        }, 500);
+    } catch(err) {
+        document.getElementById('result').textContent = "CORS/FRAME ERROR: " + err.message;
+    }
+};
+</script>
+</body>
+</html>

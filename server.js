@@ -315,7 +315,24 @@ function serveStatic(req, res, requestUrl) {
     return;
   }
   if (pathname === "/") pathname = "/index.html";
-  const file = path.resolve(ROOT, `.${pathname}`);
+  else if (pathname === "/admin" || pathname === "/admin/") pathname = "/admin/dashboard.html";
+  else if (pathname === "/merchant" || pathname === "/merchant/") pathname = "/merchant/dashboard.html";
+  else if (pathname === "/customer" || pathname === "/customer/") pathname = "/customer/account.html";
+  else if (pathname === "/auth" || pathname === "/auth/") pathname = "/auth/login.html";
+  else if (pathname === "/cart.html") pathname = "/customer/cart.html";
+  else if (pathname === "/checkout.html") pathname = "/customer/checkout.html";
+  else if (pathname === "/payment.html") pathname = "/customer/payment.html";
+  else if (pathname === "/order-complete.html") pathname = "/customer/order-complete.html";
+  else if (pathname === "/order-tracking.html") pathname = "/customer/order-tracking.html";
+  else if (pathname === "/track-order.html") pathname = "/customer/track-order.html";
+  else if (pathname === "/my-account.html") pathname = "/customer/account.html";
+  else if (pathname === "/login.html") pathname = "/auth/login.html";
+  else if (pathname === "/register.html") pathname = "/auth/register.html";
+  else if (pathname === "/admin-dashboard-live.html") pathname = "/admin/live.html";
+  else if (pathname.startsWith("/admin-")) pathname = "/admin/" + pathname.slice(7);
+  else if (pathname.startsWith("/merchant-")) pathname = "/merchant/" + pathname.slice(10);
+
+  let file = path.resolve(ROOT, `.${pathname}`);
   if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
     send(res, 403, { error: "Forbidden." });
     return;

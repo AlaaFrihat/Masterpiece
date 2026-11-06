@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <script>
+    const user = { email: "demo@agrismart.com", name: "Demo User", accountType: "personal" };
+    localStorage.setItem("agrismartSession", JSON.stringify(user));
+    const cart = {
+      "3": {
+        name: "Areca Palm",
+        price: 42.99,
+        qty: 1,
+        category: "Plant",
+        img: "https://lh3.googleusercontent.com/aida-public/AB6AXuCIMW8MffwIr8QZPKwgLHX8aIuQLA4_BTnTilOPQJzS7W-F7O1LNfj_up_cdRkIRUjhVNaTB-M9X37U-I3bR3pzXYwChPedg5QwmxSGc3XLRJRVNfxzSoLj90x3P-VGYWPBHwr12msjfxgW_56aqfdqhsyMgb3krRn7WD0eGxjkwcmNGUFubs3uaOHA6RF_Qx1JB9cbWcjTpGuIFrCg9IjMVm2BrG0KI1ipSLx1avQ"
+      }
+    };
+    localStorage.setItem("agrismartCart", JSON.stringify(cart));
+    localStorage.setItem("agrismartCart:demo%40agrismart.com", JSON.stringify(cart));
+    localStorage.setItem("agrismartLanguage", "en");
+    location.replace("../customer/cart.html");
+  </script>
+</body>
+</html>

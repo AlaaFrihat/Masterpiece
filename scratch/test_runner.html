@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head><title>Test Contact & Admin Flow</title></head>
+<body>
+  <h1>Test Suite</h1>
+  <div id="results"></div>
+
+  <iframe id="contactFrame" src="../contact.html" style="width:800px; height:600px;"></iframe>
+  <iframe id="adminFrame" src="../admin/customers.html" style="width:800px; height:600px;"></iframe>
+
+  <script>
+    const results = document.getElementById('results');
+    function log(msg, pass) {
+      const p = document.createElement('p');
+      p.style.color = pass ? 'green' : 'red';
+      p.textContent = (pass ? 'PASS: ' : 'FAIL: ') + msg;
+      results.appendChild(p);
+      console.log(p.textContent);
+    }
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        try {
+          const contactDoc = document.getElementById('contactFrame').contentDocument;
+          const adminDoc = document.getElementById('adminFrame').contentDocument;
+
+          // 1. Check contact form exists
+          const form = contactDoc.getElementById('contactForm');
+          log('Contact form exists in contact.html', !!form);
+
+          // 2. Fill form
+          contactDoc.querySelector('input[name="firstName"]').value = "Alaa";
+          contactDoc.querySelector('input[name="lastName"]').value = "Frihat";
+          contactDoc.querySelector('input[name="email"]').value = "alaafrihat52@gmail.com";
+          contactDoc.querySelector('input[name="phone"]').value = "+962 6 555 0100";
+          contactDoc.querySelector('input[name="subject"]').value = "Delivery Packaging & Schedule";
+          contactDoc.querySelector('textarea[name="message"]').value = "Please confirm the cold-hydration packaging for my order.";
+          
+          // Submit form
+          form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+
+          // Check status message
+          const status = contactDoc.getElementById('contactFormStatus');
+          const statusOk = status && status.classList.contains('is-success') && status.textContent.includes('INQ-');
+          log('Form submit succeeded and generated reference ID: ' + (status ? status.textContent : 'none'), statusOk);
+
+          // Check localStorage
+          const raw = localStorage.getItem('agrismart_contact_messages');
+          const messages = JSON.parse(raw || '[]');
+          const hasSaved = messages.length > 0 && messages[0].email === 'alaafrihat52@gmail.com';
+          log('Message saved to localStorage (count: ' + messages.length + ')', hasSaved);
+
+          // Reload admin frame to check inquiries
+          document.getElementById('adminFrame').src = '../admin/customers.html';
+          setTimeout(() => {
+            const adminDoc2 = document.getElementById('adminFrame').contentDocument;
+            const inqList = adminDoc2.getElementById('inquiryList');
+            const inqBadge = adminDoc2.getElementById('inquiryCountBadge');
+            
+            log('Admin inquiries panel container exists', !!inqList);
+            log('Inquiries badge count: ' + (inqBadge ? inqBadge.textContent : 'none'), !!inqBadge);
+            
+            const cards = inqList ? inqList.querySelectorAll('.inquiry-card') : [];
+            log('Admin rendered inquiry cards (found: ' + cards.length + ')', cards.length >= 1);
+
+            const hasAlaaCard = Array.from(cards).some(c => c.textContent.includes('alaafrihat52@gmail.com'));
+            log('Admin displays Alaa Frihat message', hasAlaaCard);
+
+            window.__TEST_DONE__ = true;
+          }, 1200);
+
+        } catch (e) {
+          log('Exception in test: ' + e.message, false);
+          window.__TEST_DONE__ = true;
+        }
+      }, 1500);
+    });
+  </script>
+</body>
+</html>

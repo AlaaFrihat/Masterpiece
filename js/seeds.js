@@ -151,12 +151,39 @@
     let visible = 0;
 
     cards.forEach((card) => {
-      const cardQualities = card.dataset.quality.split(" ");
-      const matches =
-        (!categories.length || categories.includes(card.dataset.category)) &&
-        qualities.every((quality) => cardQualities.includes(quality)) &&
-        Number(card.dataset.price) >= low &&
-        Number(card.dataset.price) <= high;
+      const cardQualities = (card.dataset.quality || "").split(" ");
+      const cardCategory = card.dataset.category || "";
+      const isFertilizer = cardCategory === "fertilizers";
+
+      let categoryMatch = false;
+      if (!categories.length) {
+        categoryMatch = true;
+      } else {
+        const hasSeeds = categories.includes("seeds");
+        const hasFertilizers = categories.includes("fertilizers");
+        const specificSeedCats = categories.filter(
+          (c) => c !== "seeds" && c !== "fertilizers",
+        );
+
+        if (isFertilizer) {
+          categoryMatch = hasFertilizers;
+        } else {
+          // Card is a seed product (vegetables, herbs, flowers, fruits)
+          if (specificSeedCats.length > 0) {
+            categoryMatch = specificSeedCats.includes(cardCategory);
+          } else if (hasSeeds) {
+            categoryMatch = true;
+          }
+        }
+      }
+
+      const qualityMatch = qualities.every((quality) =>
+        cardQualities.includes(quality),
+      );
+      const priceVal = Number(card.dataset.price);
+      const priceMatch = priceVal >= low && priceVal <= high;
+
+      const matches = categoryMatch && qualityMatch && priceMatch;
       card.classList.toggle("d-none", !matches);
       if (matches) visible += 1;
     });
@@ -248,6 +275,18 @@
       button.textContent = active ? "♥" : "♡";
     });
   });
+
+  // Check URL parameters for direct category filtering (e.g. ?category=flowers or ?cat=seeds)
+  const params = new URLSearchParams(window.location.search);
+  const paramCat = params.get("category") || params.get("cat");
+  if (paramCat) {
+    const matchingCb = document.querySelector(
+      `.category-filter[value="${paramCat.toLowerCase()}"]`,
+    );
+    if (matchingCb) {
+      matchingCb.checked = true;
+    }
+  }
 
   updateProducts();
 })();

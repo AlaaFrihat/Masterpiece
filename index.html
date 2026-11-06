@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -154,7 +154,7 @@
       </symbol>
     </svg>
 
-    <!--<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<NAVIGATION >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> -->
+    <!--<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<NAVIGATION >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> -->
     <nav class="nav">
       <div class="container nav__inner">
         <a
@@ -236,7 +236,7 @@
           </label>
           <!-- Login / User -->
           <a
-            href="login.html"
+            href="auth/login.html"
             id="loginPageButton"
             class="btn-icon"
             aria-label="Login"
@@ -738,7 +738,7 @@
           <div>
             <div class="footer__heading">Help</div>
             <ul class="footer__links">
-              <li><a href="track-order.html">Track My Order</a></li>
+              <li><a href="customer/track-order.html">Track My Order</a></li>
               <li><a href="#">Shipping Policy</a></li>
               <li><a href="#">Returns & Refunds</a></li>
               <li><a href="#">Plant Care FAQs</a></li>
@@ -761,7 +761,7 @@
             <a href="#">Privacy Policy</a>
             <a href="#">Terms of Service</a>
             <a href="#">Cookies</a>
-            <a href="admin-login.html">Admin Console</a>
+            <a href="admin/login.html">Admin Console</a>
           </div>
         </div>
       </div>
@@ -806,10 +806,10 @@
           <span>Total</span>
           <span id="cartTotal">$0.00</span>
         </div>
-        <a href="cart.html" class="btn btn-primary checkout-btn"
+        <a href="customer/cart.html" class="btn btn-primary checkout-btn"
           >Proceed to Checkout <span aria-hidden="true">→</span></a
         >
-        <a href="cart.html" class="cart-sidebar__view">View full cart</a>
+        <a href="customer/cart.html" class="cart-sidebar__view">View full cart</a>
       </div>
     </div>
 
@@ -844,6 +844,7 @@
     <div class="toast-container" id="toastContainer"></div>
 
     <!-- <<<<<<<<<<<<<<<<<<<<<<<<<< JAVASCRIPT <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
+    <script src="js/stock-manager.js"></script>
     <script src="js/cart.js"></script>
     <script src="js/script.js"></script>
     <script src="js/auth.js"></script>

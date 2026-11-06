@@ -193,6 +193,66 @@
   --packet-bg: #fff8d7;
   --packet-accent: #c3a82f;
 }
+.packet-rose {
+  --packet-bg: #fff1f3;
+  --packet-accent: #be185d;
+}
+.packet-iris {
+  --packet-bg: #f5f3ff;
+  --packet-accent: #6d28d9;
+}
+.packet-chamomile {
+  --packet-bg: #fffbeb;
+  --packet-accent: #d97706;
+}
+.packet-petunia {
+  --packet-bg: #fdf2f8;
+  --packet-accent: #a21caf;
+}
+.packet-cucumber {
+  --packet-bg: #f0fdf4;
+  --packet-accent: #15803d;
+}
+.packet-eggplant {
+  --packet-bg: #f5f3ff;
+  --packet-accent: #581c87;
+}
+.packet-zucchini {
+  --packet-bg: #f0fdf4;
+  --packet-accent: #166534;
+}
+.packet-thyme {
+  --packet-bg: #f7fee7;
+  --packet-accent: #4d7c0f;
+}
+.packet-rosemary {
+  --packet-bg: #ecfdf5;
+  --packet-accent: #047857;
+}
+.packet-sage {
+  --packet-bg: #f0fdf4;
+  --packet-accent: #3f6212;
+}
+.packet-parsley {
+  --packet-bg: #ecfdf5;
+  --packet-accent: #15803d;
+}
+.packet-melon {
+  --packet-bg: #fffbeb;
+  --packet-accent: #d97706;
+}
+.packet-watermelon {
+  --packet-bg: #fff1f2;
+  --packet-accent: #e11d48;
+}
+.packet-physalis {
+  --packet-bg: #fffbeb;
+  --packet-accent: #b45309;
+}
+.packet-passionfruit {
+  --packet-bg: #fdf2f8;
+  --packet-accent: #9d174d;
+}
 .seed-image-wrap .product-badge {
   z-index: 1;
 }

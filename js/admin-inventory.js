@@ -172,7 +172,43 @@ document.addEventListener("DOMContentLoaded", () => {
     ],
   ];
 
-  let plants = [...initialPlants];
+  const STANDARD_BASE_PRICES = {
+    "Fiddle Leaf Fig": 28.99,
+    "Snake Plant": 22.50,
+    "ZZ Plant": 24.00,
+    "Peace Lily": 18.50,
+    "Monstera Deliciosa": 25.99,
+    "Phalaenopsis Orchid": 27.00,
+    "Lucky Bamboo": 22.00,
+    "French Lavender": 15.00,
+    "Aloe Vera Medicinal": 14.50,
+    "Bird of Paradise": 45.00,
+    "Golden Pothos Devil’s Ivy": 16.00,
+    "Jade Plant Money Tree": 19.00,
+  };
+
+  const savedPlantsStr = localStorage.getItem("agrismartAdminPlants");
+  let plants = savedPlantsStr
+    ? JSON.parse(savedPlantsStr)
+    : initialPlants.map((p) => [...p]);
+
+  // Ensure p[11] preserves the original standard un-discounted price
+  plants.forEach((p) => {
+    if (typeof p[11] === "undefined" || p[11] === null) {
+      p[11] = STANDARD_BASE_PRICES[p[0]] || parseFloat(p[6].replace("$", "")) || 25;
+    }
+  });
+
+  // Re-sync with AgrismartDiscounts if discounts were set
+  if (window.AgrismartDiscounts && typeof window.AgrismartDiscounts.getAll === "function") {
+    plants.forEach((p) => {
+      const disc = window.AgrismartDiscounts.get(p[0]);
+      if (disc && disc.percent > 0) {
+        p[6] = `$${disc.discountPrice.toFixed(2)}`;
+        p[8] = `${disc.percent}% OFF`;
+      }
+    });
+  }
 
   // Filters State
   let searchQuery = "";
@@ -290,13 +326,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     rowsContainer.innerHTML = filtered
       .map((p, i) => {
-        const isDepleted = p[7].includes("0 units");
-        const isLow = p[7].includes("left");
+        const realCount =
+          window.AgrismartStock && typeof window.AgrismartStock.getStock === "function"
+            ? window.AgrismartStock.getStock("", p[0])
+            : parseInt(p[7], 10) || 0;
+        const isDepleted = realCount === 0;
+        const isLow = realCount > 0 && realCount <= 5;
+        const displayStock = isDepleted
+          ? (getLang() === "ar" ? "0 شتلات (نفدت الكمية)" : "0 units (Sold Out)")
+          : isLow
+            ? (getLang() === "ar" ? `${realCount} متبقية (مخزون منخفض)` : `${realCount} left (Low Stock)`)
+            : (getLang() === "ar" ? `${realCount} متوفرة بالمخزون` : `${realCount} in stock`);
+
         const stockWidth = isDepleted
           ? 0
           : isLow
-            ? 15
-            : Math.max(25, 82 - i * 5);
+            ? 18
+            : Math.min(100, Math.max(25, realCount * 1.6));
         const isChecked = Boolean(p[10]);
 
         return `
@@ -315,7 +361,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <td><span class="soft-tag">☼ ${p[4]}</span><span class="soft-tag">♧ ${p[5]}</span></td>
           <td><strong>${p[6]}</strong><small>${p[8] === "50% OFF" ? "50% Special Deal" : "Standard Rate"}</small></td>
           <td>
-            <strong class="stock ${isDepleted ? "empty" : ""}">${p[7]}</strong>
+            <strong class="stock ${isDepleted ? "empty" : ""}">${displayStock}</strong>
             <i class="stock-bar"><em style="width:${stockWidth}%"></em></i>
           </td>
           <td>♧ ${p[9]}</td>
@@ -464,30 +510,222 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Bulk Actions
+  // Bulk Actions & Custom Discount Modal
+  const discountModal = document.getElementById("discountModal");
+  const closeDiscountModal = document.getElementById("closeDiscountModal");
+  const cancelDiscountBtn = document.getElementById("cancelDiscountBtn");
+  const applyDiscountBtn = document.getElementById("applyDiscountBtn");
+  const customDiscountPercent = document.getElementById("customDiscountPercent");
+  const discountPreviewList = document.getElementById("discountPreviewList");
+  const discountPresetBtns = document.querySelectorAll(".preset-btn");
+
+  const updateDiscountPreview = (percent) => {
+    if (!discountPreviewList) return;
+    const isAr = getLang() === "ar";
+    const selected = plants.filter((p) => p[10]);
+    const pct = Math.max(0, Math.min(95, parseInt(percent, 10) || 0));
+
+    if (!selected.length) {
+      discountPreviewList.innerHTML = `<div style="color: #94a3b8; text-align: center; padding: 12px;">${
+        isAr ? "لم يتم تحديد أي نباتات" : "No botanical items selected"
+      }</div>`;
+      return;
+    }
+
+    discountPreviewList.innerHTML = selected
+      .map((p) => {
+        const orig =
+          p[11] ||
+          STANDARD_BASE_PRICES[p[0]] ||
+          parseFloat(p[6].replace("$", "")) ||
+          25;
+
+        if (pct === 0) {
+          return `
+          <div data-preview-row style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px;">
+            <div>
+              <strong style="color: #1e293b;">${p[0]}</strong>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-weight: 700; color: #334155;">$${orig.toFixed(2)}</span>
+              <span style="font-size: 11px; color: #64748b; margin-left: 6px;">(${isAr ? "السعر القياسي" : "Standard Rate"})</span>
+            </div>
+          </div>`;
+        }
+
+        const discounted = Number((orig * (1 - pct / 100)).toFixed(2));
+        const saving = Number((orig - discounted).toFixed(2));
+
+        return `
+        <div data-preview-row style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px;">
+          <div>
+            <strong style="color: #1e293b;">${p[0]}</strong>
+            <span style="font-size: 11px; color: #64748b; margin-left: 6px;">(${isAr ? "السابق" : "Orig"}: <del>$${orig.toFixed(2)}</del>)</span>
+          </div>
+          <div style="text-align: right;">
+            <span style="font-weight: 800; color: #15803d; font-size: 13px;">$${discounted.toFixed(2)}</span>
+            <span style="font-size: 11px; color: #dc2626; margin-left: 6px; font-weight: 600;">(-$${saving.toFixed(2)} | ${pct}%)</span>
+          </div>
+        </div>`;
+      })
+      .join("");
+  };
+
+  const syncPresetButtons = (val) => {
+    discountPresetBtns.forEach((btn) => {
+      const p = parseInt(btn.dataset.percent, 10);
+      if (p === val) {
+        btn.classList.add("is-active");
+      } else {
+        btn.classList.remove("is-active");
+      }
+    });
+  };
+
+  const openDiscountModal = () => {
+    const selected = plants.filter((p) => p[10]);
+    const isAr = getLang() === "ar";
+    if (!selected.length) {
+      toast(isAr ? "يرجى تحديد شتلات أولاً" : "Select botanical items first");
+      return;
+    }
+
+    if (discountModal) {
+      discountModal.hidden = false;
+      const title = document.getElementById("discountModalTitle");
+      const sub = document.getElementById("discountModalSubtitle");
+      if (title) {
+        title.textContent = isAr
+          ? "تحديد نسبة الخصم المخصصة"
+          : "Set Custom Discount";
+      }
+      if (sub) {
+        sub.textContent = isAr
+          ? `حدد نسبة الخصم المراد تطبيقها على (${selected.length}) نباتات محددة وتحديث المتجر المباشر فوراً.`
+          : `Specify discount percentage to apply across ${selected.length} selected items and synchronize directly with the live storefront.`;
+      }
+      if (cancelDiscountBtn) {
+        cancelDiscountBtn.textContent = isAr ? "إلغاء" : "Cancel";
+      }
+      if (applyDiscountBtn) {
+        applyDiscountBtn.textContent = isAr
+          ? "✓ تطبيق على المتجر والمخزون"
+          : "✓ Apply to Store & Inventory";
+      }
+
+      const initialVal = customDiscountPercent
+        ? parseInt(customDiscountPercent.value, 10) || 15
+        : 15;
+      syncPresetButtons(initialVal);
+      updateDiscountPreview(initialVal);
+    }
+  };
+
+  const closeDiscountModalFunc = () => {
+    if (discountModal) discountModal.hidden = true;
+  };
+
   const bulkDiscountBtn = document.getElementById("bulkDiscountBtn");
   if (bulkDiscountBtn) {
-    bulkDiscountBtn.addEventListener("click", () => {
+    bulkDiscountBtn.addEventListener("click", openDiscountModal);
+  }
+  if (closeDiscountModal) {
+    closeDiscountModal.addEventListener("click", closeDiscountModalFunc);
+  }
+  if (cancelDiscountBtn) {
+    cancelDiscountBtn.addEventListener("click", closeDiscountModalFunc);
+  }
+  if (discountModal) {
+    discountModal.addEventListener("click", (e) => {
+      if (e.target === discountModal) closeDiscountModalFunc();
+    });
+  }
+
+  discountPresetBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = parseInt(btn.dataset.percent, 10) || 0;
+      if (customDiscountPercent) customDiscountPercent.value = val;
+      syncPresetButtons(val);
+      updateDiscountPreview(val);
+    });
+  });
+
+  if (customDiscountPercent) {
+    customDiscountPercent.addEventListener("input", (e) => {
+      const val = Math.max(0, Math.min(95, parseInt(e.target.value, 10) || 0));
+      syncPresetButtons(val);
+      updateDiscountPreview(val);
+    });
+  }
+
+  if (applyDiscountBtn) {
+    applyDiscountBtn.addEventListener("click", () => {
+      const isAr = getLang() === "ar";
       const selected = plants.filter((p) => p[10]);
       if (!selected.length) {
-        toast(
-          getLang() === "ar"
-            ? "يرجى تحديد شتلات أولاً"
-            : "Select botanical items first",
-        );
+        toast(isAr ? "يرجى تحديد شتلات أولاً" : "Select botanical items first");
+        closeDiscountModalFunc();
         return;
       }
+
+      const pct = customDiscountPercent
+        ? Math.max(
+            0,
+            Math.min(95, parseInt(customDiscountPercent.value, 10) || 0),
+          )
+        : 15;
+
       selected.forEach((p) => {
-        const numeric = parseFloat(p[6].replace("$", "")) || 25;
-        p[6] = `$${(numeric * 0.85).toFixed(2)}`;
-        p[8] = "15% OFF";
+        const orig =
+          p[11] ||
+          STANDARD_BASE_PRICES[p[0]] ||
+          parseFloat(p[6].replace("$", "")) ||
+          25;
+        p[11] = orig;
+
+        if (pct === 0) {
+          p[6] = `$${orig.toFixed(2)}`;
+          if (p[8] && p[8].includes("% OFF")) p[8] = "";
+          if (
+            window.AgrismartDiscounts &&
+            typeof window.AgrismartDiscounts.remove === "function"
+          ) {
+            window.AgrismartDiscounts.remove(p[0]);
+          }
+        } else {
+          const discounted = Number((orig * (1 - pct / 100)).toFixed(2));
+          p[6] = `$${discounted.toFixed(2)}`;
+          p[8] = `${pct}% OFF`;
+          if (
+            window.AgrismartDiscounts &&
+            typeof window.AgrismartDiscounts.set === "function"
+          ) {
+            window.AgrismartDiscounts.set(p[0], pct, orig);
+          }
+        }
       });
+
+      // Persist to localStorage
+      try {
+        localStorage.setItem("agrismartAdminPlants", JSON.stringify(plants));
+      } catch (_) {}
+
       render();
-      toast(
-        getLang() === "ar"
-          ? `تم تطبيق خصم 15% على ${selected.length} نبتة`
-          : `Applied 15% discount to ${selected.length} items`,
-      );
+      closeDiscountModalFunc();
+
+      if (pct === 0) {
+        toast(
+          isAr
+            ? `تمت إزالة الخصم واستعادة الأسعار الأصلية لـ ${selected.length} نبتة`
+            : `Removed discount and restored standard prices for ${selected.length} items`,
+        );
+      } else {
+        toast(
+          isAr
+            ? `تم تطبيق خصم ${pct}% على ${selected.length} نبتة وتحديث المتجر مباشرة`
+            : `Applied ${pct}% discount to ${selected.length} items & updated live store`,
+        );
+      }
     });
   }
 
@@ -552,6 +790,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       plants = plants.filter((p) => !p[10]);
+      try { localStorage.setItem("agrismartAdminPlants", JSON.stringify(plants)); } catch (_) {}
       render();
       toast(
         getLang() === "ar"
@@ -617,6 +856,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const val = parseFloat(p[6].replace("$", "")) || 20;
         p[6] = `$${(val * 1.05).toFixed(2)}`;
       });
+      try { localStorage.setItem("agrismartAdminPlants", JSON.stringify(plants)); } catch (_) {}
       render();
       toast(
         getLang() === "ar"
@@ -696,7 +936,9 @@ document.addEventListener("DOMContentLoaded", () => {
         badge,
         0,
         false,
+        parseFloat(document.getElementById("botanicalPrice").value || 25),
       ]);
+      try { localStorage.setItem("agrismartAdminPlants", JSON.stringify(plants)); } catch (_) {}
       form.reset();
       modal.hidden = true;
       render();
@@ -721,6 +963,37 @@ document.addEventListener("DOMContentLoaded", () => {
     render();
   });
 
+  // Automated test query parameters
+  if (location.search.includes("apply_discount_20=1")) {
+    const selected = plants.filter((p) => p[10]);
+    if (selected.length) {
+      selected.forEach((p) => {
+        const orig =
+          p[11] ||
+          STANDARD_BASE_PRICES[p[0]] ||
+          parseFloat(p[6].replace("$", "")) ||
+          25;
+        p[11] = orig;
+        const discounted = Number((orig * 0.8).toFixed(2));
+        p[6] = `$${discounted.toFixed(2)}`;
+        p[8] = "20% OFF";
+        if (
+          window.AgrismartDiscounts &&
+          typeof window.AgrismartDiscounts.set === "function"
+        ) {
+          window.AgrismartDiscounts.set(p[0], 20, orig);
+        }
+      });
+      try {
+        localStorage.setItem("agrismartAdminPlants", JSON.stringify(plants));
+      } catch (_) {}
+    }
+  }
+
   // Initial render
   render();
+
+  if (location.search.includes("open_discount=1")) {
+    openDiscountModal();
+  }
 });

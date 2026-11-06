@@ -619,3 +619,289 @@
     justify-content: space-between;
   }
 }
+
+
+/* ==========================================================================
+   Admin Live Orders - Botanical Dark Mode
+   ========================================================================== */
+html[data-theme="dark"] .live-heading h1 {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .live-kicker {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .live-metrics article {
+  background: #0e2215;
+  border: 1.5px solid #193e27;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .live-metrics small {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .live-metrics strong {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .live-metrics footer {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .live-metrics footer b {
+  color: #4ade80;
+}
+
+html[data-theme="dark"] .filter-bar {
+  background: #0e2215;
+  border: 1.5px solid #193e27;
+}
+
+html[data-theme="dark"] .filter-bar select,
+html[data-theme="dark"] .filter-bar input {
+  background: #112618;
+  border: 1px solid #1a3e26;
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .status-tabs {
+  background: #112618;
+  border: 1px solid #1a3e26;
+}
+
+html[data-theme="dark"] .status-tabs button {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .status-tabs button.active {
+  background: #15803d;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .live-table-wrap {
+  background: #0e2215;
+  border: 1.5px solid #193e27;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] .live-table {
+  background: #0e2215;
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .live-table th {
+  background: #112618;
+  color: #8fa797;
+  border-bottom: 1px solid #163622;
+}
+
+html[data-theme="dark"] .live-table td {
+  color: #ecfdf5;
+  border-bottom: 1px solid #163622;
+}
+
+html[data-theme="dark"] .live-table td strong {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .live-table td small {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .live-table tr:hover td {
+  background: #122b1b;
+}
+
+html[data-theme="dark"] .live-table-foot {
+  background: #0e2215;
+  color: #8fa797;
+  border-top: 1px solid #163622;
+}
+
+html[data-theme="dark"] .checklist-card,
+html[data-theme="dark"] .supply-card {
+  background: #0e2215;
+  border: 1.5px solid #193e27;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .aside-title {
+  border-bottom-color: #163622;
+}
+
+html[data-theme="dark"] .aside-title h2,
+html[data-theme="dark"] .aside-title strong {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .check-item {
+  background: #112618;
+  border: 1px solid #1a3e26;
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .check-item strong {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .check-item p {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .supply {
+  background: #112618;
+  border: 1px solid #1a3e26;
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .supply strong {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .lead-note {
+  background: #092e1a;
+  border: 1.5px solid #14532d;
+  color: #86efac;
+}
+
+html[data-theme="dark"] .lead-note h2 {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .lead-note p {
+  color: #d1fae5;
+}
+
+html[data-theme="dark"] .fleet-strip {
+  background: #0e2215;
+  border: 1.5px solid #193e27;
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .van {
+  background: #112618;
+  border: 1px solid #1a3e26;
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .van strong {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .van span {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .admin-live-page {
+  background: #07130b !important;
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .live-heading-actions button:not(.manual-order) {
+  background: #112618 !important;
+  border: 1px solid #1a3e26 !important;
+  color: #8fa797 !important;
+}
+
+html[data-theme="dark"] .live-heading-actions button:not(.manual-order):hover {
+  background: #173822 !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .live-orders,
+html[data-theme="dark"] .live-aside > article {
+  background: #0e2215 !important;
+  border: 1.5px solid #193e27 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+html[data-theme="dark"] .filter-bar label {
+  background: #112618 !important;
+  border: 1px solid #1a3e26 !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .filter-bar > button {
+  background: #112618 !important;
+  border: 1px solid #1a3e26 !important;
+  color: #8fa797 !important;
+}
+
+html[data-theme="dark"] .filter-bar > button:hover {
+  background: #173822 !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .live-metric-icon.blue {
+  background: #0e2e3d !important;
+  color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .live-metric-icon.amber {
+  background: #382c0e !important;
+  color: #facc15 !important;
+}
+
+html[data-theme="dark"] .live-metric-icon.green {
+  background: #113820 !important;
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .plant-thumb {
+  background: #112618 !important;
+  border: 1px solid #1a3e26 !important;
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .specimen strong {
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .specimen em {
+  background: #0e2e3d !important;
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .specimen em:first-of-type {
+  background: #382c0e !important;
+  color: #fde047 !important;
+}
+
+html[data-theme="dark"] .status-tabs button:nth-child(2) b {
+  background: #382c0e !important;
+  color: #facc15 !important;
+}
+
+html[data-theme="dark"] .status-tabs button:nth-child(3) b {
+  background: #0e2e3d !important;
+  color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .status-tabs button:nth-child(4) b {
+  background: #113820 !important;
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .care-tag {
+  background: #113820 !important;
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .tag-amber {
+  background: #382c0e !important;
+  color: #facc15 !important;
+}
+
+html[data-theme="dark"] .tag-green {
+  background: #113820 !important;
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .care-note,
+html[data-theme="dark"] .climate {
+  color: #8fa797 !important;
+}

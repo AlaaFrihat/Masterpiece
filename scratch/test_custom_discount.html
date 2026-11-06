@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Agrismart Custom Discount Test Suite</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; background: #0b132b; color: #f1f5f9; padding: 24px; }
+    h1 { color: #38bdf8; font-size: 20px; margin-bottom: 8px; }
+    p { color: #94a3b8; font-size: 13px; margin-bottom: 16px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 18px; margin-bottom: 16px; border: 1px solid #3a506b; }
+    .log { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; margin: 6px 0; border-radius: 6px; font-size: 13px; }
+    .pass { background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; color: #86efac; }
+    .fail { background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; font-weight: bold; }
+    #summary { font-size: 16px; font-weight: bold; margin-top: 12px; }
+    iframe { width: 100%; height: 600px; background: #fff; border: 2px solid #38bdf8; border-radius: 8px; }
+  </style>
+  <script>
+    // 1. Setup Admin Authentication Session BEFORE iframe starts loading
+    localStorage.setItem("agrismartAdminSession", JSON.stringify({
+      name: "Sarah Alaa",
+      email: "admin@agrismart.com",
+      role: "admin",
+      title: "Operations Lead"
+    }));
+    localStorage.setItem("agrismartLanguage", "en");
+    try {
+      localStorage.removeItem("agrismartDiscounts");
+      localStorage.removeItem("agrismartAdminPlants");
+    } catch (_) {}
+  </script>
+</head>
+<body>
+  <h1>🧪 Agrismart Custom Discount & Storefront Sync Test Suite</h1>
+  <p>Validating interactive discount percentage selection, live calculations, 0% removal, and real-time storefront reflection.</p>
+
+  <div class="card">
+    <div id="results"></div>
+    <div id="summary"></div>
+  </div>
+
+  <iframe id="testFrame" src="../admin/inventory.html"></iframe>
+
+  <script>
+    const results = document.getElementById("results");
+    const summary = document.getElementById("summary");
+    const frame = document.getElementById("testFrame");
+    const tests = [];
+
+    function log(name, passed, detail = "") {
+      tests.push({ name, passed, detail });
+      const p = document.createElement("div");
+      p.className = "log " + (passed ? "pass" : "fail");
+      p.innerHTML = `<span>${passed ? "✓ PASS: " : "✗ FAIL: "} <strong>${name}</strong> <small style="opacity:0.85">${detail}</small></span><span>${passed ? "100%" : "0%"}</span>`;
+      results.appendChild(p);
+      console.log((passed ? "[PASS] " : "[FAIL] ") + name + " - " + detail);
+    }
+
+    frame.onload = () => {
+      if (!window._suiteRunning) {
+        window._suiteRunning = true;
+        setTimeout(runSuite, 1000);
+      }
+    };
+
+    async function runSuite() {
+      try {
+        const doc = frame.contentDocument || frame.contentWindow.document;
+        const win = frame.contentWindow;
+
+        // Check elements
+        const bulkDiscountBtn = doc.getElementById("bulkDiscountBtn");
+        const discountModal = doc.getElementById("discountModal");
+        const customInput = doc.getElementById("customDiscountPercent");
+        const presetBtns = doc.querySelectorAll(".preset-btn");
+        const applyBtn = doc.getElementById("applyDiscountBtn");
+
+        log("Admin Discount UI Elements Present",
+          !!(bulkDiscountBtn && discountModal && customInput && presetBtns.length >= 6 && applyBtn),
+          `Found ${presetBtns.length} preset buttons and #discountModal markup`);
+
+        // Open modal
+        bulkDiscountBtn.click();
+        await new Promise(r => setTimeout(r, 400));
+        log("Discount Modal Opened via % Set Discount", !discountModal.hidden, "Modal is now visible");
+
+        // Test Live Preview List
+        const previewList = doc.getElementById("discountPreviewList");
+        const hasPreviewItems = previewList && previewList.children.length > 0;
+        log("Live Price Preview Populated", hasPreviewItems,
+          `Preview list contains ${previewList ? previewList.children.length : 0} botanical rows with dynamic calculations`);
+
+        // Test 20% Preset Selection
+        const btn20 = Array.from(presetBtns).find(b => b.dataset.percent === "20");
+        if (btn20) {
+          btn20.click();
+          await new Promise(r => setTimeout(r, 200));
+        }
+        log("20% Preset Selected", customInput.value === "20" && btn20.classList.contains("is-active"),
+          `Input value: ${customInput.value}%, Preset active: ${btn20 ? btn20.classList.contains("is-active") : false}`);
+
+        // Apply Discount
+        applyBtn.click();
+        await new Promise(r => setTimeout(r, 400));
+        log("Discount Applied & Modal Closed", discountModal.hidden, "Modal closed successfully");
+
+        // Check Inventory Rows for updated prices
+        const rows = doc.querySelectorAll("#inventoryRows tr");
+        let fiddlePrice = "";
+        let fiddleBadge = "";
+        rows.forEach(r => {
+          if (r.textContent.includes("Fiddle Leaf Fig")) {
+            const cells = r.querySelectorAll("td");
+            fiddlePrice = cells[4] ? cells[4].querySelector("strong")?.textContent.trim() : "";
+            fiddleBadge = r.querySelector(".inventory-specimen em")?.textContent.trim();
+          }
+        });
+        const fiddleOk = fiddlePrice === "$23.19" && fiddleBadge.includes("20% OFF");
+        log("Inventory Table Reflects 20% Discount", fiddleOk,
+          `Fiddle Leaf Fig: ${fiddlePrice} (Expected $23.19), Badge: ${fiddleBadge}`);
+
+        // Check AgrismartDiscounts Persistence in localStorage
+        const fiddleDisc = win.AgrismartDiscounts ? win.AgrismartDiscounts.get("Fiddle Leaf Fig") : null;
+        log("Discounts Persisted in AgrismartDiscounts", fiddleDisc && fiddleDisc.percent === 20 && fiddleDisc.discountPrice === 23.19,
+          `Stored: ${fiddleDisc ? fiddleDisc.percent + "% ($" + fiddleDisc.discountPrice + ")" : "null"}`);
+
+        // Load Shop Page to test Storefront Reflection
+        frame.onload = async () => {
+          await new Promise(r => setTimeout(r, 800));
+          const shopDoc = frame.contentDocument || frame.contentWindow.document;
+          let shopFiddleCard = null;
+          shopDoc.querySelectorAll(".shop-card").forEach(c => {
+            if (c.querySelector(".shop-card__name")?.textContent.includes("Fiddle Leaf Fig")) {
+              shopFiddleCard = c;
+            }
+          });
+
+          let shopPrice = "";
+          let shopOldPrice = "";
+          let shopDiscBadge = "";
+          if (shopFiddleCard) {
+            shopPrice = shopFiddleCard.querySelector(".shop-card__price")?.textContent.trim();
+            shopOldPrice = shopFiddleCard.querySelector(".shop-card__old-price")?.textContent.trim();
+            shopDiscBadge = shopFiddleCard.querySelector(".shop-card__discount")?.textContent.trim();
+          }
+
+          const shopOk = shopPrice === "$23.19" && shopDiscBadge.includes("20%") && shopOldPrice === "$28.99";
+          log("Shop Page Storefront Reflects 20% Discount", shopOk,
+            `Price: ${shopPrice}, Old Price: ${shopOldPrice}, Discount Badge: ${shopDiscBadge}`);
+
+          // Summary
+          const passedCount = tests.filter(t => t.passed).length;
+          summary.innerHTML = `🏁 Results: ${passedCount} / ${tests.length} Tests Passed (${Math.round((passedCount / tests.length) * 100)}%)`;
+          summary.style.color = passedCount === tests.length ? "#4ade80" : "#f87171";
+        };
+        frame.src = "../shop.html";
+
+      } catch (err) {
+        log("Test Execution Exception", false, err.message);
+      }
+    }
+  </script>
+</body>
+</html>

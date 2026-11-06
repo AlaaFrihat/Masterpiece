@@ -250,7 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <span style="font-size:0.75rem; color:var(--m-text-muted); display:block;">Retail Price</span>
                 <strong style="font-size:1.25rem; color:var(--m-primary-dark);">$${Number(item.price).toFixed(2)}</strong>
               </div>
-              <a href="merchant-dashboard.html#inventory" class="btn-merchant btn-merchant--outline" style="font-size:0.8rem; padding:0.4rem 0.8rem;" title="Edit product in inventory">
+              <a href="${location.pathname.includes('/merchant/') ? 'dashboard.html' : 'merchant/dashboard.html'}#inventory" class="btn-merchant btn-merchant--outline" style="font-size:0.8rem; padding:0.4rem 0.8rem;" title="Edit product in inventory">
                 ✏️ Edit Item
               </a>
             </div>
@@ -277,7 +277,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const handleCopyLink = () => {
     const isAr = isArabic();
-    const publicUrl = `${window.location.origin}${window.location.pathname.replace("merchant-store.html", "store.html?id=" + storeId)}`;
+    const rootPath = window.location.pathname.replace(/\/merchant\/.*|\/[^\/]+$/, '');
+    const publicUrl = `${window.location.origin}${rootPath}/store.html?id=${encodeURIComponent(storeId)}`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(publicUrl);
       alert(

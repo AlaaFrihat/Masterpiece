@@ -1,0 +1,18 @@
+$c = [System.IO.File]::ReadAllText('merchant/orders.html', [System.Text.Encoding]::UTF8)
+$c = $c -replace 'href="\.\./css/', 'href="css/'
+$c = $c -replace 'src="\.\./js/', 'src="js/'
+$c = $c -replace 'href="\.\./assets/', 'href="assets/'
+$c = $c -replace 'src="\.\./assets/', 'src="assets/'
+$c = $c -replace 'href="\.\./shop\.html"', 'href="shop.html"'
+$c = $c -replace 'href="\.\./about\.html"', 'href="about.html"'
+$c = $c -replace 'href="dashboard\.html"', 'href="merchant-dashboard.html"'
+$c = $c -replace 'href="orders\.html"', 'href="merchant-orders.html"'
+$c = $c -replace 'href="profile\.html"', 'href="merchant-profile.html"'
+$c = $c -replace 'href="wallet\.html"', 'href="merchant-wallet.html"'
+$c = $c -replace 'href="analytics\.html"', 'href="merchant-analytics.html"'
+$c = $c -replace 'href="store\.html"', 'href="merchant-store.html"'
+$c = $c -replace 'href="contact\.html"', 'href="merchant-contact.html"'
+$c = $c -replace 'href="account\.html"', 'href="merchant-account.html"'
+$c = $c -replace 'href="invoice\.html', 'href="merchant-invoice.html'
+[System.IO.File]::WriteAllText('merchant-orders.html', $c, [System.Text.Encoding]::UTF8)
+Write-Host 'Created root merchant-orders.html'

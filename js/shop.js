@@ -108,9 +108,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const image = imgEl ? imgEl.src : "";
     const id = "shop_" + index;
 
-    const primaryCategory =
+    const tagText =
       card.querySelector(".shop-card__tag")?.textContent.trim().toLowerCase() ||
-      "indoor";
+      "";
+    const primaryCategory =
+      tagText.includes("outdoor") || tagText.includes("خارج")
+        ? "outdoor"
+        : "indoor";
     card.dataset.categories = [
       ...new Set([primaryCategory, ...(roomCategories[index] || [])]),
     ].join(" ");
@@ -146,7 +150,10 @@ document.addEventListener("DOMContentLoaded", () => {
         event.preventDefault();
         event.stopPropagation();
         if (typeof addToCart === "function") {
-          addToCart(id, nameEl.textContent.trim(), price, image);
+          const currentPrice =
+            parseFloat(card.dataset.price || priceEl.textContent.replace("$", "")) ||
+            price;
+          addToCart(id, nameEl.textContent.trim(), currentPrice, image);
         }
       });
       card.appendChild(addButton);
@@ -401,5 +408,87 @@ document.addEventListener("DOMContentLoaded", () => {
     sort.value = "default";
     updateShopResults();
   });
+
+  function applyStorefrontDiscounts() {
+    if (!window.AgrismartDiscounts) return;
+    const isAr =
+      document.documentElement.lang === "ar" ||
+      localStorage.getItem("agrismartLanguage") === "ar";
+
+    document.querySelectorAll(".shop-card").forEach((card) => {
+      const nameEl = card.querySelector(".shop-card__name");
+      if (!nameEl) return;
+      const name = nameEl.textContent.trim();
+      const disc = window.AgrismartDiscounts.get(name);
+      const footer = card.querySelector(".shop-card__footer");
+      if (!footer) return;
+
+      let discountEl = footer.querySelector(".shop-card__discount");
+      let priceEl = footer.querySelector(".shop-card__price");
+      let oldPriceEl = footer.querySelector(".shop-card__old-price");
+
+      if (!card.dataset.basePrice) {
+        if (oldPriceEl && oldPriceEl.textContent.includes("$")) {
+          card.dataset.basePrice = oldPriceEl.textContent
+            .replace("$", "")
+            .trim();
+        } else if (priceEl) {
+          card.dataset.basePrice = priceEl.textContent
+            .replace("$", "")
+            .trim();
+        }
+      }
+
+      if (disc && disc.percent > 0) {
+        const orig =
+          Number(disc.originalPrice) ||
+          parseFloat(card.dataset.basePrice) ||
+          25;
+        const discounted =
+          Number(disc.discountPrice) ||
+          Number((orig * (1 - disc.percent / 100)).toFixed(2));
+
+        if (!discountEl) {
+          discountEl = document.createElement("span");
+          discountEl.className = "shop-card__discount";
+          footer.prepend(discountEl);
+        }
+        discountEl.textContent = isAr
+          ? `خصم ${disc.percent}%`
+          : `${disc.percent}%`;
+        discountEl.style.display = "";
+
+        if (priceEl) {
+          priceEl.textContent = `$${discounted.toFixed(2)}`;
+        }
+
+        if (!oldPriceEl) {
+          oldPriceEl = document.createElement("span");
+          oldPriceEl.className = "shop-card__old-price";
+          footer.appendChild(oldPriceEl);
+        }
+        oldPriceEl.textContent = `$${orig.toFixed(2)}`;
+        oldPriceEl.style.display = "";
+
+        card.dataset.price = String(discounted);
+        card.dataset.hasAdminDiscount = "true";
+      } else if (card.dataset.hasAdminDiscount) {
+        const orig = parseFloat(card.dataset.basePrice) || 25;
+        if (discountEl) discountEl.style.display = "none";
+        if (oldPriceEl) oldPriceEl.style.display = "none";
+        if (priceEl) priceEl.textContent = `$${orig.toFixed(2)}`;
+        card.dataset.price = String(orig);
+        delete card.dataset.hasAdminDiscount;
+      }
+    });
+  }
+
+  applyStorefrontDiscounts();
+  window.addEventListener("agrismart:discountchange", () => {
+    applyStorefrontDiscounts();
+    updateShopResults();
+  });
+  document.addEventListener("agrismart:languagechange", applyStorefrontDiscounts);
+
   updateShopResults();
 });

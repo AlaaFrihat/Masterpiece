@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nurseries &amp; Partner Management | Agrismart Admin</title>
+    <link rel="icon" href="../assets/logo.svg" />
+    <link rel="stylesheet" href="../css/admin.css" />
+    <link rel="stylesheet" href="../css/header.css" />
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/admin-nurseries.css" />
+  </head>
+  <body class="admin-page nurseries-page" data-admin-page="true">
+    <!-- SVG Sprite from index.html -->
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      class="svg-sprite-container"
+      aria-hidden="true"
+      style="position: absolute; width: 0; height: 0; overflow: hidden;"
+    >
+      <symbol
+        id="icon-sun"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="5" />
+        <line x1="12" y1="1" x2="12" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="23" />
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+        <line x1="1" y1="12" x2="3" y2="12" />
+        <line x1="21" y1="12" x2="23" y2="12" />
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+      </symbol>
+      <symbol
+        id="icon-moon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </symbol>
+      <symbol
+        id="icon-user"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M5.5 20C5.5 16.5 8.5 14.5 12 14.5C15.5 14.5 18.5 16.5 18.5 20"
+          fill="rgba(16, 185, 129, 0.22)"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+        <circle
+          cx="12"
+          cy="9"
+          r="4"
+          fill="rgba(16, 185, 129, 0.28)"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+        <path
+          d="M12 17.5C13.2 16.5 14 15 13.8 14.2C13 14 11.5 14.8 11.2 16"
+          fill="#10b981"
+          stroke="#059669"
+          stroke-width="0.5"
+        />
+      </symbol>
+    </svg>
+
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="admin-brand">
+        <img src="../assets/logo.svg" alt="Agrismart" />
+        <div><strong>Agrismart</strong><small>ADMIN CONSOLE</small></div>
+      </div>
+      <a class="live-store" href="../index.html"
+        >▣ <span>View Live Store</span><b>↗</b></a
+      >
+      <p class="side-label">OPERATIONS</p>
+      <nav class="admin-nav">
+        <button data-section="overview">▦ <span>Overview</span></button
+        ><button data-section="orders">
+          ▣ <span>Orders &amp; Fulfillment</span><i>12</i></button
+        ><button data-section="inventory">
+          ♧ <span>Products &amp; Inventory</span></button
+        ><button data-section="categories">
+          ⊞ <span>Categories &amp; Rooms</span></button
+        ><button class="active" data-section="nurseries">
+          🌿 <span>Nurseries &amp; Partners</span><i id="navPendingBadge">5</i></button
+        ><button data-section="customers">
+          ▤ <span>Customers &amp; Reviews</span></button
+        ><button data-section="analytics">
+          ⌁ <span>Analytics &amp; Revenue</span></button
+        ><button data-section="settings">⚙ <span>Settings</span></button>
+      </nav>
+      <div class="wiki-card">
+        <strong>▣ Plant Care Wiki</strong>
+        <p>Nursery manuals, seasonal care logs, and propagation guides.</p>
+        <a href="../ai-assistant.html">Explore docs →</a>
+      </div>
+      <div class="side-footer">Agrismart Suite v2.4 <span>● Sync OK</span></div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation menu">☰</button>
+        <div class="admin-search">
+          ⌕<input id="adminSearch" placeholder="Search nurseries, owners, license #, cities…" aria-label="Search nurseries" />
+        </div>
+        <div class="range-switch">
+          <button type="button">Today</button><button type="button" class="selected">Last 7 Days</button
+          ><button type="button">This Month</button>
+        </div>
+        <div class="top-actions">
+          <span class="online"><b></b> Online · Receiving Orders</span
+          ><button type="button" class="lang active">EN</button
+          ><button type="button" class="lang">AR</button>
+
+          <!-- Topbar Theme Toggle (Honeybee & Firefly) -->
+          <label class="agri-toggle theme-bee" id="themeToggle" aria-label="Toggle Theme" title="Toggle Theme" style="margin: 0 4px;">
+            <input class="agri-toggle__checkbox" id="bee-theme-checkbox" type="checkbox" aria-label="Toggle Theme" />
+            <div class="agri-toggle__track">
+              <div class="agri-toggle__night-sky"></div>
+              <div class="agri-clouds">
+                <div class="agri-sun"></div>
+                <div class="agri-cloud agri-cloud--1"></div>
+                <div class="agri-cloud agri-cloud--2"></div>
+              </div>
+              <div class="agri-stars">
+                <div class="agri-star agri-star--1"></div>
+                <div class="agri-star agri-star--2"></div>
+                <div class="agri-star agri-star--3"></div>
+                <div class="agri-star agri-star--4"></div>
+                <div class="agri-firefly agri-firefly--1"></div>
+                <div class="agri-firefly agri-firefly--2"></div>
+                <div class="agri-firefly agri-firefly--3"></div>
+              </div>
+              <div class="agri-hill-back"></div>
+              <div class="agri-hill-front"></div>
+              <div class="agri-toggle__knob">
+                <div class="knob-day">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <ellipse class="bee-wing-l" cx="42" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(-20 42 30)"/>
+                    <ellipse class="bee-wing-r" cx="58" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(20 58 30)"/>
+                    <ellipse cx="50" cy="56" rx="24" ry="18" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M40 39 V73 M52 38 V74 M63 42 V70" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="33" cy="52" r="3.2" fill="#1e293b"/>
+                    <circle cx="32" cy="51" r="1.1" fill="#ffffff"/>
+                    <path d="M29 44 Q24 35 19 37" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="19" cy="37" r="2" fill="#1e293b"/>
+                    <path d="M74 56 L81 56" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="knob-night">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <circle class="firefly-glow" cx="50" cy="60" r="25" fill="rgba(190,242,100,0.32)"/>
+                    <ellipse cx="40" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(-28 40 40)"/>
+                    <ellipse cx="60" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(28 60 40)"/>
+                    <ellipse cx="50" cy="48" rx="9" ry="11" fill="#334155"/>
+                    <ellipse class="firefly-glow" cx="50" cy="64" rx="12" ry="13" fill="#bef264" stroke="#84cc16" stroke-width="2"/>
+                    <circle cx="45" cy="44" r="2.2" fill="#fef08a"/>
+                    <circle cx="55" cy="44" r="2.2" fill="#fef08a"/>
+                    <path d="M46 38 Q42 30 37 32 M54 38 Q58 30 63 32" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </label>
+          <button type="button" class="notify" aria-label="Notifications">♧<i></i></button
+          ><button type="button" class="admin-profile" aria-label="Admin Profile">
+            <span class="avatar">SA</span
+            ><span
+              ><strong id="adminName">Sarah Alaa</strong><small>Operations Lead</small></span
+            ><b>⌄</b></button
+          ><button type="button" class="logout-button" data-admin-logout>Log out</button>
+        </div>
+      </header>
+
+      <main class="admin-content nurseries-content">
+        <!-- Heading -->
+        <section class="nurseries-heading">
+          <div>
+            <p>🌿 NURSERY PARTNER NETWORK <span>/</span> Regulatory Onboarding</p>
+            <h1>Nursery Management &amp; Partner Directory</h1>
+            <span>
+              Review first-time nursery applications, approve or reject agricultural licenses, manage active partner nurseries, and monitor botanical quality standards.
+            </span>
+          </div>
+          <div class="nurseries-heading-actions">
+            <button type="button" class="nursery-primary" id="openAddNurseryBtn">
+              + Add New Nursery
+            </button>
+            <button type="button" id="exportNurseriesBtn">
+              ⇩ Export Registry CSV
+            </button>
+          </div>
+        </section>
+
+        <!-- Metrics -->
+        <section class="nursery-metrics">
+          <article>
+            <span class="metric-icon mint">🌿</span>
+            <small>ACTIVE PARTNER NURSERIES</small>
+            <strong id="metricActiveCount">18</strong>
+            <footer>
+              <b class="metric-pill pill-green">Verified Contracts</b>
+              <em>+3 this month</em>
+            </footer>
+          </article>
+          <article>
+            <span class="metric-icon amber">⏳</span>
+            <small>PENDING ONBOARDING APPLICATIONS</small>
+            <strong id="metricPendingCount">5</strong>
+            <footer>
+              <b class="metric-pill pill-amber">Decision Required</b>
+              <em>Latest 3h ago</em>
+            </footer>
+          </article>
+          <article>
+            <span class="metric-icon red">⛔</span>
+            <small>REJECTED &amp; SUSPENDED</small>
+            <strong id="metricRejectedCount">3</strong>
+            <footer>
+              <b class="metric-pill pill-red">Failed Inspection</b>
+              <em>Document gaps</em>
+            </footer>
+          </article>
+          <article>
+            <span class="metric-icon blue">🛡️</span>
+            <small>PHYTOSANITARY PASS RATE</small>
+            <strong>98.4%</strong>
+            <footer>
+              <b class="metric-pill pill-blue">Grade A+ Facilities</b>
+              <em>100% inspected</em>
+            </footer>
+          </article>
+        </section>
+
+        <!-- Tabs Navigation -->
+        <div class="nursery-nav-tabs">
+          <button type="button" class="tab-btn active" data-tab="pending" id="tabBtnPending">
+            ⏳ <span data-i18n="Pending Registration Requests">Pending Registration Requests</span> (<span id="tabPendingBadge">5</span>)
+          </button>
+          <button type="button" class="tab-btn" data-tab="active" id="tabBtnActive">
+            🌿 <span data-i18n="Active &amp; Verified Nurseries">Active &amp; Verified Nurseries</span> (<span id="tabActiveBadge">18</span>)
+          </button>
+          <button type="button" class="tab-btn" data-tab="rejected" id="tabBtnRejected">
+            ⛔ <span data-i18n="Rejected &amp; Archived">Rejected &amp; Archived</span> (<span id="tabRejectedBadge">3</span>)
+          </button>
+          <button type="button" class="tab-btn" data-tab="tickets" id="tabBtnTickets">
+            📋 <span data-i18n="Merchant Support Tickets">Merchant Support Tickets</span> (<span id="tabTicketsBadge">3</span>)
+          </button>
+        </div>
+
+        <!-- Filters & Search Toolbar -->
+        <section class="nursery-tools">
+          <label class="search-label">
+            ⌕
+            <input
+              type="text"
+              id="nurserySearchInput"
+              placeholder="Search by nursery name, owner, city, or license #..."
+              aria-label="Filter nurseries"
+            />
+          </label>
+
+          <select id="cityFilter" class="nursery-select" aria-label="Filter by City">
+            <option value="all" data-i18n="All Cities &amp; Hubs">All Cities &amp; Hubs</option>
+            <option value="Amman">Amman (العاصمة عمان)</option>
+            <option value="Irbid">Irbid (إربد والشمال)</option>
+            <option value="Balqa">Balqa &amp; Salt (البلقاء والسلط)</option>
+            <option value="Jerash">Jerash (جرش)</option>
+            <option value="Zarqa">Zarqa (الزرقاء)</option>
+            <option value="Aqaba">Aqaba (العقبة والجنوب)</option>
+          </select>
+
+          <select id="typeFilter" class="nursery-select" aria-label="Filter by Specialization">
+            <option value="all" data-i18n="All Specializations">All Specializations</option>
+            <option value="Indoor Foliage">Indoor Foliage (نباتات زينة داخلية)</option>
+            <option value="Succulents &amp; Cacti">Succulents &amp; Cacti (صباريات وعصاريات)</option>
+            <option value="Flowering &amp; Orchids">Flowering &amp; Orchids (أزهار وأوركيد)</option>
+            <option value="Fruit &amp; Olive">Fruit &amp; Olive Groves (أشجار مثمرة وزيتون)</option>
+            <option value="Native &amp; Wild Flora">Native &amp; Wild Flora (نباتات برية نادرة)</option>
+          </select>
+
+          <button type="button" id="resetFiltersBtn" class="reset-btn" title="Reset all filters">
+            ↺ <span data-i18n="Reset">Reset</span>
+          </button>
+
+          <!-- Quick Fast Focus Pills -->
+          <div class="focus-row">
+            <small data-i18n="FAST FOCUS:">FAST FOCUS:</small>
+            <button type="button" class="pill-btn active" data-focus="all" data-i18n="All Records">All Records</button>
+            <button type="button" class="pill-btn" data-focus="Amman" data-i18n="Amman Hubs">Amman Hubs</button>
+            <button type="button" class="pill-btn" data-focus="Irbid" data-i18n="North Regional">North Regional</button>
+            <button type="button" class="pill-btn" data-focus="Balqa" data-i18n="Balqa Valleys">Balqa Valleys</button>
+            <button type="button" class="pill-btn" data-focus="high-capacity" data-i18n="High Capacity (>20k)">High Capacity (>20k)</button>
+          </div>
+        </section>
+
+        <!-- TAB 1: PENDING APPLICATIONS (Registration Requests) -->
+        <section id="panePending" class="tab-pane active">
+          <div class="pane-header">
+            <div>
+              <h2>▌ First-Time Registration Applications</h2>
+              <p>Nurseries that registered for the first time awaiting Agrismart administration review and dispatch verification.</p>
+            </div>
+            <div class="pane-meta">
+              <span class="status-indicator-dot"></span>
+              <span id="pendingSummaryText">5 applications pending formal review</span>
+            </div>
+          </div>
+
+          <div id="pendingGrid" class="applications-grid">
+            <!-- Dynamically populated via js/admin-nurseries.js -->
+          </div>
+        </section>
+
+        <!-- TAB 2: ACTIVE APPROVED NURSERIES -->
+        <section id="paneActive" class="tab-pane">
+          <div class="pane-header">
+            <div>
+              <h2>▌ Verified Nursery Network Directory</h2>
+              <p>Active partner nurseries currently supplying healthy botanical specimens to the consumer storefront.</p>
+            </div>
+            <button type="button" class="table-action-btn" id="bulkManageBtn">
+              ⚙ Partner Dispatch Settings
+            </button>
+          </div>
+
+          <div class="nursery-table-wrap">
+            <table class="nursery-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px"><input type="checkbox" id="selectAllNurseries" aria-label="Select all nurseries" /></th>
+                  <th>Nursery &amp; Commercial Entity</th>
+                  <th>City / Geographic Hub</th>
+                  <th>Specialization &amp; Facilities</th>
+                  <th>Active SKUs</th>
+                  <th>Dispatch Rating</th>
+                  <th>Commission</th>
+                  <th>Status</th>
+                  <th style="text-align: center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="activeTableBody">
+                <!-- Dynamically populated via js/admin-nurseries.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: REJECTED & ARCHIVED -->
+        <section id="paneRejected" class="tab-pane">
+          <div class="pane-header">
+            <div>
+              <h2>▌ Rejected Applications &amp; Suspended Facilities</h2>
+              <p>Nurseries that did not pass phytosanitary verification or were deactivated by operations leads.</p>
+            </div>
+          </div>
+
+          <div class="nursery-table-wrap">
+            <table class="nursery-table">
+              <thead>
+                <tr>
+                  <th>Nursery Name</th>
+                  <th>City / Hub</th>
+                  <th>License #</th>
+                  <th>Application Date</th>
+                  <th>Rejection / Suspension Reason</th>
+                  <th>Decided By</th>
+                  <th style="text-align: center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rejectedTableBody">
+                <!-- Dynamically populated via js/admin-nurseries.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: MERCHANT SUPPORT TICKETS -->
+        <section id="paneTickets" class="tab-pane">
+          <div class="pane-header">
+            <div>
+              <h2>▌ Nursery Partner &amp; Merchant Support Tickets</h2>
+              <p>Real-time operational tickets, dispatch alerts, and crate exchange requests submitted by nurseries.</p>
+            </div>
+            <div class="ticket-header-stats">
+              <span class="ticket-open-badge" id="merchantTicketsOpenBadge">● 3 Open Tickets</span>
+            </div>
+          </div>
+
+          <div class="merchant-tickets-admin-toolbar">
+            <div class="ticket-filter-tabs" id="merchantTicketFilterTabs">
+              <button type="button" class="ticket-tab-btn active" data-filter="all">All Tickets (<span id="countAllTickets">3</span>)</button>
+              <button type="button" class="ticket-tab-btn" data-filter="open">⏳ In Progress / Open (<span id="countOpenTickets">3</span>)</button>
+              <button type="button" class="ticket-tab-btn" data-filter="resolved">✓ Resolved (<span id="countResolvedTickets">0</span>)</button>
+            </div>
+            <div class="ticket-priority-filter">
+              <select id="merchantTicketPriorityFilter" class="nursery-select">
+                <option value="all">Priority: All</option>
+                <option value="high">⚠️ High Priority Only</option>
+                <option value="normal">Normal Priority</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="merchantTicketsAdminContainer" class="merchant-tickets-admin-grid">
+            <!-- Dynamically populated via js/admin-nurseries.js -->
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MODAL: ADD NEW NURSERY MANUALLY -->
+    <div class="nursery-modal-backdrop" id="addNurseryModal" aria-hidden="true">
+      <div class="nursery-modal-card" role="dialog" aria-labelledby="addModalTitle">
+        <header class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">🪴</span>
+            <div>
+              <h3 id="addModalTitle">Add New Partner Nursery</h3>
+              <p>Manually onboard an agricultural nursery into the Agrismart supplier network.</p>
+            </div>
+          </div>
+          <button type="button" class="modal-close" id="closeAddModalBtn" aria-label="Close modal">✕</button>
+        </header>
+
+        <form id="addNurseryForm" class="modal-form">
+          <div class="form-row two-col">
+            <label>
+              <span>Nursery Name (Arabic &amp; English) *</span>
+              <input type="text" name="name" required placeholder="e.g. Oasis Greenhouses / مشتل واحة النخيل" />
+            </label>
+            <label>
+              <span>Owner / Managing Director *</span>
+              <input type="text" name="owner" required placeholder="e.g. Eng. Tareq Al-Husseini" />
+            </label>
+          </div>
+
+          <div class="form-row three-col">
+            <label>
+              <span>City / Governorate *</span>
+              <select name="city" required>
+                <option value="Amman">Amman (عمان)</option>
+                <option value="Irbid">Irbid (إربد)</option>
+                <option value="Balqa">Balqa / Salt (البلقاء)</option>
+                <option value="Jerash">Jerash (جرش)</option>
+                <option value="Zarqa">Zarqa (الزرقاء)</option>
+                <option value="Aqaba">Aqaba (العقبة)</option>
+                <option value="Madaba">Madaba (مأدبا)</option>
+              </select>
+            </label>
+            <label>
+              <span>Phone Number *</span>
+              <input type="tel" name="phone" required placeholder="+962 7 9000 0000" />
+            </label>
+            <label>
+              <span>Official Email *</span>
+              <input type="email" name="email" required placeholder="nursery@agrismart.jo" />
+            </label>
+          </div>
+
+          <div class="form-row two-col">
+            <label>
+              <span>Agricultural Permit / Commercial Registry # *</span>
+              <input type="text" name="permit" required placeholder="e.g. MOA-JO-2026-8849" />
+            </label>
+            <label>
+              <span>Botanical Specialization *</span>
+              <select name="specialization" required>
+                <option value="Indoor Foliage">Indoor Foliage (نباتات زينة داخلية)</option>
+                <option value="Succulents & Cacti">Succulents &amp; Cacti (صباريات وعصاريات)</option>
+                <option value="Flowering & Orchids">Flowering &amp; Orchids (أزهار وأوركيد)</option>
+                <option value="Fruit & Olive">Fruit &amp; Olive Groves (أشجار مثمرة وزيتون)</option>
+                <option value="Native & Wild Flora">Native &amp; Wild Flora (نباتات برية نادرة)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-row three-col">
+            <label>
+              <span>Capacity (Estimated Specimens)</span>
+              <input type="text" name="capacity" placeholder="e.g. 18,000 plants" />
+            </label>
+            <label>
+              <span>Greenhouses / Facilities</span>
+              <input type="text" name="facilities" placeholder="e.g. 4 Climate Greenhouses" />
+            </label>
+            <label>
+              <span>Initial Status *</span>
+              <select name="status">
+                <option value="active">Approved &amp; Active Immediately</option>
+                <option value="pending">Add as Pending Review</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            <span>Detailed Physical Address &amp; Dispatch Gate</span>
+            <input type="text" name="address" placeholder="e.g. Airport Highway, Exit 14, Greenhouse Sector A" />
+          </label>
+
+          <footer class="modal-footer">
+            <button type="button" class="btn-cancel" id="cancelAddModalBtn">Cancel</button>
+            <button type="submit" class="btn-submit">Save &amp; Onboard Nursery</button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: VIEW APPLICATION DOSSIER -->
+    <div class="nursery-modal-backdrop" id="dossierModal" aria-hidden="true">
+      <div class="nursery-modal-card dossier-card" role="dialog" aria-labelledby="dossierModalTitle">
+        <header class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">📄</span>
+            <div>
+              <h3 id="dossierModalTitle">Nursery Dossier &amp; Inspection</h3>
+              <p id="dossierSubtitle">Official registration dossier and phytosanitary certificate review.</p>
+            </div>
+          </div>
+          <button type="button" class="modal-close" id="closeDossierModalBtn" aria-label="Close modal">✕</button>
+        </header>
+
+        <div class="dossier-body" id="dossierContent">
+          <!-- Dynamically injected -->
+        </div>
+
+        <footer class="modal-footer dossier-footer" id="dossierFooter">
+          <!-- Dynamically injected buttons -->
+        </footer>
+      </div>
+    </div>
+
+    <!-- MODAL: REJECT APPLICATION WITH REASON -->
+    <div class="nursery-modal-backdrop" id="rejectModal" aria-hidden="true">
+      <div class="nursery-modal-card reject-card" role="dialog" aria-labelledby="rejectModalTitle">
+        <header class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon" style="background: #3b171c; color: #f87171;">⚠️</span>
+            <div>
+              <h3 id="rejectModalTitle">Reject Nursery Registration</h3>
+              <p>Please select an official regulatory reason for declining this nursery application.</p>
+            </div>
+          </div>
+          <button type="button" class="modal-close" id="closeRejectModalBtn" aria-label="Close modal">✕</button>
+        </header>
+
+        <form id="rejectForm" class="modal-form">
+          <input type="hidden" id="rejectNurseryId" />
+          <p id="rejectNurseryNotice" class="reject-notice">
+            You are rejecting application for: <strong>...</strong>
+          </p>
+
+          <label>
+            <span>Official Rejection Reason *</span>
+            <select id="rejectReasonSelect" required>
+              <option value="عدم استيفاء اشتراطات السلامة والتربة النباتية">Inadequate phytosanitary standards &amp; soil hygiene</option>
+              <option value="انتهاء صلاحية السجل التجاري أو رخصة وزارة الزراعة">Expired or unverified Ministry of Agriculture license</option>
+              <option value="نقص في وثائق الهوية وسجل المنشأة الرسمية">Incomplete registration documentation / ID missing</option>
+              <option value="عدم توفر غرف تحكم مناخي أو تهوية مناسبة للشحن">Lack of climate-controlled staging / packaging area</option>
+              <option value="موقع المشتل خارج نطاق التغطية اللوجستية المعتمدة">Location outside active Agrismart cold-chain routes</option>
+              <option value="أخرى (توضيح بالملاحظات)">Other (Specific operational grounds)</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Additional Inspector Feedback to Nursery (Optional)</span>
+            <textarea id="rejectNotes" rows="3" placeholder="Provide actionable advice for the nursery owner to re-apply later..."></textarea>
+          </label>
+
+          <footer class="modal-footer">
+            <button type="button" class="btn-cancel" id="cancelRejectBtn">Cancel</button>
+            <button type="submit" class="btn-danger-confirm">Confirm Rejection</button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="adminToastContainer" class="admin-toast-container" aria-live="polite"></div>
+
+    <script src="../js/theme.js"></script>
+    <script src="../js/language.js"></script>
+    <script src="../js/header.js"></script>
+    <script src="../js/admin-auth.js"></script>
+    <script src="../js/admin-nurseries.js"></script>
+  </body>
+</html>

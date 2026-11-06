@@ -257,4 +257,14 @@ document.addEventListener("DOMContentLoaded", () => {
       topStripStoreName.textContent = isAr ? defaultStoreAr : defaultStoreEn;
     }
   });
+
+  // 7. Live sync: update tickets if admin marks them resolved or modifies them
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEY || !e.key) {
+      try {
+        tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        renderTickets();
+      } catch (err) {}
+    }
+  });
 });

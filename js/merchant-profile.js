@@ -265,7 +265,8 @@
         el("profileAnnouncementAr").value = profile.announcementAr || "";
 
       // QR Code links update
-      const storeUrl = `${window.location.origin}${window.location.pathname.replace("merchant-profile.html", "store.html?id=" + (profile.id || "rawabi"))}`;
+      const rootPath = window.location.pathname.replace(/\/merchant\/.*|\/[^\/]+$/, '');
+      const storeUrl = `${window.location.origin}${rootPath}/store.html?id=${encodeURIComponent(profile.id || "rawabi")}`;
       const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(storeUrl)}&color=122119`;
       if (el("counterStandQrImg")) el("counterStandQrImg").src = qrApiUrl;
       if (el("printStandQrImg")) el("printStandQrImg").src = qrApiUrl;
@@ -479,7 +480,8 @@
 
     // Copy Storefront Link
     el("btnCopyStoreQrLink")?.addEventListener("click", () => {
-      const storeUrl = `${window.location.origin}${window.location.pathname.replace("merchant-profile.html", "store.html?id=" + (profile.id || "rawabi"))}`;
+      const rootPath = window.location.pathname.replace(/\/merchant\/.*|\/[^\/]+$/, '');
+      const storeUrl = `${window.location.origin}${rootPath}/store.html?id=${encodeURIComponent(profile.id || "rawabi")}`;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(storeUrl).then(() => {
           showToast(

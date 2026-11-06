@@ -1,0 +1,16 @@
+﻿<!DOCTYPE html>
+<html>
+<body style="margin:0">
+  <iframe id="f" src="../seeds.html" style="width:1440px; height:1200px; border:none;"></iframe>
+  <script>
+    const f = document.getElementById('f');
+    f.onload = () => {
+      setTimeout(() => {
+        const doc = f.contentDocument || f.contentWindow.document;
+        const cb = doc.querySelector('.category-filter[value="fruits"]');
+        if (cb) cb.click();
+      }, 600);
+    };
+  </script>
+</body>
+</html>

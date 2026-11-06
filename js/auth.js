@@ -26,7 +26,14 @@
   };
   function readUserData(key, fallback = {}) {
     const scoped = scopedKey(key);
-    if (!scoped) return fallback;
+    if (!scoped) {
+      try {
+        const val = localStorage.getItem(key);
+        return val === null ? fallback : JSON.parse(val);
+      } catch {
+        return fallback;
+      }
+    }
     try {
       let value = localStorage.getItem(scoped);
       if (value === null) {
@@ -44,7 +51,14 @@
   }
   function writeUserData(key, value) {
     const scoped = scopedKey(key);
-    if (!scoped) return false;
+    if (!scoped) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch {
+        return false;
+      }
+    }
     try {
       localStorage.setItem(scoped, JSON.stringify(value));
       return true;
@@ -87,11 +101,18 @@
     },
   ];
 
+  const isSubfolder = () =>
+    location.pathname.includes("/admin/") ||
+    location.pathname.includes("/merchant/") ||
+    location.pathname.includes("/customer/") ||
+    location.pathname.includes("/auth/");
+
   async function getUsers() {
     const savedUsers = read(USERS_KEY);
     if (seedUsers === null) {
       try {
-        const response = await fetch("data/users.json", { cache: "no-store" });
+        const usersUrl = isSubfolder() ? "../data/users.json" : "data/users.json";
+        const response = await fetch(usersUrl, { cache: "no-store" });
         seedUsers = response.ok ? await response.json() : DEFAULT_SEED_USERS;
       } catch {
         seedUsers = DEFAULT_SEED_USERS;
@@ -172,7 +193,8 @@
           "سجّل الدخول لاستخدام هذه الميزة.",
         ];
     message(prompt[0], prompt[1]);
-    location.href = `login.html?required=1&returnTo=${encodeURIComponent(safeReturnPath(returnPath))}`;
+    const loginUrl = isSubfolder() ? "../auth/login.html" : "auth/login.html";
+    location.href = `${loginUrl}?required=1&returnTo=${encodeURIComponent(safeReturnPath(returnPath))}`;
     return false;
   }
 
@@ -203,11 +225,12 @@
         : isMerchant
           ? "Merchant Profile"
           : "Account";
+      const sub = isSubfolder();
       const targetPage = user
         ? isMerchant
-          ? "merchant-account.html"
-          : "my-account.html"
-        : "login.html";
+          ? (sub ? "../merchant/account.html" : "merchant/account.html")
+          : (sub ? "../customer/account.html" : "customer/account.html")
+        : (sub ? "../auth/login.html" : "auth/login.html");
       const isSiteNav = control.classList.contains("site-nav__icon");
       const icon = control.querySelector("svg");
       if (icon && !control.dataset.authSplit) {
@@ -252,7 +275,7 @@
         control.classList.add("shiny-btn--login");
         control.classList.remove("shiny-btn--logout");
       }
-      if (control.tagName === "A") control.href = user ? "#" : "login.html";
+      if (control.tagName === "A") control.href = user ? "#" : (isSubfolder() ? "../auth/login.html" : "auth/login.html");
       control.innerHTML = `<span>${label}</span>`;
     });
   }
@@ -267,8 +290,9 @@
       } catch {
         /* Continue to sign-in. */
       }
+      const loginUrl = isSubfolder() ? "../auth/login.html" : "auth/login.html";
       location.replace(
-        `login.html?required=1&returnTo=${encodeURIComponent(target)}`,
+        `${loginUrl}?required=1&returnTo=${encodeURIComponent(target)}`,
       );
       return;
     }
@@ -285,7 +309,7 @@
       document.dispatchEvent(new Event("agrismart:sessionchange"));
       message("You have signed out.", "تم تسجيل خروجك.");
       if (!/index\.html?$/.test(location.pathname) && location.pathname !== "/")
-        location.href = "index.html";
+        location.href = isSubfolder() ? "../index.html" : "index.html";
     });
 
     const loginForm = document.getElementById("auth-form");
@@ -321,6 +345,7 @@
           accountType: user.accountType || "personal",
           businessName: user.business?.name || "",
         });
+        const sub = isSubfolder();
         if (
           user.accountType === "admin" ||
           user.role === "admin" ||
@@ -335,7 +360,7 @@
               title: "Operations Lead",
             }),
           );
-          location.href = "admin-dashboard.html";
+          location.href = sub ? "../admin/dashboard.html" : "admin/dashboard.html";
           return;
         }
         let returnTo = "";
@@ -353,11 +378,11 @@
         } catch {
           /* Ignore unavailable storage. */
         }
-        if (!returnTo || returnTo === "my-account.html") {
+        if (!returnTo || returnTo === "my-account.html" || returnTo.endsWith("/account.html")) {
           returnTo =
             user.accountType === "business"
-              ? "merchant-dashboard.html"
-              : "index.html";
+              ? (sub ? "../merchant/dashboard.html" : "merchant/dashboard.html")
+              : (sub ? "../index.html" : "index.html");
         }
         location.href = returnTo;
       });

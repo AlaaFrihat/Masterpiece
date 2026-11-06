@@ -66,7 +66,14 @@
       <article class="order-item-row">
         <div class="order-item-info">
           <img class="order-item-image" src="${escapeAttribute(item.image)}" alt="${escapeAttribute(item.name)}">
-          <div class="min-w-0"><h3 class="order-item-name">${escapeText(item.name)}</h3><p class="order-item-meta">${escapeText(item.category || (document.documentElement.lang === "ar" ? "نبتة" : "Plant"))} · ${document.documentElement.lang === "ar" ? "الكمية" : "Qty"} ${Number(item.qty)}</p></div>
+          <div class="min-w-0">
+            <h3 class="order-item-name">${escapeText(item.name)}</h3>
+            <p class="order-item-meta">${escapeText(item.category || (document.documentElement.lang === "ar" ? "نبتة" : "Plant"))} · ${document.documentElement.lang === "ar" ? "الكمية" : "Qty"} ${Number(item.qty)}</p>
+            <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#059669;margin-top:3px;">
+              <span>✓</span>
+              <span>${document.documentElement.lang === "ar" ? "تم خصم الكمية من المخزون بنجاح" : "Deducted from inventory"}</span>
+            </span>
+          </div>
         </div>
         <span class="order-item-price">${money(Number(item.price) * Number(item.qty))}</span>
       </article>`,

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Seeds Filter Automated Test</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; background: #0f172a; color: #fff; }
+    .status-panel { background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+    .log-entry { margin: 5px 0; font-family: monospace; }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; }
+    iframe { width: 1440px; height: 900px; background: #fff; border: 2px solid #22c55e; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Seeds &amp; Fertilizers Filter Automated Test Suite</h2>
+  <div class="status-panel" id="log"></div>
+  <iframe id="testFrame" src="../seeds.html"></iframe>
+
+  <script>
+    const log = document.getElementById('log');
+    function logMsg(msg, isPass) {
+      const p = document.createElement('div');
+      p.className = 'log-entry ' + (isPass ? 'pass' : 'fail');
+      p.textContent = (isPass ? '✓ PASS: ' : '✗ FAIL: ') + msg;
+      log.appendChild(p);
+    }
+
+    const frame = document.getElementById('testFrame');
+    frame.onload = () => {
+      setTimeout(runTests, 800);
+    };
+
+    function runTests() {
+      try {
+        const doc = frame.contentDocument || frame.contentWindow.document;
+        const win = frame.contentWindow;
+
+        // 1. Check Seeds filter checkbox exists
+        const seedsCb = doc.querySelector('.category-filter[value="seeds"]');
+        logMsg('Seeds checkbox exists in sidebar', !!seedsCb);
+
+        // 2. Initial count should be 38
+        const initialCount = parseInt(doc.getElementById('resultCount').textContent, 10);
+        logMsg('Initial product count is 38 (got ' + initialCount + ')', initialCount === 38);
+
+        // 3. Filter by Seeds
+        seedsCb.click();
+        const seedsCount = parseInt(doc.getElementById('resultCount').textContent, 10);
+        logMsg('Filter [Seeds] shows 28 seeds (got ' + seedsCount + ')', seedsCount === 28);
+        seedsCb.click(); // uncheck
+
+        // 4. Filter by Flowers
+        const flowersCb = doc.querySelector('.category-filter[value="flowers"]');
+        flowersCb.click();
+        const flowersCount = parseInt(doc.getElementById('resultCount').textContent, 10);
+        logMsg('Filter [Flowers] shows 7 flowers (got ' + flowersCount + ')', flowersCount === 7);
+        flowersCb.click(); // uncheck
+
+        // 5. Filter by Vegetables
+        const vegCb = doc.querySelector('.category-filter[value="vegetables"]');
+        vegCb.click();
+        const vegCount = parseInt(doc.getElementById('resultCount').textContent, 10);
+        logMsg('Filter [Vegetables] shows 8 vegetables (got ' + vegCount + ')', vegCount === 8);
+        vegCb.click(); // uncheck
+
+        // 6. Filter by Herbs
+        const herbsCb = doc.querySelector('.category-filter[value="herbs"]');
+        herbsCb.click();
+        const herbsCount = parseInt(doc.getElementById('resultCount').textContent, 10);
+        logMsg('Filter [Herbs] shows 7 herbs (got ' + herbsCount + ')', herbsCount === 7);
+        herbsCb.click(); // uncheck
+
+        // 7. Filter by Fruits
+        const fruitsCb = doc.querySelector('.category-filter[value="fruits"]');
+        fruitsCb.click();
+        const fruitsCount = parseInt(doc.getElementById('resultCount').textContent, 10);
+        logMsg('Filter [Fruits] shows 6 fruits (got ' + fruitsCount + ')', fruitsCount === 6);
+        fruitsCb.click(); // uncheck
+
+        // 8. Filter by Fertilizers
+        const fertCb = doc.querySelector('.category-filter[value="fertilizers"]');
+        fertCb.click();
+        const fertCount = parseInt(doc.getElementById('resultCount').textContent, 10);
+        logMsg('Filter [Fertilizers] shows 10 fertilizers (got ' + fertCount + ')', fertCount === 10);
+        fertCb.click(); // uncheck
+
+        // 9. Clear all button resets to 38
+        vegCb.click();
+        doc.getElementById('clearFilters').click();
+        const resetCount = parseInt(doc.getElementById('resultCount').textContent, 10);
+        logMsg('Clear all resets count to 38 (got ' + resetCount + ')', resetCount === 38);
+
+        window.__TESTS_DONE = true;
+      } catch (e) {
+        logMsg('Error running tests: ' + e.message, false);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -11,15 +11,31 @@ document.addEventListener("DOMContentLoaded", () => {
     return isMerchantPath || hasMerchantTag || hasMerchantLinks;
   };
 
-  // Clean up AI Assistant and Nearby Stores links from merchant navigation
+  const isAdminNav = (list) => {
+    const path = location.pathname.toLowerCase();
+    const isAdminPath = path.includes("admin-");
+    const hasAdminTag = Boolean(
+      document.querySelector(".nav-admin-tag, .admin-page, [data-admin-page]"),
+    );
+    const hasAdminLinks = Boolean(
+      list && list.querySelector('a[href*="admin-"]'),
+    );
+    return isAdminPath || hasAdminTag || hasAdminLinks;
+  };
+
+  const isPortalNav = (list) => isMerchantNav(list) || isAdminNav(list);
+
+  // Clean up AI Assistant and Nearby Stores links from merchant and admin navigation
   document.querySelectorAll(".site-nav__links, .nav__links").forEach((list) => {
-    if (isMerchantNav(list)) {
+    if (isPortalNav(list)) {
       list
         .querySelectorAll(
           'a[href*="ai-assistant.html"], a[href*="nearby-stores.html"]',
         )
         .forEach((a) => {
-          a.closest("li")?.remove();
+          if (!a.dataset.keepPortalLink) {
+            a.closest("li")?.remove();
+          }
         });
     }
   });
@@ -41,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const isBotanicalHub = isShop || isPots || isSeeds;
 
   document.querySelectorAll(".site-nav__links, .nav__links").forEach((list) => {
-    if (isMerchantNav(list)) return;
+    if (isPortalNav(list)) return;
 
     // Remove Pots & Accessories, Seeds & Fertilizers, and Blog from consumer navigation header
     list
@@ -67,7 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Keep the plant-care assistant reachable from consumer site navigation.
   document.querySelectorAll(".site-nav__links, .nav__links").forEach((list) => {
-    if (isMerchantNav(list)) return;
+    if (isPortalNav(list)) return;
     if (list.querySelector('a[href="ai-assistant.html"]')) return;
     const item = document.createElement("li");
     const link = document.createElement("a");
@@ -89,7 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Nearby store discovery is a first-class destination across consumer shop navigation.
   document.querySelectorAll(".site-nav__links, .nav__links").forEach((list) => {
-    if (isMerchantNav(list)) return;
+    if (isPortalNav(list)) return;
     let link = list.querySelector('a[href="nearby-stores.html"]');
     if (!link) {
       const item = document.createElement("li");
@@ -113,16 +129,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const floatingActions = document.createElement("div");
   floatingActions.className = "floating-shop-widget";
-  if (isMerchantNav()) {
+  if (isPortalNav()) {
     floatingActions.style.display = "none";
   }
+  const isSubDir =
+    location.pathname.includes("/admin/") ||
+    location.pathname.includes("/merchant/") ||
+    location.pathname.includes("/customer/") ||
+    location.pathname.includes("/auth/");
+  const cartPageUrl = location.pathname.includes("/customer/")
+    ? "cart.html"
+    : isSubDir
+      ? "../customer/cart.html"
+      : "customer/cart.html";
+
   floatingActions.innerHTML = `
     <nav class="floating-shop-popup" id="floatingShopPopup" aria-label="Quick shopping links" hidden>
       <form class="floating-shop-search" id="floatingShopSearch" role="search">
         <input id="floatingShopSearchInput" type="search" aria-label="Search products" placeholder="Search plants, pots, seeds…" autocomplete="off">
         <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg></button>
       </form>
-      <a class="floating-shop-item" href="cart.html" data-floating-action="cart" aria-label="Cart">
+      <a class="floating-shop-item" href="${cartPageUrl}" data-floating-action="cart" aria-label="Cart">
         <span class="floating-shop-item__icon"><svg class="lucide-cart-animated" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.29977 5H21L19 12H7.37671M20 16H8L6 3H3M9 20C9 20.5523 8.55228 21 8 21C7.44772 21 7 20.5523 7 20C7 19.4477 7.44772 19 8 19C8.55228 19 9 19.4477 9 20ZM20 20C20 20.5523 19.5523 21 19 21C18.4477 21 18 20.5523 18 20C18 19.4477 18.4477 19 19 19C19.5523 19 20 19.4477 20 20Z"/></svg></span>
         <span class="floating-shop-item__text"><b>Cart</b><small>View items in your cart</small></span>
         <span class="floating-shop-action__count" data-floating-count="cart" hidden></span>

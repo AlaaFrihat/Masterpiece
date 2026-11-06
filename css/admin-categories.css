@@ -120,6 +120,22 @@
   color: #6e7a72;
   font-size: 13px;
 }
+.section-title input {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #d8e2dc;
+  background: #fff;
+  font-size: 13px;
+  outline: 0;
+  color: #172126;
+}
+[dir="rtl"] .section-title input {
+  margin-left: 8px;
+}
+[dir="ltr"] .section-title input,
+body:not([dir="rtl"]) .section-title input {
+  margin-right: 8px;
+}
 .room-grid {
   max-width: 1280px;
   margin: auto;
@@ -467,3 +483,437 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================================================
+   Admin Categories - Botanical Dark Mode
+   ========================================================================== */
+html[data-theme="dark"] .categories-heading h1 {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .categories-heading p {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .category-metrics article,
+html[data-theme="dark"] .room-stats,
+html[data-theme="dark"] .campaign-grid article,
+html[data-theme="dark"] .taxonomy-section {
+  background: #0e2215;
+  border: 1.5px solid #193e27;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .category-metrics small {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .category-metrics strong {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .category-metrics footer {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .category-metrics footer b {
+  color: #4ade80;
+}
+
+html[data-theme="dark"] .room-stats h3,
+html[data-theme="dark"] .campaign-grid article h3,
+html[data-theme="dark"] .section-title h2 {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .taxonomy-table,
+html[data-theme="dark"] .taxonomy-table > *,
+html[data-theme="dark"] #categoryRows,
+html[data-theme="dark"] .taxonomy-row {
+  background: #0e2215 !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .taxonomy-head {
+  background: #112618 !important;
+  color: #8fa797 !important;
+  border-bottom: 1px solid #163622 !important;
+}
+
+html[data-theme="dark"] .taxonomy-row {
+  border-bottom: 1px solid #163622 !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .taxonomy-row:hover {
+  background: #122b1b !important;
+}
+
+html[data-theme="dark"] .taxonomy-row strong {
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .taxonomy-row strong small {
+  color: #8fa797 !important;
+}
+
+html[data-theme="dark"] .taxonomy-row code {
+  color: #72967e !important;
+}
+
+html[data-theme="dark"] .category-thumb {
+  background: #112618 !important;
+  border: 1px solid #1a3e26 !important;
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .gmv {
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .visibility {
+  background: #113820 !important;
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .taxonomy-row button {
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .section-title input#categorySearch {
+  background: #112618 !important;
+  border: 1px solid #1a3e26 !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .section-title input#categorySearch::placeholder {
+  color: #688a74 !important;
+}
+
+html[data-theme="dark"] .section-title p {
+  color: #8fa797 !important;
+}
+
+html[data-theme="dark"] .taxonomy-foot {
+  background: #0e2215 !important;
+  color: #8fa797 !important;
+  border-top: 1px solid #163622 !important;
+}
+
+html[data-theme="dark"] .taxonomy-foot b {
+  background: #15803d !important;
+  color: #ffffff !important;
+}
+
+/* Campaign Cards & Promo Banners */
+html[data-theme="dark"] .campaign-grid article {
+  background: #0e2215 !important;
+  border: 1.5px solid #193e27 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .campaign-grid article > span {
+  background: #113820 !important;
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .campaign-grid article > small {
+  color: #8fa797 !important;
+}
+
+html[data-theme="dark"] .campaign-grid article > div {
+  background: #082813 !important;
+  border: 1px solid #144422 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .campaign-grid article > div p {
+  color: #a7f3d0 !important;
+}
+
+html[data-theme="dark"] .campaign-grid article > div button {
+  background: #15803d !important;
+  color: #ffffff !important;
+  border: 1px solid #22c55e !important;
+}
+
+html[data-theme="dark"] .campaign-grid article > div button:hover {
+  background: #16a34a !important;
+}
+
+html[data-theme="dark"] .campaign-grid article > p {
+  color: #8fa797 !important;
+}
+
+html[data-theme="dark"] .campaign-grid article > p b {
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .campaign-grid footer button {
+  background: #112618 !important;
+  border: 1px solid #1a3e26 !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .campaign-grid footer button:hover {
+  background: #173822 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .campaign-grid footer button + button {
+  color: #f87171 !important;
+  border-color: #4c1d24 !important;
+  background: #241114 !important;
+}
+
+html[data-theme="dark"] .campaign-grid footer button + button:hover {
+  background: #38151a !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] .countdown {
+  background: #092e1a !important;
+  border: 1px solid #14532d !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .countdown b {
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .countdown h3 {
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .countdown strong {
+  background: #112618 !important;
+  border: 1px solid #1a3e26 !important;
+  color: #4ade80 !important;
+}
+
+
+html[data-theme="dark"] .categories-page {
+  background: #07130b !important;
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .categories-heading button:not(.category-primary),
+html[data-theme="dark"] .section-title button {
+  background: #112618 !important;
+  border: 1px solid #1a3e26 !important;
+  color: #8fa797 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .categories-heading button:not(.category-primary):hover,
+html[data-theme="dark"] .section-title button:hover {
+  background: #173822 !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .room-grid article {
+  background: #0e2215 !important;
+  border: 1.5px solid #193e27 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+html[data-theme="dark"] .room-stats {
+  border-top: 1px solid #163622 !important;
+}
+
+html[data-theme="dark"] .room-stats span {
+  color: #8fa797 !important;
+}
+
+html[data-theme="dark"] .room-stats b {
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .room-grid label {
+  background: #112618 !important;
+  border: 1px solid #1a3e26 !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .room-grid article > small {
+  color: #8fa797 !important;
+}
+
+html[data-theme="dark"] .category-metrics article {
+  background: #0e2215 !important;
+  border: 1.5px solid #193e27 !important;
+}
+
+html[data-theme="dark"] .category-metrics strong {
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .category-metrics p {
+  color: #8fa797 !important;
+}
+
+html[data-theme="dark"] .category-metrics article:after {
+  opacity: 0.08 !important;
+}
+
+/* ==========================================================================
+   Room Edit Buttons & Interactive Toggles
+   ========================================================================== */
+.room-image {
+  position: relative;
+}
+.room-edit-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 9px;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(30, 41, 59, 0.75);
+  color: #ffffff;
+  font-size: 13px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.room-edit-btn:hover {
+  background: #15803d;
+  transform: scale(1.12);
+}
+
+/* Category Actions (Edit / Delete) */
+.cat-actions-wrap {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.cat-action-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid #dce4dd;
+  background: #ffffff;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s ease;
+}
+.cat-edit-btn {
+  color: #15803d;
+}
+.cat-edit-btn:hover {
+  background: #dcfce7;
+  border-color: #86efac;
+  transform: scale(1.08);
+}
+.cat-del-btn {
+  color: #dc2626;
+}
+.cat-del-btn:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  transform: scale(1.08);
+}
+
+/* Pagination Controls */
+.taxonomy-foot {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  color: #6e7b73;
+  font-size: 13px;
+}
+.pagination-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pagination-controls button {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #dce4dd;
+  background: #ffffff;
+  color: #4b5850;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.pagination-controls button:hover:not(:disabled) {
+  background: #f0fdf4;
+  color: #15803d;
+  border-color: #86efac;
+}
+.pagination-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pagination-controls button.active {
+  background: #117227 !important;
+  color: #ffffff !important;
+  border-color: #117227 !important;
+}
+
+/* Modals custom styling */
+.modal-card select {
+  width: 100%;
+  background: #ffffff;
+  color: #1a271f;
+  border: 1px solid #dce5df;
+  border-radius: 8px;
+  height: 44px;
+  padding: 0 12px;
+  outline: none;
+}
+.modal-card input:focus,
+.modal-card select:focus {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+}
+
+/* Dark mode overrides for new elements */
+html[data-theme="dark"] .cat-action-btn {
+  background: #112618 !important;
+  border-color: #1a3e26 !important;
+}
+html[data-theme="dark"] .cat-edit-btn {
+  color: #4ade80 !important;
+}
+html[data-theme="dark"] .cat-edit-btn:hover {
+  background: #173822 !important;
+}
+html[data-theme="dark"] .cat-del-btn {
+  color: #f87171 !important;
+}
+html[data-theme="dark"] .cat-del-btn:hover {
+  background: #2a1417 !important;
+}
+html[data-theme="dark"] .pagination-controls button {
+  background: #112618 !important;
+  border-color: #1a3e26 !important;
+  color: #8fa797 !important;
+}
+html[data-theme="dark"] .pagination-controls button:hover:not(:disabled) {
+  background: #173822 !important;
+  color: #ecfdf5 !important;
+}
+html[data-theme="dark"] .pagination-controls button.active {
+  background: #15803d !important;
+  color: #ffffff !important;
+  border-color: #15803d !important;
+}
+html[data-theme="dark"] .modal-card select {
+  background: #112618 !important;
+  border-color: #1a3e26 !important;
+  color: #ecfdf5 !important;
+}
+
+

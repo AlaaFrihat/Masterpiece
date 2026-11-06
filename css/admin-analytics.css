@@ -761,3 +761,185 @@
     grid-template-columns: 30px 1fr 70px;
   }
 }
+
+
+/* ==========================================================================
+   Admin Analytics - Botanical Dark Mode
+   ========================================================================== */
+html[data-theme="dark"] .analytics-heading h1 {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .analytics-heading p {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .analytics-metric,
+html[data-theme="dark"] .analytics-panel,
+html[data-theme="dark"] .trajectory-panel,
+html[data-theme="dark"] .roi-panel,
+html[data-theme="dark"] .varieties-panel,
+html[data-theme="dark"] .room-panel {
+  background: #0e2215;
+  border: 1.5px solid #193e27;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .analytics-metric small {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .analytics-metric strong {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .analytics-metric footer {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .analytics-metric footer b {
+  color: #4ade80;
+}
+
+html[data-theme="dark"] .trajectory-heading h2,
+html[data-theme="dark"] .analytics-panel-head h2,
+html[data-theme="dark"] .roi-panel h2,
+html[data-theme="dark"] .varieties-panel h2,
+html[data-theme="dark"] .room-panel h2 {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .series-tabs,
+html[data-theme="dark"] .forecast-toggle {
+  background: #112618;
+  border: 1px solid #1a3e26;
+}
+
+html[data-theme="dark"] .series-tabs button {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .series-tabs button.active {
+  background: #15803d;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .grid-line {
+  stroke: #163622;
+}
+
+html[data-theme="dark"] .chart-axis {
+  color: #72967e;
+}
+
+html[data-theme="dark"] .room-table {
+  background: #0e2215;
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .room-table th {
+  background: #112618;
+  color: #8fa797;
+  border-bottom: 1px solid #163622;
+}
+
+html[data-theme="dark"] .room-table td {
+  color: #ecfdf5;
+  border-bottom: 1px solid #163622;
+}
+
+html[data-theme="dark"] .room-table td strong {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .room-table td small {
+  color: #8fa797;
+}
+
+html[data-theme="dark"] .room-table tr:hover td {
+  background: #122b1b;
+}
+
+html[data-theme="dark"] .analytics-page {
+  background: #07130b !important;
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .forecast-toggle {
+  background: #112618 !important;
+  border: 1px solid #1a3e26 !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .forecast-toggle i {
+  background: #1b3d25 !important;
+}
+
+html[data-theme="dark"] .forecast-toggle i:after {
+  background: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .analytics-metric {
+  background: #0e2215 !important;
+  border: 1.5px solid #193e27 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .analytics-metric.sales {
+  background: #0e2215 !important;
+}
+
+html[data-theme="dark"] .analytics-metric > strong {
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .analytics-metric header > b {
+  background: #113820 !important;
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .analytics-metric header > b.amber-icon {
+  background: #382c0e !important;
+  color: #facc15 !important;
+}
+
+html[data-theme="dark"] .analytics-metric footer > div {
+  background: #112618 !important;
+  border: 1px solid #1a3e26 !important;
+  color: #8fa797 !important;
+}
+
+html[data-theme="dark"] .analytics-metric footer > div b {
+  color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .chart-legend > b {
+  background: #382c0e !important;
+  border: 1px solid #543912 !important;
+  color: #facc15 !important;
+}
+
+html[data-theme="dark"] .chart-legend > b.peak-blue {
+  background: #0e2e3d !important;
+  border: 1px solid #1a4d66 !important;
+  color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .chart-callout {
+  background: #0e2215 !important;
+  border: 1.5px solid #193e27 !important;
+  color: #ecfdf5 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+}
+
+html[data-theme="dark"] .chart-callout small {
+  color: #8fa797 !important;
+}
+
+html[data-theme="dark"] .growth {
+  background: #113820 !important;
+  color: #4ade80 !important;
+}
+

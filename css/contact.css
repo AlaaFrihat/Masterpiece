@@ -353,6 +353,33 @@
   color: #829087;
   font-size: 0.64rem;
 }
+.contact-form-note.is-success {
+  margin-top: 12px;
+  background: #edfbf1;
+  border: 1px solid #84d898;
+  color: #14532d;
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.08);
+}
+.contact-form-note.is-success code {
+  background: #dcfce7;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  color: #15803d;
+}
+html[data-theme="dark"] .contact-form-note.is-success {
+  background: #0d2816 !important;
+  border-color: #1b5329 !important;
+  color: #86efac !important;
+}
+html[data-theme="dark"] .contact-form-note.is-success code {
+  background: #143e20 !important;
+  color: #4ade80 !important;
+}
 .contact-side-column {
   display: grid;
   gap: 14px;

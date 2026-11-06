@@ -318,7 +318,7 @@
   });
 
   function renderProductMini(product) {
-    return `<article class="ai-product-mini"><img src="${safe(product.image)}" alt="${safe(product.name)}"><div><h5>${safe(product.name)}</h5><p>${money(product.price)}</p><button type="button" data-add-product="${safe(product.id)}">${text("Add to cart", "أضف إلى السلة")}</button></div></article>`;
+    return `<article class="ai-product-mini"><img src="${safe(product.image)}" alt="${safe(product.name)}"><div><h5>${safe(product.name)}</h5><p>${money(product.price)}</p><button type="button" data-add-product="${safe(product.id)}" data-product-name="${safe(product.name)}" data-product-price="${Number(product.price)}" data-product-image="${safe(product.image)}">${text("Add to cart", "Ø£Ø¶Ù Ø¥Ù„Ù‰ Ø§Ù„Ø³Ù„Ø©")}</button></div></article>`;
   }
   let lastDiagnosisSubmitted = false;
   let lastDiagnosisData = null;
@@ -358,7 +358,7 @@
     const results = lookupOrders(query);
     const target = $("#orderResults");
     if (!results.length) {
-      target.innerHTML = `<div class="ai-empty-message">${text("No saved order matched. Check the order ID or email used at checkout, or sign in to My Account.", "لم نعثر على طلب محفوظ. تحقق من رقم الطلب أو البريد المستخدم عند الدفع، أو افتح حسابي.")}</div><p><a class="ai-text-link" href="my-account.html">${text("Open My Account", "افتح حسابي")} →</a></p>`;
+      target.innerHTML = `<div class="ai-empty-message">${text("No saved order matched. Check the order ID or email used at checkout, or sign in to My Account.", "لم نعثر على طلب محفوظ. تحقق من رقم الطلب أو البريد المستخدم عند الدفع، أو افتح حسابي.")}</div><p><a class="ai-text-link" href="customer/account.html">${text("Open My Account", "افتح حسابي")} →</a></p>`;
       return;
     }
     target.innerHTML = results
@@ -529,43 +529,64 @@
           !window.AgrismartAuth.requireLogin("the shopping cart")
         )
           return;
-        const product = catalog.find(
-          (item) => item.id === button.dataset.addProduct,
-        );
-        if (!product) return;
-        let cart = window.AgrismartAuth
-          ? window.AgrismartAuth.readUserData("agrismartCart", {})
-          : readSaved("agrismartCart", {});
-        if (!cart[product.id])
-          cart[product.id] = {
-            name: product.name,
-            price: product.price,
-            img: product.image,
-            qty: 0,
-            category: product.id.startsWith("seed-")
-              ? "Seeds"
-              : product.id.startsWith("fertilizer-")
-                ? "Fertilizers"
-                : product.id.startsWith("pots-")
-                  ? "Pots & Accessories"
-                  : "Plant",
-          };
-        cart[product.id].qty += 1;
-        if (window.AgrismartAuth)
-          window.AgrismartAuth.writeUserData("agrismartCart", cart);
-        else localStorage.setItem("agrismartCart", JSON.stringify(cart));
-        window.dispatchEvent(new Event("agrismart:cartchange"));
-        const original = button.textContent;
-        button.textContent = text("Added ✓", "أُضيف ✓");
-        button.disabled = true;
-        window.setTimeout(() => {
-          button.textContent = original;
-          button.disabled = false;
-        }, 1100);
+        const productId = button.dataset.addProduct;
+        const item = catalog.find((c) => c.id === productId);
+        const name = item ? item.name : (button.dataset.productName || button.closest(".ai-example-product, .ai-product-mini, .ai-chat-product")?.querySelector("strong, h5, b")?.textContent?.trim() || "Recommended Product");
+        const price = item ? Number(item.price) : Number(button.dataset.productPrice || 10.5);
+        const image = item ? item.image : (button.dataset.productImage || "assets/fertilizers/organic-plant-food.svg");
+        const category = productId.startsWith("seed-")
+          ? "Seeds"
+          : productId.startsWith("fertilizer-")
+            ? "Fertilizers"
+            : productId.startsWith("pots-")
+              ? "Pots & Accessories"
+              : "Plant";
+
+        if (typeof window.addToCart === "function") {
+          const added = window.addToCart(productId, name, price, image, 1, category);
+          if (added !== false) {
+            button.classList.add("is-added");
+            const originalHtml = button.innerHTML;
+            button.innerHTML = `<span>✓</span> <span>${text("Added to Cart ✓", "تمت الإضافة للسلة ✓")}</span>`;
+            button.disabled = true;
+            window.setTimeout(() => {
+              button.innerHTML = originalHtml;
+              button.classList.remove("is-added");
+              button.disabled = false;
+            }, 1800);
+          }
+        } else {
+          let cart = window.AgrismartAuth
+            ? window.AgrismartAuth.readUserData("agrismartCart", {})
+            : readSaved("agrismartCart", {});
+          if (!cart[productId])
+            cart[productId] = {
+              name: name,
+              price: price,
+              img: image,
+              qty: 0,
+              category: category,
+            };
+          cart[productId].qty += 1;
+          if (window.AgrismartAuth)
+            window.AgrismartAuth.writeUserData("agrismartCart", cart);
+          else localStorage.setItem("agrismartCart", JSON.stringify(cart));
+          window.dispatchEvent(new Event("agrismart:cartchange"));
+          button.classList.add("is-added");
+          const originalHtml = button.innerHTML;
+          button.innerHTML = `<span>✓</span> <span>${text("Added to Cart ✓", "تمت الإضافة للسلة ✓")}</span>`;
+          button.disabled = true;
+          window.setTimeout(() => {
+            button.innerHTML = originalHtml;
+            button.classList.remove("is-added");
+            button.disabled = false;
+          }, 1800);
+        }
       });
     });
   }
 
+  attachAddButtons(document);
   searchProducts("");
   const globalSearch = new URLSearchParams(window.location.search).get(
     "search",
@@ -767,9 +788,10 @@
     renderDiagnosis();
   });
   const exampleDialog = $("#diagnosisExampleDialog");
-  $("#openDiagnosisExample").addEventListener("click", () =>
-    exampleDialog.showModal(),
-  );
+  $("#openDiagnosisExample").addEventListener("click", () => {
+    exampleDialog.showModal();
+    attachAddButtons(exampleDialog);
+  });
   $("#closeDiagnosisExample").addEventListener("click", () =>
     exampleDialog.close(),
   );
