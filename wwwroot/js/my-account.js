@@ -79,14 +79,43 @@
     setVal("accountLastName", profile.lastName);
     setVal("accountEmail", profile.email);
     setVal("accountPhone", profile.phone);
-    setVal("accountGender", profile.gender);
+    setVal("accountGender", profile.gender === "Prefer not to say" ? "" : profile.gender);
     setVal("addressFirstName", profile.firstName);
     setVal("addressLastName", profile.lastName);
     setVal("addressPhone", profile.phone);
     setVal("addressEmail", profile.email);
-    if (profile.avatar && document.getElementById("accountAvatar")) {
-      document.getElementById("accountAvatar").src = profile.avatar;
-    }
+    renderIdentity();
+  }
+
+  function renderIdentity() {
+    const first = (profile.firstName || "").trim();
+    const last = (profile.lastName || "").trim();
+    const full = `${first} ${last}`.trim() || profile.email;
+    const initials =
+      ((first[0] || "") + (last[0] || "")).toUpperCase() ||
+      (profile.email[0] || "?").toUpperCase();
+    const setText = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    setText("accountSideName", full);
+    setText("accountSideInitials", initials);
+    setText("accountInitials", initials);
+    [["accountAvatar", "accountInitials"], ["accountSideImg", "accountSideInitials"]].forEach(
+      ([imgId, initId]) => {
+        const img = document.getElementById(imgId);
+        const init = document.getElementById(initId);
+        if (!img || !init) return;
+        if (profile.avatar) {
+          img.src = profile.avatar;
+          img.hidden = false;
+          init.hidden = true;
+        } else {
+          img.hidden = true;
+          init.hidden = false;
+        }
+      },
+    );
   }
 
   function status(id, english, arabic) {
@@ -104,6 +133,7 @@
     };
     localStorage.setItem(SESSION_KEY, JSON.stringify(updatedSession));
     document.dispatchEvent(new CustomEvent("agrismart:sessionchange"));
+    renderIdentity();
   }
 
   function addText(parent, tag, className, text) {
@@ -785,6 +815,23 @@
         } else {
           location.href = "/";
         }
+      });
+    }
+
+    // Profile form: Cancel restores the saved values
+    const profileReset = document.getElementById("accountProfileReset");
+    if (profileReset) {
+      profileReset.addEventListener("click", () => {
+        const put = (id, value) => {
+          const el = document.getElementById(id);
+          if (el) el.value = value || "";
+        };
+        put("accountFirstName", profile.firstName);
+        put("accountLastName", profile.lastName);
+        put("accountPhone", profile.phone);
+        put("accountGender", profile.gender === "Prefer not to say" ? "" : profile.gender);
+        const st = document.getElementById("profileStatus");
+        if (st) st.textContent = "";
       });
     }
 

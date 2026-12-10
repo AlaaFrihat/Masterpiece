@@ -50,9 +50,11 @@
     />
     <link rel="stylesheet" href="~/css/header.css" />
     <link rel="stylesheet" href="~/css/footer.css" />
+    <link rel="stylesheet" href="~/css/footer-v2.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/my-account.css" />
     <link rel="stylesheet" href="~/css/theme.css" />
     <link rel="stylesheet" href="~/css/app-promo.css" />
+    <link rel="stylesheet" href="~/css/my-account-v2.css" asp-append-version="true" />
   </head>
   <body
     class="antialiased selection:bg-brand-500 selection:text-white"
@@ -156,12 +158,12 @@
     </nav>
     <!-- BEGIN: BreadcrumbHero -->
     <section
-      class="w-full subtle-botanical-bg py-10 border-b border-gray-100 text-center relative overflow-hidden"
+      class="w-full subtle-botanical-bg py-5 border-b border-gray-100 text-center relative overflow-hidden"
       data-purpose="breadcrumb-banner"
     >
       <div class="max-w-4xl mx-auto px-4 relative z-10">
         <h1
-          class="text-3xl sm:text-4xl font-serif font-bold text-gray-900 tracking-tight mb-2"
+          class="text-2xl sm:text-3xl font-serif font-bold text-gray-900 tracking-tight mb-1"
         >
           My Account
         </h1>
@@ -173,71 +175,65 @@
     </section>
     <!-- END: BreadcrumbHero -->
     <!-- BEGIN: MainAccountLayout -->
-    <main class="account-main max-w-7xl mx-auto px-4 sm:px-8 py-10">
+    <main class="account-main max-w-7xl mx-auto px-4 sm:px-8 py-8">
       <div
-        class="account-layout grid grid-cols-1 md:grid-cols-12 gap-8 items-start"
+        class="account-layout grid grid-cols-1 md:grid-cols-12 gap-6 items-start"
       >
         <aside
-          class="account-sidebar md:col-span-3 space-y-3"
+          class="account-sidebar md:col-span-3"
           aria-label="Account sections"
         >
-          <button
-            class="account-tab is-active"
-            type="button"
-            data-account-tab="profile"
-          >
-            Personal Information
-          </button>
-          <button class="account-tab" type="button" data-account-tab="orders">
-            My Orders
-          </button>
-          <button class="account-tab" type="button" data-account-tab="address">
-            Manage Address
-          </button>
-          <button class="account-tab" type="button" data-account-tab="payment">
-            Payment Methods
-          </button>
-          <button class="account-tab" type="button" data-account-tab="password">
-            Password Manager
-          </button>
-          <button
-            class="account-tab account-tab--logout"
-            type="button"
-            data-account-logout
-          >
-            Logout
-          </button>
+          <div class="account-user">
+            <span class="account-user__avatar" aria-hidden="true">
+              <img id="accountSideImg" alt="" hidden />
+              <span id="accountSideInitials">AD</span>
+            </span>
+            <div class="account-user__text">
+              <strong id="accountSideName">Agrismart Demo</strong>
+              <span>Customer</span>
+            </div>
+          </div>
+          <nav class="account-nav">
+            <button class="account-tab is-active" type="button" data-account-tab="profile">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Personal Information</span>
+            </button>
+            <button class="account-tab" type="button" data-account-tab="orders">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg><span>My Orders</span>
+            </button>
+            <button class="account-tab" type="button" data-account-tab="address">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Manage Address</span>
+            </button>
+            <button class="account-tab" type="button" data-account-tab="payment">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg><span>Payment Methods</span>
+            </button>
+            <button class="account-tab" type="button" data-account-tab="password">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Password and security</span>
+            </button>
+          </nav>
+          <div class="account-sidebar__foot">
+            <button class="account-tab account-tab--logout" type="button" data-account-logout>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg><span>Logout</span>
+            </button>
+          </div>
         </aside>
         <section
-          class="account-content md:col-span-9 bg-white px-2 sm:px-6"
+          class="account-content md:col-span-9"
           aria-live="polite"
         >
           <div class="account-panel" data-account-panel="profile">
-            <div class="account-avatar-wrap">
-              <img
-                class="account-avatar"
-                id="accountAvatar"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAi42DgbKFKqBRwz2SqYuIxTH7UK80KHXzYC2vgVIoGzN9Kx5ZkTQr-Jf6rOwk4JkLhqPFVV5cO0YnigKZ3hugQUHzXGJCz3VGpQWYaF3UWGoEKtYgNXLC7Rkd4NoI8yYVjrjIzDskk-cPiqFNSogaUAV5BSsqMTQGoQZX6d-070xAt2RzAkTX5Ho2eE913Ol4--cju0l_Ye9A32eli8mFjH2RQkrBGEIzsVA1HlHSwTs4weY2Gh3lg"
-                alt="Account profile"
-              />
-              <button
-                class="account-avatar-edit"
-                id="accountAvatarEdit"
-                type="button"
-                aria-label="Edit Profile Avatar"
-                title="Edit Profile Avatar"
-              >
-                ✎
-              </button>
-              <input
-                id="accountAvatarFile"
-                type="file"
-                accept="image/*"
-                hidden
-              />
-            </div>
             <h2 class="account-panel-title">Personal Information</h2>
             <form id="accountProfileForm" class="account-form">
+              <div class="account-photo-row">
+                <div class="account-avatar-wrap">
+                  <img class="account-avatar" id="accountAvatar" alt="Account profile" hidden />
+                  <span class="account-avatar account-avatar--initials" id="accountInitials" aria-hidden="true">AD</span>
+                </div>
+                <div>
+                  <button class="account-photo-btn" id="accountAvatarEdit" type="button">Change photo</button>
+                  <p class="account-hint">JPG or PNG, shown on your account.</p>
+                </div>
+                <input id="accountAvatarFile" type="file" accept="image/*" hidden />
+              </div>
               <div class="account-fields-grid">
                 <label
                   >First Name*<input
@@ -255,15 +251,7 @@
                     autocomplete="family-name"
                     required
                 /></label>
-                <label class="account-field-full"
-                  >Email*<input
-                    id="accountEmail"
-                    name="email"
-                    type="email"
-                    autocomplete="email"
-                    readonly
-                /></label>
-                <label class="account-field-full"
+                <label
                   >Phone Number<input
                     id="accountPhone"
                     name="phone"
@@ -271,7 +259,7 @@
                     autocomplete="tel"
                     placeholder="+962 7X XXX XXXX"
                 /></label>
-                <label class="account-field-full"
+                <label
                   >Gender<select id="accountGender" name="gender">
                     <option value="">Prefer not to say</option>
                     <option>Male</option>
@@ -280,15 +268,22 @@
                   </select></label
                 >
               </div>
-              <button class="account-primary-button" type="submit">
-                Update Changes
-              </button>
-              <p
-                class="account-status"
-                id="profileStatus"
-                role="status"
-                aria-live="polite"
-              ></p>
+              <div class="account-email-card">
+                <label
+                  >Email*<input
+                    id="accountEmail"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    readonly
+                /></label>
+                <p class="account-hint">This is the email you sign in with.</p>
+              </div>
+              <div class="account-actions">
+                <button class="account-primary-button" type="submit">Save changes</button>
+                <button class="account-secondary-button" id="accountProfileReset" type="button">Cancel</button>
+              </div>
+              <p class="account-status" id="profileStatus" role="status" aria-live="polite"></p>
             </form>
           </div>
           <div class="account-panel" data-account-panel="orders" hidden>
@@ -532,7 +527,7 @@
             </form>
           </div>
           <div class="account-panel" data-account-panel="password" hidden>
-            <h2 class="account-panel-title">Password Manager</h2>
+            <h2 class="account-panel-title">Password and security</h2>
             <form
               id="accountPasswordForm"
               class="account-form account-password-form"
@@ -578,245 +573,62 @@
       </div>
     </main>
     <!-- END: MainAccountLayout -->
-    <!-- BEGIN: WhyChooseSection -->
-    <section
-      class="max-w-7xl mx-auto px-4 sm:px-8 py-16"
-      data-purpose="features-section"
-    >
-      <div class="text-center mb-10">
-        <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">
-          Why choose <span class="text-[#00a63e]">Agrismart?</span>
-        </h2>
-      </div>
-      <!-- 4 Cards Grid -->
-      <div
-        id="featuresGrid"
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 overflow-x-auto scroll-smooth"
-      >
-        <!-- Feature 1: Fast Shipping -->
-        <article
-          class="group relative h-[360px] rounded-2xl overflow-hidden shadow-sm flex flex-col justify-end p-5 text-white bg-slate-900"
-        >
-          <img
-            alt="Free Shipping"
-            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-60"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCc8AayiJBM62DpQkwlWONuUFqy-j7QMlADkmBm08yzbvbiqrhjjzv_1bMv5MPaefXL5SicQJRt4jJ-2Q6LjWdzTbbs8ZCIOljlaqAL4RcgoLQPqfipLN0bE1MNp7ygc8NWfRxe29XNYERkmudHs-wBQ_BqrTYiFreCxbv1kxt20YfbdeY1_B_OpB6usLitzsCj3sqGJ9GMERND7Bbsup9LUuY14sA06nLssXRWWdd0bzq8jrNcTtJY"
-          />
-          <div
-            class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"
-          ></div>
-          <div class="relative z-10 space-y-2">
-            <h3 class="text-base font-bold leading-tight">
-              Free Shipping &amp; Delivery Fast
-            </h3>
-            <p class="text-xs text-gray-200 leading-snug">
-              Super Fast Delivery, Items Arrive Without Delay!
-            </p>
-            <div class="pt-2">
-              <a
-                href="/Shop"
-                class="inline-block px-4 py-1.5 rounded-full bg-white text-gray-900 text-xs font-semibold hover:bg-gray-100 transition shadow-sm"
-              >
-                Shop Now
-              </a>
-            </div>
-          </div>
-        </article>
-        <!-- Feature 2: Discounts -->
-        <article
-          class="group relative h-[360px] rounded-2xl overflow-hidden shadow-sm flex flex-col justify-end p-5 text-white bg-slate-900"
-        >
-          <img
-            alt="Exclusive Discounts"
-            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-60"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVqAPPJDG4UDrGeZ_88CzCbYKVu_oaf_w94NEco_UTzB2x8eGwaXbCe27-fyH65vpV1ouRrTf2Q1QZ_7CMTHhEfDgHGxtzVfKARdNDoglo0gNMj8vX1snd3ge3KLxKyd8PAX8j3mTr0VKCMrpQzzHoYUpboSIhHD7hXbHvkZ9aUtXTKNYVbdTTbHH7_Dc3Uuqpi0IbZGKjso2m3rJJcM9LHUgDkhZK_IERQ2KtxwDu803URQMACjMl"
-          />
-          <div
-            class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"
-          ></div>
-          <div class="relative z-10 space-y-2">
-            <h3 class="text-base font-bold leading-tight">
-              Exclusive Discounts Await
-            </h3>
-            <p class="text-xs text-gray-200 leading-snug">
-              Unlock Special Offers Just for You!
-            </p>
-            <div class="pt-2">
-              <a
-                href="/Shop"
-                class="inline-block px-4 py-1.5 rounded-full bg-white text-gray-900 text-xs font-semibold hover:bg-gray-100 transition shadow-sm"
-              >
-                Claim Your Discount
-              </a>
-            </div>
-          </div>
-        </article>
-        <!-- Feature 3: Quality Assurance -->
-        <article
-          class="group relative h-[360px] rounded-2xl overflow-hidden shadow-sm flex flex-col justify-end p-5 text-white bg-slate-900"
-        >
-          <img
-            alt="Quality Assurance"
-            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-60"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwSThkuCAwfsVacMF7pAPiUyTC1rMckx6lEcCQvBJGTt5V5XATulruYmns0IDeUAc_t5yd4T0StiSUeNd5SKO__LwsAnMJ9qO6qTqjvB3Cp5EjVVuyQWT9qcHczvQ9iGYRY3AcL8j0EUO-yFyeKhkS2uSoaTGRf12luNfN3-Gv8YiniPySQjCcX-l32E2CkWRPbq4ZQZHCYWWzH3G3x3UJ0B-GF6zqe0jrURI5Cc7reNVaYmO8_LoH"
-          />
-          <div
-            class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"
-          ></div>
-          <div class="relative z-10 space-y-2">
-            <h3 class="text-base font-bold leading-tight">
-              Quality Assurance Guaranteed
-            </h3>
-            <p class="text-xs text-gray-200 leading-snug">
-              Satisfaction Guaranteed on Every Purchase!
-            </p>
-            <div class="pt-2">
-              <a
-                href="/Shop"
-                class="inline-block px-4 py-1.5 rounded-full bg-white text-gray-900 text-xs font-semibold hover:bg-gray-100 transition shadow-sm"
-              >
-                Browse Our Collection
-              </a>
-            </div>
-          </div>
-        </article>
-        <!-- Feature 4: 24/7 Support -->
-        <article
-          class="group relative h-[360px] rounded-2xl overflow-hidden shadow-sm flex flex-col justify-end p-5 text-white bg-slate-900"
-        >
-          <img
-            alt="Customer Support"
-            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-60"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuD45Dfmrplvon_pT1dXPKH7Bp9Lb6TJjtA1ztkQXyPIbjq3GHPcGzRFSUkgjEYyXntW-XmbpzOutcAqn5dnn2qNOeSElCmVAVhvm5la1lZn35LerM4I1r-XGBdw5t6d62MWVIyYWmMPoQOxl4c_xjezCpy-CJKXvPsY0BvaB6Or_Z0h9J96laXaAb4nBuyx65bvlXH2tGnuAECtq7hylD0SPcw7TAD9QIL_I2JpjJIsGRdkzypC9h_k"
-          />
-          <div
-            class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"
-          ></div>
-          <div class="relative z-10 space-y-2">
-            <h3 class="text-base font-bold leading-tight">
-              24/7 Customer Support
-            </h3>
-            <p class="text-xs text-gray-200 leading-snug">
-              We're Here to Help You Anytime, Day or Night!
-            </p>
-            <div class="pt-2">
-              <a
-                href="/Home/Contact"
-                class="inline-block px-4 py-1.5 rounded-full bg-white text-gray-900 text-xs font-semibold hover:bg-gray-100 transition shadow-sm"
-              >
-                Contact Us Anytime
-              </a>
-            </div>
-          </div>
-        </article>
-      </div>
-      <!-- Navigation arrows below cards -->
-      <div class="flex justify-end items-center space-x-2 mt-4 pr-1">
-        <button
-          id="featuresPrevBtn"
-          aria-label="Previous slide"
-          class="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-gray-800 hover:text-gray-800 transition"
-        >
-          <svg
-            class="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            viewbox="0 0 24 24"
-          >
-            <path
-              d="M15 19l-7-7 7-7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-            ></path>
-          </svg>
-        </button>
-        <button
-          id="featuresNextBtn"
-          aria-label="Next slide"
-          class="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-gray-800 hover:text-gray-800 transition"
-        >
-          <svg
-            class="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            viewbox="0 0 24 24"
-          >
-            <path
-              d="M9 5l7 7-7 7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-            ></path>
-          </svg>
-        </button>
-      </div>
-    </section>
-    <!-- END: WhyChooseSection -->
 
-    <!-- BEGIN: NewsletterTropicalBanner -->
-    <section
-      class="max-w-7xl mx-auto px-4 sm:px-8 py-8"
-      data-purpose="newsletter-section"
-    >
-      <div
-        class="relative rounded-3xl overflow-hidden min-h-[300px] flex items-center p-8 sm:p-14 shadow-xl"
-      >
-        <!-- Background Image using https://lh3.googleusercontent.com/aida/AEtjO1VNXBUj4rH1dI0DDl1zk3v9D0e2I7JwRHpFJjVKp_WmaGngim8K1wUA1B7WRFJWut06yP-tXrYqdwQjZe65IbHPmDzvIK0fxvAun4B3qrMX9mami7OTSLxZkseW_GsjThaaL5M6LDXW8xKlWyBaCbiUdaV2PCn04ZJYspQcb6i-EqKIyNqZCzKemL7eEAoBVT0qLz7bjsTP8DneOwVJW6PxZp6MIr6ZDU4ZroCkHOr4uCh8DwZKXCFEsQ -->
-        <img
-          alt="Tropical foliage rainforest backdrop"
-          class="absolute inset-0 w-full h-full object-cover"
-          src="https://lh3.googleusercontent.com/aida/AEtjO1VNXBUj4rH1dI0DDl1zk3v9D0e2I7JwRHpFJjVKp_WmaGngim8K1wUA1B7WRFJWut06yP-tXrYqdwQjZe65IbHPmDzvIK0fxvAun4B3qrMX9mami7OTSLxZkseW_GsjThaaL5M6LDXW8xKlWyBaCbiUdaV2PCn04ZJYspQcb6i-EqKIyNqZCzKemL7eEAoBVT0qLz7bjsTP8DneOwVJW6PxZp6MIr6ZDU4ZroCkHOr4uCh8DwZKXCFEsQ"
-        />
-        <div class="absolute inset-0 bg-black/40"></div>
-        <!-- Content -->
-        <div class="relative z-10 max-w-xl text-white space-y-3">
-          <h2
-            class="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold tracking-wide leading-tight"
+    <footer class="footer fx" id="contact">
+      <div class="fx-cta">
+        <div class="container fx-cta__inner">
+          <div>
+            <p class="fx-cta__title">Not sure what to grow?</p>
+            <p class="fx-cta__text">Answer a few questions and get a care plan.</p>
+          </div>
+          <a class="fx-cta__btn" href="/Home/AiAssistant"
+            >Ask the AI assistant <span class="fx-arrow" aria-hidden="true">→</span></a
           >
-            Bring The Serenity Of Nature Into Your Home.
-          </h2>
-          <p class="text-xs sm:text-sm text-gray-200">
-            Discover The Perfect Plants To Transform Your Living Space.
-          </p>
-          <!-- Newsletter Input Pill -->
-          <form
-            id="checkoutNewsletterForm"
-            class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-md"
-          >
-            <input
-              class="w-full px-4 py-2.5 rounded-full bg-black/50 text-white placeholder-gray-300 border border-white/30 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00a63e] backdrop-blur-sm"
-              placeholder="Enter Email For Subcribe New Product"
-              required=""
-              type="email"
-            />
-            <button
-              class="whitespace-nowrap px-6 py-2.5 rounded-full bg-white text-gray-900 font-semibold text-xs sm:text-sm hover:bg-gray-100 transition shadow-sm"
-              type="submit"
-            >
-              Submit
-            </button>
-          </form>
         </div>
       </div>
-    </section>
-    <!-- END: NewsletterTropicalBanner -->
-    <footer class="footer" id="contact">
+
       <div class="container">
-        <div class="footer__grid">
+        <div class="fx-grid">
+          <div class="fx-brand">
+            <a href="/" class="fx-logo" aria-label="Agrismart">
+              <img src="~/assets/logo.svg" alt="Agrismart" class="footer-logo-img" />
+            </a>
+            <p class="fx-desc">
+              Bringing the beauty and joy of plants into homes and workplaces.
+              Every plant, a story.
+            </p>
+          </div>
+
           <div>
-            <div class="footer__logo flex items-center">
-              <img
-                src="~/assets/logo.svg"
-                alt="Agrismart Logo"
-                class="footer-logo-img"
-              />
-            </div>
-            <div class="footer__desc">
-              Bringing the beauty and joy of plants into homes and workplaces
-              across the country. Every plant, a story.
-            </div>
-                        <div class="footer__socials">
+            <div class="footer__heading">Shop</div>
+            <ul class="footer__links">
+              <li><a href="/Shop">Plants</a></li>
+              <li><a href="/Shop/Pots">Pots &amp; Accessories</a></li>
+              <li><a href="/Shop/Seeds">Seeds &amp; Fertilizers</a></li>
+              <li><a href="/Shop/Seeds?category=protection">Plant Protection</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="footer__heading">Company</div>
+            <ul class="footer__links">
+              <li><a href="/Home/About">About Agrismart</a></li>
+              <li><a href="/Home/AiAssistant">AI Assistant</a></li>
+              <li><a href="/Home/NearbyStores">Nearby Stores</a></li>
+              <li><a href="/Home/Stores">Nurseries</a></li>
+              <li><a href="/Home/Contact">Contact</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="footer__heading">Contact</div>
+            <ul class="fx-contact">
+              <li><svg viewBox="0 0 24 24" aria-hidden="true" class="fx-ico" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Amman, Jordan</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true" class="fx-ico" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><a href="tel:+962776135123" dir="ltr">+962 77 613 5123</a></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true" class="fx-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:alaafrihat52@gmail.com">alaafrihat52@gmail.com</a></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true" class="fx-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Everyday · 10:00 AM–9:00 PM</span></li>
+            </ul>
+            <div class="footer__socials">
               <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="footer__social fb" aria-label="Facebook" title="Facebook">
                 <svg viewBox="0 0 24 24" class="footer__social-icon" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
               </a>
@@ -834,48 +646,12 @@
               </a>
             </div>
           </div>
-          <div>
-            <div class="footer__heading">Shop</div>
-            <ul class="footer__links">
-              <li><a href="#">Indoor Plants</a></li>
-              <li><a href="#">Outdoor Plants</a></li>
-              <li><a href="#">Succulents</a></li>
-              <li><a href="#">Flowering Plants</a></li>
-              <li><a href="#">Bonsai Trees</a></li>
-              <li><a href="/Shop/Pots">Plant Pots</a></li>
-              <li><a href="/Shop/Seeds">Seeds &amp; Fertilizers</a></li>
-            </ul>
-          </div>
-          <div>
-            <div class="footer__heading">Help</div>
-            <ul class="footer__links">
-              <li><a href="/Account/OrderTracking">Track My Order</a></li>
-              <li><a href="#">Shipping Policy</a></li>
-              <li><a href="#">Returns &amp; Refunds</a></li>
-              <li><a href="#">Plant Care FAQs</a></li>
-              <li><a href="/Home/Contact">Contact Support</a></li>
-            </ul>
-          </div>
-          <div>
-            <div class="footer__heading">Contact</div>
-            <ul class="footer__links">
-              <li><a href="#">📍 Ajlun, Amman, Jordan</a></li>
-              <li><a href="#">📞 +962776135123</a></li>
-              <li>
-                <a href="mailto:alaafrihat52@gmail.com"
-                  >✉️ alaafrihat52@gmail.com</a
-                >
-              </li>
-              <li><a href="#">⏰ Mon-Fri, 9am-6pm</a></li>
-            </ul>
-          </div>
         </div>
+
         <div class="footer__bottom">
-          <span>&copy; 2025 Agrismart. All rights reserved.</span>
+          <span>&copy; 2026 Agrismart. All rights reserved.</span>
           <div class="footer__bottom-links">
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Service</a>
-            <a href="#">Cookies</a>
+            <a href="#">Privacy Policy</a><a href="#">Terms of Service</a>
           </div>
         </div>
       </div>
@@ -884,8 +660,8 @@
     <script src="~/js/header.js"></script>
     <script src="~/js/auth.js"></script>
     <script src="~/js/theme.js"></script>
-    <script src="~/js/language.js"></script>
-    <script src="~/js/my-account.js"></script>
+    <script src="~/js/language.js" asp-append-version="true"></script>
+    <script src="~/js/my-account.js" asp-append-version="true"></script>
     <script src="~/js/app-promo.js"></script>
   </body>
 </html>

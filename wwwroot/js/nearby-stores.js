@@ -70,8 +70,10 @@
   let requestController;
   const storeMarkers = new Map();
   const endpoints = [
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
   ];
 
   const loggedIn = () =>
@@ -172,13 +174,17 @@
   async function requestStores(center, radiusMeters) {
     requestController?.abort();
     requestController = new AbortController();
-    const timeout = setTimeout(() => requestController?.abort(), 28000);
     const lat = center[0].toFixed(5);
     const lon = center[1].toFixed(5);
     const query = `[out:json][timeout:25];(nwr["shop"~"^(garden_centre|florist|agrarian|farm)$"](around:${radiusMeters},${lat},${lon});nwr["landuse"="plant_nursery"](around:${radiusMeters},${lat},${lon}););out center tags;`;
     let lastError;
     try {
       for (const endpoint of endpoints) {
+        // Each mirror gets its own time limit so one that hangs cannot use up the rest.
+        const mirror = new AbortController();
+        const mirrorTimer = setTimeout(() => mirror.abort(), 20000);
+        const userSignal = requestController.signal;
+        userSignal.addEventListener("abort", () => mirror.abort(), { once: true });
         try {
           const response = await fetch(endpoint, {
             method: "POST",
@@ -186,12 +192,15 @@
               "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
             },
             body: `data=${encodeURIComponent(query)}`,
-            signal: requestController.signal,
+            signal: mirror.signal,
           });
           if (!response.ok)
             throw new Error(`Map data service returned ${response.status}`);
+          // Busy mirrors sometimes answer 200 with an HTML error page; skip those.
           const data = await response.json();
-          clearTimeout(timeout);
+          if (!Array.isArray(data.elements))
+            throw new Error("Map data service returned no listings");
+          clearTimeout(mirrorTimer);
           const list = normalize(data.elements || [], center);
           try {
             if (window.AgrismartStores) {
@@ -229,13 +238,35 @@
           }
           return list;
         } catch (error) {
+          clearTimeout(mirrorTimer);
           lastError = error;
-          if (error.name === "AbortError") throw error;
+          if (userSignal.aborted) throw error;
         }
       }
+      // Public map mirrors are often overloaded: still show Agrismart partner stores.
+      const partners = (window.AgrismartStores?.getStores?.() || [])
+        .filter((ps) => ps.lat && ps.lng)
+        .map((ps) => ({
+          id: "partner/" + ps.id,
+          name: isArabic() && ps.nameAr ? ps.nameAr : ps.name,
+          nameEn: ps.name,
+          nameAr: ps.nameAr,
+          tags: {
+            verified: isArabic() ? "مشتل معتمد من أجري سمارت" : "Agrismart Partner",
+            produce: ps.category || "botanical",
+          },
+          kind: "nursery",
+          pos: [ps.lat, ps.lng],
+          distance: distanceKm(center, [ps.lat, ps.lng]),
+          address: isArabic() && ps.addressAr ? ps.addressAr : ps.address || ps.city,
+          addressEn: ps.address || ps.city,
+          addressAr: ps.addressAr,
+          osmUrl: `store.html?id=${ps.id}`,
+        }));
+      if (partners.length) return partners;
       throw lastError || new Error("Map data could not be reached");
     } finally {
-      clearTimeout(timeout);
+      /* nothing to clean up: timers are cleared per mirror */
     }
   }
 

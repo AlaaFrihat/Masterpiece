@@ -1,0 +1,189 @@
+/* Site footer v2: AI help band + four columns. Loads after footer.css */
+.footer.fx {
+  padding: 0;
+  background: #0f2418;
+  color: #c8e6c9;
+}
+.fx .container {
+  width: min(1200px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+/* Help band */
+.fx-cta {
+  background: #078a3c;
+  color: #fff;
+}
+.fx-cta__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  padding-block: 28px;
+}
+.fx-cta__title {
+  margin: 0 0 4px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.fx-cta__text {
+  margin: 0;
+  color: #e3f6e9;
+  font-size: 0.95rem;
+}
+.fx-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: #fff;
+  color: #067334;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.fx-cta__btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px #0000002e;
+}
+html[dir="rtl"] .fx-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* Columns */
+.fx-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.35fr;
+  gap: 44px;
+  padding-block: 52px 8px;
+}
+.fx-logo {
+  display: inline-block;
+  margin-bottom: 14px;
+}
+.fx .footer-logo-img {
+  display: block;
+  height: 128px;
+  width: auto;
+}
+.fx-desc {
+  max-width: 22rem;
+  margin: 0;
+  color: rgba(200, 230, 201, 0.72);
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+.fx .footer__heading {
+  margin-bottom: 16px;
+}
+.fx .footer__links a {
+  color: rgba(200, 230, 201, 0.78);
+}
+.fx .footer__links a:hover,
+.fx .footer__links a:focus-visible,
+.fx .footer__links a[aria-current="page"] {
+  color: #4cc783;
+}
+
+/* Contact rows: every line same size */
+.fx-contact {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fx-contact li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: rgba(200, 230, 201, 0.78);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.fx-contact a {
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color 0.2s;
+}
+.fx-contact a:hover {
+  color: #4cc783;
+}
+.fx-ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  fill: none;
+  stroke: #4cc783;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fx .footer__socials {
+  margin-top: 22px;
+  gap: 8px;
+}
+.fx .footer__social {
+  width: 38px;
+  height: 38px;
+}
+.fx .footer__bottom {
+  margin-top: 36px;
+}
+
+@media (max-width: 1000px) {
+  .fx-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 32px;
+  }
+  .fx-brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .fx .container {
+    width: calc(100% - 32px);
+  }
+  .fx-grid {
+    grid-template-columns: 1fr;
+    padding-top: 40px;
+  }
+  .fx .footer-logo-img {
+    height: 108px;
+  }
+  .fx-cta__btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-cta__btn {
+    transition: none;
+  }
+}
+
+/* Merchant pages keep their own links: new look, no help band */
+.footer.fx.fx--plain {
+  padding-top: 56px;
+}
+.fx .footer__logo img {
+  height: 128px;
+  width: auto;
+}
+@media (max-width: 560px) {
+  .fx .footer__logo img {
+    height: 108px;
+  }
+}
