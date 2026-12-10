@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="~/css/footer-v2.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/merchant-dashboard.css" />
     <link rel="stylesheet" href="~/css/merchant-account.css" />
-    <link rel="stylesheet" href="~/css/merchant-sidebar.css" />
+    <link rel="stylesheet" href="~/css/merchant-sidebar.css" asp-append-version="true" />
   </head>
 
   <body class="merchant-sidebar-mode" data-requires-auth="true">
@@ -238,14 +238,10 @@
           <a
             href="/Merchant/Account"
             id="loginPageButton"
-            class="btn-icon is-active active"
+            class="btn-icon"
             aria-label="Merchant Profile"
             title="Merchant Profile"
             data-auth-control
-            style="
-              border-color: var(--m-primary);
-              background: var(--m-primary-light);
-            "
           >
             <svg><use href="#icon-user"></use></svg>
           </a>

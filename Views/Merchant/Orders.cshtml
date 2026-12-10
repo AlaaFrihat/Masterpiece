@@ -22,6 +22,18 @@
     <link rel="stylesheet" href="~/css/theme.css" />
     <link rel="stylesheet" href="~/css/merchant-dashboard.css" />
     <style>
+      :root {
+        --bg-surface: #ffffff;
+        --bg-body: #f8fafc;
+        --border-color: #e2e8e5;
+        --text-muted: #64748b;
+      }
+      html[data-theme="dark"] {
+        --bg-surface: #1b2720;
+        --bg-body: #17231b;
+        --border-color: #304036;
+        --text-muted: #a9b9ae;
+      }
       .orders-kpi-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -183,8 +195,40 @@
         color: inherit;
         cursor: pointer;
       }
+      .orders-table-container {
+        overflow-x: auto;
+      }
+      html[data-theme="dark"] .orders-table-container,
+      html[data-theme="dark"] .orders-filter-bar,
+      html[data-theme="dark"] .orders-kpi-card {
+        color: #e7efe9;
+      }
+      html[data-theme="dark"] .orders-table td {
+        color: #dbe7de;
+      }
+      html[data-theme="dark"] .orders-table tr:hover {
+        background: #202d25;
+      }
+      html[data-theme="dark"] .search-box input::placeholder {
+        color: #8fa198;
+      }
+      html[data-theme="dark"] .filter-tab:not(.active):hover {
+        border-color: #3fbf6f;
+        color: #e7efe9;
+      }
+      html[data-theme="dark"] .badge-status.new { background: #4a3a14; color: #f6cf72; }
+      html[data-theme="dark"] .badge-status.packaging { background: #17394f; color: #8fd0f2; }
+      html[data-theme="dark"] .badge-status.shipped { background: #35254f; color: #cfb0f5; }
+      html[data-theme="dark"] .badge-status.delivered { background: #173d27; color: #86e0a5; }
+      html[data-theme="dark"] .badge-status.cancelled { background: #4a1f1f; color: #f5a3a3; }
+      html[data-theme="dark"] .select-status {
+        background: #1b2720;
+        color: #e7efe9;
+        border-color: #3a4b40;
+        color-scheme: dark;
+      }
     </style>
-    <link rel="stylesheet" href="~/css/merchant-sidebar.css" />
+    <link rel="stylesheet" href="~/css/merchant-sidebar.css" asp-append-version="true" />
   </head>
   <body class="merchant-sidebar-mode merchant-page" data-requires-auth="true">
     <!-- SVG Sprite from index.html -->

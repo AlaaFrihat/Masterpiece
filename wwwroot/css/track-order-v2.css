@@ -1,0 +1,446 @@
+/* Order tracking page: two-column layout with a vertical timeline */
+
+.tracking-main {
+  max-width: 1040px;
+  padding-top: 32px;
+  padding-bottom: 56px;
+}
+
+.tracking-heading {
+  align-items: flex-end;
+  margin-bottom: 20px;
+}
+.tracking-heading h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+.tracking-heading h2 span {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.tracking-estimate span {
+  font-size: 0.78rem;
+}
+.tracking-estimate strong {
+  font-size: 0.95rem;
+}
+
+.tracking-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 18px;
+  align-items: start;
+}
+.tracking-grid .tracking-timeline-card,
+.tracking-grid .tracking-products-card {
+  margin: 0;
+  padding: 22px 24px;
+  border: 1px solid #e4ebe5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(27, 67, 41, 0.04);
+}
+.tracking-grid .tracking-timeline-card[hidden],
+.tracking-grid .tracking-products-card[hidden] {
+  display: none;
+}
+
+.tracking-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.tracking-card-head h2 {
+  margin: 0;
+  color: #20372a;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+.tracking-count {
+  color: #7d8a82;
+  font-size: 0.8rem;
+}
+
+.tracking-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #e8f5ec;
+  color: #0a7a35;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tracking-pill.is-transit {
+  background: #e3f1fb;
+  color: #12609a;
+}
+.tracking-pill.is-processing {
+  background: #fdf0d9;
+  color: #8a5a0b;
+}
+.tracking-pill.is-accepted {
+  background: #eef2ef;
+  color: #4c5e52;
+}
+.tracking-pill.is-cancelled {
+  background: #fde8e6;
+  color: #a33e36;
+}
+
+/* Vertical timeline */
+.tracking-grid .tracking-timeline {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tracking-grid .tracking-timeline::before,
+.tracking-grid .tracking-timeline::after {
+  content: none;
+}
+.tracking-grid .tracking-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  row-gap: 1px;
+  align-content: start;
+  justify-items: start;
+  min-height: 64px;
+  text-align: start;
+}
+.tracking-grid .tracking-timeline li:last-child {
+  min-height: 0;
+}
+.tracking-grid .tracking-step-icon {
+  grid-row: 1 / span 2;
+  width: 38px;
+  height: 38px;
+  font-size: 0.95rem;
+  border: 1px solid #dfe7e1;
+  background: #fff;
+  color: #9aa69d;
+}
+.tracking-grid .tracking-timeline li strong {
+  align-self: end;
+  padding-top: 2px;
+  color: #7b8980;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.tracking-grid .tracking-timeline li small {
+  align-self: start;
+  color: #9aa49c;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+/* connector: drawn by the lower step, green once that step is reached */
+.tracking-grid .tracking-timeline li + li::before {
+  position: absolute;
+  top: -26px;
+  inset-inline-start: 18px;
+  width: 2px;
+  height: 26px;
+  background: #e1e8e3;
+  content: "";
+}
+.tracking-grid .tracking-timeline li.is-complete + li.is-complete::before,
+.tracking-grid .tracking-timeline li.is-complete + li.is-current::before {
+  background: #0aa545;
+}
+.tracking-grid .tracking-timeline li.is-complete .tracking-step-icon {
+  border-color: #0aa545;
+  background: #0aa545;
+  color: #fff;
+}
+.tracking-grid .tracking-timeline li.is-current .tracking-step-icon {
+  outline: 4px solid #e1f5e7;
+  box-shadow: none;
+}
+.tracking-grid .tracking-timeline li.is-complete strong,
+.tracking-grid .tracking-timeline li.is-current strong {
+  color: #20372a;
+}
+.tracking-grid .tracking-timeline li.is-complete small,
+.tracking-grid .tracking-timeline li.is-current small {
+  color: #6f7e74;
+}
+
+.tracking-grid .tracking-notice {
+  margin: 18px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid #edf1ee;
+  color: #5f6f65;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.tracking-grid .tracking-notice.is-cancelled {
+  color: #a33e36;
+}
+
+/* Products */
+.tracking-grid .tracking-product-row {
+  padding: 13px 0;
+}
+.tracking-grid .tracking-product-row:first-of-type {
+  padding-top: 0;
+}
+.tracking-grid .tracking-product-info img {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+}
+.tracking-grid .tracking-product-copy small {
+  font-size: 0.66rem;
+}
+.tracking-grid .tracking-product-copy strong {
+  font-size: 0.9rem;
+}
+.tracking-grid .tracking-product-copy span {
+  font-size: 0.76rem;
+}
+.tracking-grid .tracking-product-price {
+  font-size: 0.92rem;
+}
+.tracking-empty {
+  margin: 0;
+  padding: 18px 0 8px;
+  color: #7d8a82;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.tracking-grid .tracking-summary {
+  align-items: flex-end;
+  margin-top: 6px;
+  padding: 16px 0 0;
+  border-top: 1px solid #e4ebe5;
+}
+.tracking-grid .tracking-summary[hidden],
+.tracking-grid .tracking-summary > div[hidden] {
+  display: none;
+}
+.tracking-grid .tracking-summary span {
+  font-size: 0.78rem;
+}
+.tracking-grid .tracking-summary strong {
+  font-size: 0.9rem;
+}
+.tracking-grid .tracking-summary .tracking-total {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.tracking-grid .tracking-summary > div:last-child {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.tracking-actions {
+  margin-top: 26px;
+}
+.tracking-local-note {
+  font-size: 0.78rem;
+}
+
+/* Dark */
+html[data-theme="dark"] .tracking-grid .tracking-timeline-card,
+html[data-theme="dark"] .tracking-grid .tracking-products-card {
+  border-color: #2c4032;
+  background: #19251d;
+  box-shadow: none;
+}
+html[data-theme="dark"] .tracking-card-head h2 {
+  color: #e5eee7;
+}
+html[data-theme="dark"] .tracking-count,
+html[data-theme="dark"] .tracking-empty {
+  color: #9fb0a5;
+}
+html[data-theme="dark"] .tracking-pill {
+  background: #1a3d27;
+  color: #8fe0a9;
+}
+html[data-theme="dark"] .tracking-pill.is-transit {
+  background: #17394f;
+  color: #8fd0f2;
+}
+html[data-theme="dark"] .tracking-pill.is-processing {
+  background: #4a3a14;
+  color: #f6cf72;
+}
+html[data-theme="dark"] .tracking-pill.is-accepted {
+  background: #26352b;
+  color: #b9c9be;
+}
+html[data-theme="dark"] .tracking-pill.is-cancelled {
+  background: #4a1f1f;
+  color: #f5a3a3;
+}
+html[data-theme="dark"] .tracking-grid .tracking-step-icon {
+  border-color: #3c4e41;
+  background: #18251d;
+  color: #7f9186;
+}
+html[data-theme="dark"] .tracking-grid .tracking-timeline li + li::before {
+  background: #34443a;
+}
+html[data-theme="dark"] .tracking-grid .tracking-timeline li.is-complete + li.is-complete::before,
+html[data-theme="dark"] .tracking-grid .tracking-timeline li.is-complete + li.is-current::before {
+  background: #0aa545;
+}
+html[data-theme="dark"] .tracking-grid .tracking-timeline li.is-complete .tracking-step-icon {
+  border-color: #0aa545;
+  background: #0aa545;
+  color: #fff;
+}
+html[data-theme="dark"] .tracking-grid .tracking-timeline li.is-current .tracking-step-icon {
+  outline-color: #1d4a2c;
+}
+html[data-theme="dark"] .tracking-grid .tracking-timeline li strong {
+  color: #8da096;
+}
+html[data-theme="dark"] .tracking-grid .tracking-timeline li small {
+  color: #7f9186;
+}
+html[data-theme="dark"] .tracking-grid .tracking-timeline li.is-complete strong,
+html[data-theme="dark"] .tracking-grid .tracking-timeline li.is-current strong {
+  color: #e2ece4;
+}
+html[data-theme="dark"] .tracking-grid .tracking-timeline li.is-complete small,
+html[data-theme="dark"] .tracking-grid .tracking-timeline li.is-current small {
+  color: #a9b9ae;
+}
+html[data-theme="dark"] .tracking-grid .tracking-notice {
+  border-color: #2c4032;
+  color: #b2c1b7;
+}
+html[data-theme="dark"] .tracking-grid .tracking-notice.is-cancelled {
+  color: #f5a3a3;
+}
+html[data-theme="dark"] .tracking-grid .tracking-summary {
+  border-color: #34443a;
+}
+html[data-theme="dark"] .tracking-grid .tracking-summary span {
+  color: #9fb0a5;
+}
+html[data-theme="dark"] .tracking-grid .tracking-summary .tracking-total {
+  color: #6fdc92;
+}
+html[data-theme="dark"] .tracking-estimate span {
+  color: #9fb0a5;
+}
+
+/* RTL */
+html[dir="rtl"] .tracking-estimate {
+  text-align: start;
+}
+
+/* Tablet and mobile */
+@media (max-width: 860px) {
+  .tracking-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 500px) {
+  .tracking-main {
+    padding-top: 24px;
+  }
+  .tracking-heading h2 {
+    font-size: 1.25rem;
+  }
+  .tracking-grid .tracking-timeline-card,
+  .tracking-grid .tracking-products-card {
+    padding: 18px 16px;
+  }
+  .tracking-grid .tracking-timeline-card {
+    overflow: visible;
+  }
+  .tracking-grid .tracking-timeline {
+    overflow: visible;
+    padding: 0;
+  }
+  .tracking-grid .tracking-timeline li strong {
+    max-width: none;
+    min-height: 0;
+  }
+  .tracking-grid .tracking-timeline li small {
+    max-width: none;
+  }
+  .tracking-grid .tracking-product-info img {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+/* Review card, dark */
+html[data-theme="dark"] .tracking-review-card {
+  border-color: #2c4032;
+  background: #19251d;
+  box-shadow: none;
+}
+html[data-theme="dark"] .tracking-review-header {
+  border-color: #2c4032;
+}
+html[data-theme="dark"] .tracking-review-header h2,
+html[data-theme="dark"] .star-rating-text,
+html[data-theme="dark"] .review-display-comment {
+  color: #e5eee7;
+}
+html[data-theme="dark"] .tracking-review-sub,
+html[data-theme="dark"] .review-label,
+html[data-theme="dark"] .review-display-date {
+  color: #a9b9ae;
+}
+html[data-theme="dark"] .tracking-review-badge,
+html[data-theme="dark"] .tracking-review-status-pill,
+html[data-theme="dark"] .review-display-tag {
+  border-color: #2f5a3d;
+  background: #1a3d27;
+  color: #8fe0a9;
+}
+html[data-theme="dark"] .star-btn {
+  color: #3c4e41;
+}
+html[data-theme="dark"] .star-btn:hover,
+html[data-theme="dark"] .star-btn.is-active,
+html[data-theme="dark"] .star-btn.is-hover {
+  color: #f59e0b;
+}
+html[data-theme="dark"] .review-tag {
+  border-color: #3a5140;
+  background: #1f2f25;
+  color: #b2c1b7;
+}
+html[data-theme="dark"] .review-tag:hover {
+  border-color: #3fbf6f;
+  color: #d6efdc;
+}
+html[data-theme="dark"] .review-tag.is-selected {
+  border-color: #3fbf6f;
+  background: #1a3d27;
+  color: #8fe0a9;
+}
+html[data-theme="dark"] .review-textarea {
+  border-color: #3a5140;
+  background: #142018;
+  color: #e6eee8;
+}
+html[data-theme="dark"] .review-display-card {
+  border-color: #34443a;
+  background: #1f2f25;
+}
+html[data-theme="dark"] .review-edit-btn {
+  border-color: #3a5140;
+  color: #b2c1b7;
+}
+html[data-theme="dark"] .review-edit-btn:hover {
+  background: #19251d;
+  border-color: #3fbf6f;
+}
+html[data-theme="dark"] .review-notice {
+  color: #6fdc92;
+}

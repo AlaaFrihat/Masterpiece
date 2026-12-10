@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="~/css/footer-v2.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme.css" />
     <link rel="stylesheet" href="~/css/track-order.css" />
+    <link rel="stylesheet" href="~/css/track-order-v2.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/app-promo.css" />
   </head>
   <body class="track-page" data-requires-auth="true">
@@ -152,56 +153,62 @@
           </div>
         </div>
 
-        <section
-          class="tracking-timeline-card"
-          aria-label="Order delivery progress"
-          hidden
-        >
-          <ol class="tracking-timeline" id="trackingTimeline">
-            <li data-step="placed">
-              <span class="tracking-step-icon">✓</span>
-              <strong>Order Placed</strong>
-              <small id="placedDate">—</small>
-            </li>
-            <li data-step="accepted">
-              <span class="tracking-step-icon">✓</span>
-              <strong>Accepted</strong>
-              <small id="acceptedDate">—</small>
-            </li>
-            <li data-step="processing">
-              <span class="tracking-step-icon">✿</span>
-              <strong>In Progress</strong>
-              <small>Preparing order</small>
-            </li>
-            <li data-step="transit">
-              <span class="tracking-step-icon">↗</span>
-              <strong>On The Way</strong>
-              <small>Dispatched</small>
-            </li>
-            <li data-step="delivered">
-              <span class="tracking-step-icon">⌂</span>
-              <strong>Delivered</strong>
-              <small id="deliveredDate">Expected</small>
-            </li>
-          </ol>
-          <p id="trackingNotice" class="tracking-notice" role="status"></p>
-        </section>
+        <div class="tracking-grid">
+          <section
+            class="tracking-timeline-card"
+            aria-label="Order delivery progress"
+            hidden
+          >
+            <div class="tracking-card-head">
+              <h2>Progress</h2>
+              <span class="tracking-pill" id="trackingStatusPill">—</span>
+            </div>
+            <ol class="tracking-timeline" id="trackingTimeline">
+              <li data-step="placed">
+                <span class="tracking-step-icon">✓</span>
+                <strong>Order Placed</strong>
+                <small id="placedDate">—</small>
+              </li>
+              <li data-step="accepted">
+                <span class="tracking-step-icon">✓</span>
+                <strong>Accepted</strong>
+                <small id="acceptedDate">—</small>
+              </li>
+              <li data-step="processing">
+                <span class="tracking-step-icon">✿</span>
+                <strong>In Progress</strong>
+                <small>Preparing order</small>
+              </li>
+              <li data-step="transit">
+                <span class="tracking-step-icon">↗</span>
+                <strong>On The Way</strong>
+                <small>Dispatched</small>
+              </li>
+              <li data-step="delivered">
+                <span class="tracking-step-icon">⌂</span>
+                <strong>Delivered</strong>
+                <small id="deliveredDate">Expected</small>
+              </li>
+            </ol>
+            <p id="trackingNotice" class="tracking-notice" role="status"></p>
+          </section>
 
-        <section class="tracking-products-card" hidden>
-          <div class="tracking-products-heading">
-            <h2>Products in this order</h2>
-            <span id="trackingItemCount">0 items</span>
-          </div>
-          <div id="trackingItems"></div>
-          <div class="tracking-summary">
-            <div>
-              <span>Payment method</span><strong id="trackingPayment">—</strong>
+          <section class="tracking-products-card" hidden>
+            <div class="tracking-card-head">
+              <h2>Products in this order</h2>
+              <span class="tracking-count" id="trackingItemCount">0 items</span>
             </div>
-            <div>
-              <span>Order total</span><strong class="tracking-total" id="trackingTotal">—</strong>
+            <div id="trackingItems"></div>
+            <div class="tracking-summary">
+              <div id="trackingPaymentBox">
+                <span>Payment method</span><strong id="trackingPayment">—</strong>
+              </div>
+              <div id="trackingTotalBox">
+                <span>Order total</span><strong class="tracking-total" id="trackingTotal">—</strong>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
         <!-- Review Section for Delivered Orders -->
         <section class="tracking-review-card" id="trackingReviewCard" hidden>

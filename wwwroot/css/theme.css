@@ -237,6 +237,18 @@ html[data-theme="dark"] .faq-item {
   color: #e7efe9;
   border-color: #304036;
 }
+/* Home "Why Agrismart" feature cards */
+html[data-theme="dark"] .feature-card {
+  background-color: #223228;
+  border: 1px solid #34463b;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+html[data-theme="dark"] .feature-card__title {
+  color: #f1f7f2;
+}
+html[data-theme="dark"] .feature-card__desc {
+  color: #b2c1b7;
+}
 html[data-theme="dark"] .botanical-bg,
 html[data-theme="dark"] .bg-leaf-pattern,
 html[data-theme="dark"] .breadcrumb-hero,

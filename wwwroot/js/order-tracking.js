@@ -163,6 +163,9 @@
     productsCard.hidden = false;
     document.getElementById("trackingOrderId").textContent = order.id;
 
+    const reviewCard = document.getElementById("trackingReviewCard");
+    const statusPill = document.getElementById("trackingStatusPill");
+
     function renderTimeline(statusVal, deliveredAtVal) {
       const rawState = String(statusVal || "new").toLowerCase().trim();
       let stage = 1;
@@ -184,6 +187,17 @@
         state = "accepted";
       }
 
+      if (statusPill) {
+        const pillText = {
+          delivered: "Delivered",
+          transit: "On the way",
+          processing: "Packing",
+          cancelled: "Cancelled",
+          accepted: "Accepted",
+        };
+        statusPill.textContent = pillText[state] || "Accepted";
+        statusPill.className = "tracking-pill is-" + state;
+      }
       document.getElementById("trackingDelivery").textContent =
         state === "delivered"
           ? date(deliveredAtVal || order.deliveredAt || new Date().toISOString())
@@ -277,7 +291,11 @@
       const info = document.createElement("div");
       info.className = "tracking-product-info";
       const image = document.createElement("img");
-      image.src = item.image || "assets/logo.svg";
+      image.src = item.image || "/assets/logo.svg";
+      image.onerror = () => {
+        image.onerror = null;
+        image.src = "/assets/logo.svg";
+      };
       image.alt = item.name || "Product";
       image.loading = "lazy";
       const copy = document.createElement("div");
@@ -295,18 +313,24 @@
       row.prepend(info);
       root.append(row);
     });
-    if (!items.length)
+    if (!items.length) {
       text(
         root,
         "p",
-        "tracking-notice",
-        "No product details were saved with this order.",
+        "tracking-empty",
+        "Item details aren't available for this order.",
       );
+      document.getElementById("trackingItemCount").textContent = "";
+    }
+    const hasPayment = Boolean(order.paymentMethod);
+    const hasTotal = Number(order.total) > 0;
     document.getElementById("trackingPayment").textContent = payment(order);
     document.getElementById("trackingTotal").textContent = money(order.total);
+    document.getElementById("trackingPaymentBox").hidden = !hasPayment;
+    document.getElementById("trackingTotalBox").hidden = !hasTotal;
+    document.querySelector(".tracking-summary").hidden = !hasPayment && !hasTotal;
 
     // ── Review Handling for Delivered Orders ──
-    const reviewCard = document.getElementById("trackingReviewCard");
     const reviewForm = document.getElementById("orderReviewForm");
     const reviewDisplay = document.getElementById("reviewDisplayCard");
     const reviewStatusPill = document.getElementById("reviewStatusPill");
@@ -318,8 +342,11 @@
     const reviewNotice = document.getElementById("reviewSaveNotice");
     const editReviewBtn = document.getElementById("editReviewBtn");
 
+    const isDeliveredNow = ["delivered", "completed"].includes(
+      String(order.status || "").toLowerCase().trim(),
+    );
     if (reviewCard) {
-      if (state === "delivered") {
+      if (isDeliveredNow) {
         reviewCard.hidden = false;
         let reviewsStore = {};
         try {

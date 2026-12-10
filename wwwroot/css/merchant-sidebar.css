@@ -149,6 +149,7 @@ body.merchant-sidebar-mode .merchant-sidebar-footer > span:last-child { display:
 body.merchant-sidebar-mode .merchant-sidebar-footer i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 body.merchant-sidebar-mode .merchant-main,
 body.merchant-sidebar-mode main.container {
+  width: calc(100% - var(--merchant-sidebar-width)); max-width: none; margin-inline-end: 0; box-sizing: border-box;
   min-height: calc(100vh - 92px); margin-inline-start: var(--merchant-sidebar-width);
   background-color: #edf5ee; padding-top: 22px;
 }
