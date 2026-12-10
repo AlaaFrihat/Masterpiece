@@ -3,18 +3,19 @@ let cart = {};
 window.cart = cart;
 
 function readCartForCurrentUser() {
+  const signedIn = Boolean(window.AgrismartAuth?.currentUser?.());
   let userCart = {};
   if (window.AgrismartAuth) {
     userCart = window.AgrismartAuth.readUserData("agrismartCart", {});
   }
-  if (!userCart || !Object.keys(userCart).length) {
+  if (!signedIn && (!userCart || !Object.keys(userCart).length)) {
     try {
       userCart = JSON.parse(localStorage.getItem("agrismartCart")) || {};
     } catch {
       userCart = {};
     }
   }
-  if (!userCart || !Object.keys(userCart).length) {
+  if (!signedIn && (!userCart || !Object.keys(userCart).length)) {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (k && k.startsWith("agrismartCart:")) {
@@ -33,22 +34,24 @@ function readCartForCurrentUser() {
 
 function saveCart() {
   window.cart = cart;
-  if (window.AgrismartAuth)
+  if (window.AgrismartAuth) {
     window.AgrismartAuth.writeUserData("agrismartCart", cart);
-  try {
-    localStorage.setItem("agrismartCart", JSON.stringify(cart));
-  } catch {}
+  } else {
+    try {
+      localStorage.setItem("agrismartCart", JSON.stringify(cart));
+    } catch {}
+  }
   window.dispatchEvent(new Event("agrismart:cartchange"));
 
   // Asynchronously persist cart to SQL Server database
   try {
-    const user = window.AgrismartAuth?.currentUser();
-    const email = user?.email || "demo@agrismart.com";
-    fetch("/api/database/cart/sync", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, items: cart }),
-    }).catch(() => {});
+    if (window.AgrismartAuth?.currentUser()) {
+      fetch("/api/database/cart/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: cart }),
+      }).catch(() => {});
+    }
   } catch (_) {}
 }
 

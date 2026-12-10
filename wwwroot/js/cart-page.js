@@ -75,6 +75,7 @@
   }
 
   function readCart() {
+    const signedIn = Boolean(window.AgrismartAuth?.currentUser?.());
     let userCart = {};
     if (window.AgrismartAuth && typeof window.AgrismartAuth.readUserData === "function") {
       try {
@@ -83,19 +84,19 @@
         userCart = {};
       }
     }
-    if (!userCart || !Object.keys(userCart).length) {
+    if (!signedIn && (!userCart || !Object.keys(userCart).length)) {
       try {
         userCart = JSON.parse(localStorage.getItem(CART_KEY) || "{}") || {};
       } catch {
         userCart = {};
       }
     }
-    if (!userCart || !Object.keys(userCart).length) {
+    if (!signedIn && (!userCart || !Object.keys(userCart).length)) {
       if (window.cart && typeof window.cart === "object" && Object.keys(window.cart).length > 0) {
         userCart = window.cart;
       }
     }
-    if (!userCart || !Object.keys(userCart).length) {
+    if (!signedIn && (!userCart || !Object.keys(userCart).length)) {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.startsWith("agrismartCart")) {
@@ -123,11 +124,13 @@
   }
 
   function saveCart() {
-    if (window.AgrismartAuth)
+    if (window.AgrismartAuth) {
       window.AgrismartAuth.writeUserData(CART_KEY, cart);
-    try {
-      localStorage.setItem(CART_KEY, JSON.stringify(cart));
-    } catch {}
+    } else {
+      try {
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      } catch {}
+    }
     if (typeof window.cart === "object") {
       try {
         Object.keys(window.cart).forEach(k => delete window.cart[k]);
@@ -138,21 +141,20 @@
 
     // Sync with SQL Server database
     try {
-      const user = window.AgrismartAuth?.currentUser();
-      const email = user?.email || "demo@agrismart.com";
-      fetch("/api/database/cart/sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email, items: cart }),
-      }).catch(() => {});
+      if (window.AgrismartAuth?.currentUser()) {
+        fetch("/api/database/cart/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: cart }),
+        }).catch(() => {});
+      }
     } catch (_) {}
   }
 
   async function syncFromDatabase() {
     try {
-      const user = window.AgrismartAuth?.currentUser();
-      const email = user?.email || "demo@agrismart.com";
-      const res = await fetch(`/api/database/cart?email=${encodeURIComponent(email)}`);
+      if (!window.AgrismartAuth?.currentUser()) return;
+      const res = await fetch("/api/database/cart");
       if (res.ok) {
         const data = await res.json();
         if (data && data.success && data.items && Object.keys(data.items).length > 0) {

@@ -10,37 +10,13 @@
   );
 
   function readCart() {
-    let userCart = {};
-    if (window.AgrismartAuth) {
-      userCart = window.AgrismartAuth.readUserData(CART_KEY, {});
+    const user = window.AgrismartAuth?.currentUser?.();
+    try {
+      if (user) return window.AgrismartAuth.readUserData(CART_KEY, {}) || {};
+      return JSON.parse(localStorage.getItem(CART_KEY)) || {};
+    } catch {
+      return {};
     }
-    if (!userCart || !Object.keys(userCart).length) {
-      try {
-        userCart = JSON.parse(localStorage.getItem(CART_KEY)) || {};
-      } catch {
-        userCart = {};
-      }
-    }
-    if (!userCart || !Object.keys(userCart).length) {
-      if (window.cart && typeof window.cart === "object" && Object.keys(window.cart).length > 0) {
-        userCart = window.cart;
-      }
-    }
-    if (!userCart || !Object.keys(userCart).length) {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("agrismartCart:")) {
-          try {
-            const parsed = JSON.parse(localStorage.getItem(k) || "{}");
-            if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
-              userCart = parsed;
-              break;
-            }
-          } catch {}
-        }
-      }
-    }
-    return userCart || {};
   }
 
   function money(value) {

@@ -1,3 +1,8 @@
+using System.Security.Claims;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using AgrismartMVC.Data;
@@ -9,6 +14,8 @@ namespace AgrismartMVC.Controllers.Api;
 [Route("api/[controller]")]
 public class DatabaseController : ControllerBase
 {
+    private static readonly Regex OrderNumberPattern = new("^[A-Za-z0-9\\-]{6,40}$", RegexOptions.Compiled);
+
     private readonly AgrismartDbContext _context;
 
     public DatabaseController(AgrismartDbContext context)
@@ -16,7 +23,55 @@ public class DatabaseController : ControllerBase
         _context = context;
     }
 
+    // ───────────────────────── helpers ─────────────────────────
+
+    private long? CurrentUserId =>
+        long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
+    private static string ComputeSha256(string input)
+    {
+        using var sha256 = System.Security.Cryptography.SHA256.Create();
+        var bytes = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(input));
+        return Convert.ToHexString(bytes).ToLowerInvariant();
+    }
+
+    private static string PrimaryRole(IEnumerable<string> roles)
+    {
+        var set = roles.Select(r => r.ToUpperInvariant()).ToHashSet();
+        if (set.Contains("ADMIN")) return "admin";
+        if (set.Contains("MERCHANT")) return "merchant";
+        return "customer";
+    }
+
+    private async Task SignInAsync(UserEntity user, IEnumerable<string> roles)
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+            new(ClaimTypes.Email, user.Email),
+            new(ClaimTypes.Name, user.FullName)
+        };
+        claims.AddRange(roles.Select(r => new Claim(ClaimTypes.Role, r.ToUpperInvariant())));
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identity));
+    }
+
+    private static int FulfillmentRank(string status) => status switch
+    {
+        "NEW" => 0,
+        "ACCEPTED" => 1,
+        "PACKING" => 2,
+        "IN_TRANSIT" => 3,
+        "DELIVERED" => 4,
+        _ => 0
+    };
+
+    // ───────────────────────── status / catalog ─────────────────────────
+
     [HttpGet("status")]
+    [Authorize(Roles = "ADMIN")]
     public async Task<IActionResult> GetStatus()
     {
         try
@@ -30,7 +85,7 @@ public class DatabaseController : ControllerBase
 
             return Ok(new
             {
-                status = "Connected",
+                status = canConnect ? "Connected" : "Disconnected",
                 database = _context.Database.GetDbConnection().Database,
                 server = _context.Database.GetDbConnection().DataSource,
                 counts = new
@@ -45,15 +100,12 @@ public class DatabaseController : ControllerBase
         }
         catch (Exception ex)
         {
-            return StatusCode(500, new
-            {
-                status = "Error",
-                message = ex.Message
-            });
+            return StatusCode(500, new { status = "Error", message = ex.Message });
         }
     }
 
     [HttpGet("products")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetProducts()
     {
         var products = await _context.Products
@@ -77,7 +129,10 @@ public class DatabaseController : ControllerBase
         return Ok(products);
     }
 
+    // ───────────────────────── orders ─────────────────────────
+
     [HttpGet("orders")]
+    [Authorize(Roles = "ADMIN")]
     public async Task<IActionResult> GetOrders()
     {
         var orders = await _context.Orders
@@ -112,6 +167,7 @@ public class DatabaseController : ControllerBase
     }
 
     [HttpPost("orders/status")]
+    [Authorize(Roles = "ADMIN,MERCHANT")]
     public async Task<IActionResult> UpdateOrderStatus([FromBody] OrderStatusUpdateRequest request)
     {
         if (string.IsNullOrWhiteSpace(request?.OrderId))
@@ -119,17 +175,47 @@ public class DatabaseController : ControllerBase
 
         try
         {
+            var isAdmin = User.IsInRole("ADMIN");
+            var userId = CurrentUserId;
             var cleanId = request.OrderId.TrimStart('#').Trim();
             var order = await _context.Orders
                 .Include(o => o.StoreOrders)
+                    .ThenInclude(so => so.Store)
+                        .ThenInclude(s => s!.Merchant)
                 .FirstOrDefaultAsync(o => o.OrderNumber == cleanId || o.OrderNumber == request.OrderId);
 
-            if (order != null)
+            if (order == null)
             {
-                var reqStatus = (request.Status ?? "DELIVERED").Trim().ToUpperInvariant();
+                return Ok(new { success = true, inDatabase = false, note = "Order is not stored in the database", orderId = request.OrderId });
+            }
 
-                // Map to allowed constraint in Orders: PENDING_PAYMENT, PAID, PARTIALLY_FULFILLED, COMPLETED, CANCELLED, REFUNDED
-                string orderDbStatus = reqStatus switch
+            // Merchants may only touch the store orders that belong to their own stores.
+            var targets = isAdmin
+                ? order.StoreOrders.ToList()
+                : order.StoreOrders.Where(so => so.Store?.Merchant?.UserId == userId).ToList();
+            if (targets.Count == 0)
+                return StatusCode(403, new { success = false, message = "You do not manage any part of this order." });
+
+            var reqStatus = (request.Status ?? "DELIVERED").Trim().ToUpperInvariant().Replace(' ', '_').Replace('-', '_');
+
+            // Allowed values in StoreOrders: NEW, ACCEPTED, PACKING, IN_TRANSIT, DELIVERED, CANCELLED
+            string fulfillmentStatus = reqStatus switch
+            {
+                "DELIVERED" or "COMPLETED" => "DELIVERED",
+                "TRANSIT" or "IN_TRANSIT" or "SHIPPED" => "IN_TRANSIT",
+                "PACKING" or "PROCESSING" => "PACKING",
+                "CANCELLED" or "CANCELED" => "CANCELLED",
+                "ACCEPTED" => "ACCEPTED",
+                _ => "NEW"
+            };
+
+            foreach (var storeOrder in targets)
+                storeOrder.FulfillmentStatus = fulfillmentStatus;
+
+            if (isAdmin)
+            {
+                // Allowed values in Orders: PENDING_PAYMENT, PAID, PARTIALLY_FULFILLED, COMPLETED, CANCELLED, REFUNDED
+                order.OrderStatus = reqStatus switch
                 {
                     "DELIVERED" or "COMPLETED" => "COMPLETED",
                     "CANCELLED" or "CANCELED" => "CANCELLED",
@@ -137,30 +223,18 @@ public class DatabaseController : ControllerBase
                     "PENDING_PAYMENT" => "PENDING_PAYMENT",
                     _ => "PAID"
                 };
-
-                // Map to allowed constraint in StoreOrders: NEW, ACCEPTED, PACKING, IN_TRANSIT, DELIVERED, CANCELLED
-                string fulfillmentStatus = reqStatus switch
-                {
-                    "DELIVERED" or "COMPLETED" => "DELIVERED",
-                    "TRANSIT" or "IN_TRANSIT" or "IN-TRANSIT" or "SHIPPED" => "IN_TRANSIT",
-                    "PACKING" or "PROCESSING" => "PACKING",
-                    "CANCELLED" or "CANCELED" => "CANCELLED",
-                    "ACCEPTED" => "ACCEPTED",
-                    _ => "NEW"
-                };
-
-                order.OrderStatus = orderDbStatus;
-
-                foreach (var storeOrder in order.StoreOrders)
-                {
-                    storeOrder.FulfillmentStatus = fulfillmentStatus;
-                }
-
-                await _context.SaveChangesAsync();
-                return Ok(new { success = true, orderId = order.OrderNumber, status = reqStatus, dbStatus = order.OrderStatus, inDatabase = true });
+            }
+            else if (order.StoreOrders.All(so => so.FulfillmentStatus == "DELIVERED"))
+            {
+                order.OrderStatus = "COMPLETED";
+            }
+            else if (order.StoreOrders.All(so => so.FulfillmentStatus == "CANCELLED"))
+            {
+                order.OrderStatus = "CANCELLED";
             }
 
-            return Ok(new { success = true, inDatabase = false, note = "Order status recorded for client session", orderId = request.OrderId, status = request.Status });
+            await _context.SaveChangesAsync();
+            return Ok(new { success = true, orderId = order.OrderNumber, status = reqStatus, dbStatus = order.OrderStatus, inDatabase = true });
         }
         catch (Exception ex)
         {
@@ -169,6 +243,7 @@ public class DatabaseController : ControllerBase
     }
 
     [HttpGet("orders/{orderNumber}")]
+    [Authorize]
     public async Task<IActionResult> GetOrderByNumber(string orderNumber)
     {
         if (string.IsNullOrWhiteSpace(orderNumber))
@@ -179,12 +254,27 @@ public class DatabaseController : ControllerBase
             var cleanId = orderNumber.TrimStart('#').Trim();
             var order = await _context.Orders
                 .Include(o => o.StoreOrders)
+                    .ThenInclude(so => so.Store)
+                        .ThenInclude(s => s!.Merchant)
+                .Include(o => o.StoreOrders)
                     .ThenInclude(so => so.Items)
                         .ThenInclude(i => i.Product)
                 .FirstOrDefaultAsync(o => o.OrderNumber == cleanId || o.OrderNumber == orderNumber);
 
-            if (order == null)
+            var userId = CurrentUserId;
+            var allowed = order != null && (
+                User.IsInRole("ADMIN") ||
+                order.UserId == userId ||
+                order.StoreOrders.Any(so => so.Store?.Merchant?.UserId == userId));
+
+            // Same answer for "missing" and "not yours" so order numbers cannot be probed.
+            if (order == null || !allowed)
                 return NotFound(new { success = false, message = $"Order '{orderNumber}' not found." });
+
+            var active = order.StoreOrders.Where(so => so.FulfillmentStatus != "CANCELLED").ToList();
+            var fulfillment = active.Count == 0
+                ? "cancelled"
+                : active.OrderBy(so => FulfillmentRank(so.FulfillmentStatus)).First().FulfillmentStatus.ToLowerInvariant();
 
             return Ok(new
             {
@@ -196,6 +286,7 @@ public class DatabaseController : ControllerBase
                 discount = order.DiscountAmount,
                 shipping = order.ShippingAmount,
                 status = order.OrderStatus,
+                fulfillmentStatus = fulfillment,
                 customer = order.ShipToNameSnapshot,
                 phone = order.ShipToPhoneSnapshot,
                 city = order.ShipToCitySnapshot,
@@ -229,72 +320,136 @@ public class DatabaseController : ControllerBase
     public class CreateOrderRequest
     {
         public string? OrderNumber { get; set; }
-        public string? CustomerEmail { get; set; }
         public string? CustomerName { get; set; }
         public string? CustomerPhone { get; set; }
         public string? ShippingAddress { get; set; }
         public string? City { get; set; }
         public string? Country { get; set; }
         public string? PaymentMethod { get; set; }
-        public decimal Subtotal { get; set; }
-        public decimal Discount { get; set; }
-        public decimal Shipping { get; set; }
-        public decimal Tax { get; set; }
-        public decimal Total { get; set; }
         public string? CouponCode { get; set; }
         public List<OrderItemInput>? Items { get; set; }
+        // Subtotal / Discount / Shipping / Tax / Total / CustomerEmail sent by older clients are
+        // intentionally not bound: the server derives money values and identity itself.
     }
 
+    private sealed record OrderLine(ProductEntity? Product, string Name, decimal UnitPrice, int Qty, long StoreId);
+
     [HttpPost("orders")]
+    [Authorize]
     public async Task<IActionResult> CreateOrder([FromBody] CreateOrderRequest request)
     {
-        if (request == null || request.Items == null || !request.Items.Any())
+        if (request?.Items == null || request.Items.Count == 0)
             return BadRequest(new { success = false, message = "Order must contain at least one item." });
+
+        var userId = CurrentUserId;
+        var user = userId == null ? null : await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId && u.AccountStatus == "ACTIVE");
+        if (user == null)
+            return Unauthorized(new { success = false, message = "Please sign in again to place an order." });
+
+        var catalog = await _context.Products.AsNoTracking().ToListAsync();
+        var defaultStoreId = (await _context.Stores.OrderBy(s => s.StoreId).Select(s => (long?)s.StoreId).FirstOrDefaultAsync());
+        if (defaultStoreId == null)
+            return StatusCode(500, new { success = false, message = "No store is configured." });
+
+        // 1. Resolve every line. Known products are matched by NAME (storefront ids do not match DB ids)
+        //    and priced from the database. Unknown storefront items keep the storefront price.
+        var lines = new List<OrderLine>();
+        foreach (var item in request.Items)
+        {
+            if (item == null || item.Qty <= 0) continue;
+            if (item.Qty > 1000)
+                return BadRequest(new { success = false, message = "Invalid quantity." });
+
+            ProductEntity? prod = null;
+            if (!string.IsNullOrWhiteSpace(item.Name))
+            {
+                var name = item.Name.Trim();
+                prod = catalog.FirstOrDefault(p =>
+                    p.ProductName.Equals(name, StringComparison.OrdinalIgnoreCase) ||
+                    (!string.IsNullOrEmpty(p.ProductNameAr) && p.ProductNameAr.Equals(name, StringComparison.OrdinalIgnoreCase)));
+            }
+            else if (item.ProductId > 0)
+            {
+                prod = catalog.FirstOrDefault(p => p.ProductId == item.ProductId);
+            }
+
+            if (prod != null)
+            {
+                lines.Add(new OrderLine(prod, prod.ProductName, prod.RetailPrice, item.Qty, prod.StoreId));
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(item.Name) || item.Price <= 0)
+                    return BadRequest(new { success = false, message = "Each item needs a name and a valid price." });
+                lines.Add(new OrderLine(null, item.Name.Trim(), Math.Round(item.Price, 2), item.Qty, defaultStoreId.Value));
+            }
+        }
+
+        if (lines.Count == 0)
+            return BadRequest(new { success = false, message = "Order must contain at least one item." });
+
+        // 2. Stock check for catalog products (quantities of duplicate lines are summed).
+        var inventories = await _context.Inventories.AsNoTracking().ToDictionaryAsync(i => i.ProductId);
+        var wanted = lines.Where(l => l.Product != null)
+            .GroupBy(l => l.Product!.ProductId)
+            .ToDictionary(g => g.Key, g => g.Sum(l => l.Qty));
+        foreach (var (pid, qty) in wanted)
+        {
+            if (inventories.TryGetValue(pid, out var inv) && inv.QuantityOnHand < qty)
+            {
+                var pname = lines.First(l => l.Product!.ProductId == pid).Name;
+                return Conflict(new
+                {
+                    success = false,
+                    message = $"Only {inv.QuantityOnHand} unit(s) of \"{pname}\" are in stock."
+                });
+            }
+        }
+
+        // 3. Money is computed here, never taken from the client.
+        var subtotal = lines.Sum(l => l.UnitPrice * l.Qty);
+        decimal discount = 0m;
+        if (!string.IsNullOrWhiteSpace(request.CouponCode))
+        {
+            var code = request.CouponCode.Trim().ToUpperInvariant();
+            var now = DateTime.UtcNow;
+            var coupon = await _context.Coupons.FirstOrDefaultAsync(c =>
+                c.CouponCode.ToUpper() == code &&
+                c.IsActive &&
+                (c.StartsAt == null || c.StartsAt <= now) &&
+                (c.ExpiresAt == null || c.ExpiresAt >= now));
+            if (coupon == null)
+                return BadRequest(new { success = false, message = $"Coupon \"{code}\" is not valid." });
+            if (coupon.MinimumOrderAmount > 0 && subtotal < coupon.MinimumOrderAmount)
+                return BadRequest(new { success = false, message = $"Coupon \"{code}\" requires a minimum order of ${coupon.MinimumOrderAmount:F2}." });
+
+            discount = coupon.DiscountType.Equals("FIXED", StringComparison.OrdinalIgnoreCase)
+                ? Math.Min(coupon.DiscountValue, subtotal)
+                : Math.Round(subtotal * Math.Min(100m, Math.Max(0m, coupon.DiscountValue)) / 100m, 2);
+        }
+        var total = Math.Max(0m, subtotal - discount);
 
         using var transaction = await _context.Database.BeginTransactionAsync();
         try
         {
-            var email = !string.IsNullOrWhiteSpace(request.CustomerEmail)
-                ? request.CustomerEmail.Trim().ToLowerInvariant()
-                : "demo@agrismart.com";
-
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == email);
-            if (user == null)
+            var orderNumber = request.OrderNumber?.Trim();
+            if (string.IsNullOrEmpty(orderNumber) ||
+                !OrderNumberPattern.IsMatch(orderNumber) ||
+                await _context.Orders.AnyAsync(o => o.OrderNumber == orderNumber))
             {
-                user = new UserEntity
-                {
-                    Email = email,
-                    FullName = !string.IsNullOrWhiteSpace(request.CustomerName) ? request.CustomerName.Trim() : "Valued Customer",
-                    Phone = request.CustomerPhone,
-                    PasswordHash = ComputeSha256("Customer123!"),
-                    AccountStatus = "ACTIVE",
-                    CreatedAt = DateTime.UtcNow
-                };
-                _context.Users.Add(user);
-                await _context.SaveChangesAsync();
-
-                var customerRole = await _context.Roles.FirstOrDefaultAsync(r => r.RoleName == "CUSTOMER");
-                if (customerRole != null)
-                {
-                    _context.UserRoles.Add(new UserRoleEntity { UserId = user.UserId, RoleId = customerRole.RoleId });
-                    await _context.SaveChangesAsync();
-                }
+                orderNumber = $"AG-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
             }
-
-            var orderNumber = !string.IsNullOrWhiteSpace(request.OrderNumber)
-                ? request.OrderNumber.Trim()
-                : $"AG-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
 
             var order = new OrderEntity
             {
                 OrderNumber = orderNumber,
                 UserId = user.UserId,
                 OrderStatus = "PAID",
-                Subtotal = request.Subtotal,
-                DiscountAmount = request.Discount,
-                ShippingAmount = request.Shipping,
-                TaxAmount = request.Tax,
-                TotalAmount = request.Total,
+                Subtotal = subtotal,
+                DiscountAmount = discount,
+                ShippingAmount = 0m,
+                TaxAmount = 0m,
+                TotalAmount = total,
                 ShipToNameSnapshot = !string.IsNullOrWhiteSpace(request.CustomerName) ? request.CustomerName.Trim() : user.FullName,
                 ShipToPhoneSnapshot = !string.IsNullOrWhiteSpace(request.CustomerPhone) ? request.CustomerPhone.Trim() : (user.Phone ?? "+962 7 9000 0000"),
                 ShipToAddressSnapshot = !string.IsNullOrWhiteSpace(request.ShippingAddress) ? request.ShippingAddress.Trim() : "Amman Store Delivery",
@@ -305,68 +460,65 @@ public class DatabaseController : ControllerBase
             _context.Orders.Add(order);
             await _context.SaveChangesAsync();
 
-            var store = await _context.Stores.FirstOrDefaultAsync();
-            long storeId = store?.StoreId ?? 1;
-
-            var storeOrder = new StoreOrderEntity
+            // One StoreOrder per store; the discount is split proportionally (remainder on the last one).
+            var byStore = lines.GroupBy(l => l.StoreId).ToList();
+            decimal discountLeft = discount;
+            for (var i = 0; i < byStore.Count; i++)
             {
-                OrderId = order.OrderId,
-                StoreId = storeId,
-                FulfillmentStatus = "NEW",
-                StoreSubtotal = request.Subtotal,
-                DiscountAmount = request.Discount,
-                ShippingAmount = request.Shipping,
-                TaxAmount = request.Tax,
-                StoreTotal = request.Total,
-                CreatedAt = DateTime.UtcNow
-            };
-            _context.StoreOrders.Add(storeOrder);
-            await _context.SaveChangesAsync();
+                var group = byStore[i];
+                var storeSubtotal = group.Sum(l => l.UnitPrice * l.Qty);
+                var storeDiscount = i == byStore.Count - 1
+                    ? discountLeft
+                    : (subtotal == 0 ? 0m : Math.Round(discount * storeSubtotal / subtotal, 2));
+                discountLeft -= storeDiscount;
 
-            var allProducts = await _context.Products
-                .Include(p => p.Inventory)
-                .ToListAsync();
-
-            foreach (var item in request.Items)
-            {
-                if (item.Qty <= 0) continue;
-
-                var prod = allProducts.FirstOrDefault(p =>
-                    p.ProductId == item.ProductId ||
-                    (!string.IsNullOrEmpty(item.Id) && $"shop_{p.ProductId}".Equals(item.Id, StringComparison.OrdinalIgnoreCase)) ||
-                    (!string.IsNullOrEmpty(item.Name) && (
-                        p.ProductName.Equals(item.Name, StringComparison.OrdinalIgnoreCase) ||
-                        (!string.IsNullOrEmpty(p.ProductNameAr) && p.ProductNameAr.Equals(item.Name, StringComparison.OrdinalIgnoreCase))
-                    )));
-
-                long prodId = prod?.ProductId ?? (item.ProductId > 0 ? item.ProductId : 1);
-                string prodName = prod?.ProductName ?? (item.Name ?? "Botanical Product");
-                decimal unitPrice = item.Price > 0 ? item.Price : (prod?.RetailPrice ?? 15.00m);
-
-                var orderItem = new OrderItemEntity
+                var storeOrder = new StoreOrderEntity
                 {
-                    StoreOrderId = storeOrder.StoreOrderId,
-                    StoreId = storeId,
-                    ProductId = prodId,
-                    ProductNameSnapshot = prodName,
-                    Quantity = item.Qty,
-                    UnitPriceSnapshot = unitPrice
+                    OrderId = order.OrderId,
+                    StoreId = group.Key,
+                    FulfillmentStatus = "NEW",
+                    StoreSubtotal = storeSubtotal,
+                    DiscountAmount = storeDiscount,
+                    ShippingAmount = 0m,
+                    TaxAmount = 0m,
+                    StoreTotal = storeSubtotal - storeDiscount,
+                    CreatedAt = DateTime.UtcNow
                 };
-                _context.OrderItems.Add(orderItem);
+                _context.StoreOrders.Add(storeOrder);
+                await _context.SaveChangesAsync();
 
-                // Deduct Inventory in Database
-                if (prod != null)
+                foreach (var line in group)
                 {
-                    var inv = prod.Inventory ?? await _context.Inventories.FirstOrDefaultAsync(i => i.ProductId == prod.ProductId);
-                    if (inv != null)
+                    _context.OrderItems.Add(new OrderItemEntity
                     {
-                        inv.QuantityOnHand = Math.Max(0, inv.QuantityOnHand - item.Qty);
-                        inv.UpdatedAt = DateTime.UtcNow;
-                    }
+                        StoreOrderId = storeOrder.StoreOrderId,
+                        StoreId = group.Key,
+                        ProductId = line.Product?.ProductId,
+                        ProductNameSnapshot = line.Name,
+                        Quantity = line.Qty,
+                        UnitPriceSnapshot = line.UnitPrice
+                    });
+                }
+                await _context.SaveChangesAsync();
+            }
+
+            // Atomic stock decrement: fails (0 rows) if someone else bought the stock in the meantime.
+            foreach (var (pid, qty) in wanted)
+            {
+                if (!inventories.ContainsKey(pid)) continue;
+                var updated = await _context.Inventories
+                    .Where(i => i.ProductId == pid && i.QuantityOnHand >= qty)
+                    .ExecuteUpdateAsync(s => s
+                        .SetProperty(i => i.QuantityOnHand, i => i.QuantityOnHand - qty)
+                        .SetProperty(i => i.UpdatedAt, DateTime.UtcNow));
+                if (updated == 0)
+                {
+                    await transaction.RollbackAsync();
+                    var pname = lines.First(l => l.Product!.ProductId == pid).Name;
+                    return Conflict(new { success = false, message = $"\"{pname}\" just went out of stock." });
                 }
             }
 
-            await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
             return Ok(new
@@ -375,6 +527,8 @@ public class DatabaseController : ControllerBase
                 orderId = order.OrderId,
                 orderNumber = order.OrderNumber,
                 status = order.OrderStatus,
+                subtotal = order.Subtotal,
+                discount = order.DiscountAmount,
                 total = order.TotalAmount
             });
         }
@@ -385,7 +539,10 @@ public class DatabaseController : ControllerBase
         }
     }
 
+    // ───────────────────────── coupons ─────────────────────────
+
     [HttpGet("coupons/validate")]
+    [AllowAnonymous]
     public async Task<IActionResult> ValidateCoupon([FromQuery] string? code, [FromQuery] decimal? amount)
     {
         if (string.IsNullOrWhiteSpace(code))
@@ -403,9 +560,7 @@ public class DatabaseController : ControllerBase
                 (c.ExpiresAt == null || c.ExpiresAt >= now));
 
             if (coupon == null)
-            {
                 return Ok(new { valid = false, message = "Coupon not found or has expired." });
-            }
 
             var orderAmount = amount ?? 0;
             if (coupon.MinimumOrderAmount > 0 && orderAmount < coupon.MinimumOrderAmount)
@@ -432,20 +587,102 @@ public class DatabaseController : ControllerBase
         }
     }
 
+    // ───────────────────────── authentication ─────────────────────────
+
     public class LoginRequest
     {
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
     }
 
-    private static string ComputeSha256(string input)
+    public class RegisterRequest
     {
-        using var sha256 = System.Security.Cryptography.SHA256.Create();
-        var bytes = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(input));
-        return Convert.ToHexString(bytes).ToLowerInvariant();
+        public string? Name { get; set; }
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string? AccountType { get; set; }
+        public string? Phone { get; set; }
+    }
+
+    private async Task<(UserEntity? user, List<string> roles)> FindActiveUserAsync(string email, string password)
+    {
+        var cleanEmail = email.Trim().ToLowerInvariant();
+        var passwordHash = ComputeSha256(password);
+
+        var user = await _context.Users
+            .Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == cleanEmail && u.AccountStatus == "ACTIVE");
+
+        if (user == null || !string.Equals(user.PasswordHash, passwordHash, StringComparison.OrdinalIgnoreCase))
+            return (null, new List<string>());
+
+        var roles = user.UserRoles.Where(ur => ur.Role != null).Select(ur => ur.Role!.RoleName).ToList();
+        return (user, roles);
+    }
+
+    [HttpPost("register")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+    {
+        if (request == null || string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+            return BadRequest(new { success = false, message = "Email and password are required." });
+        if (request.Password.Length < 8)
+            return BadRequest(new { success = false, message = "Password must be at least 8 characters." });
+
+        try
+        {
+            var email = request.Email.Trim().ToLowerInvariant();
+            if (await _context.Users.AnyAsync(u => u.Email.ToLower() == email))
+                return Conflict(new { success = false, message = "An account with this email already exists." });
+
+            var roleName = string.Equals(request.AccountType, "business", StringComparison.OrdinalIgnoreCase)
+                ? "MERCHANT"
+                : "CUSTOMER";
+            var role = await _context.Roles.FirstOrDefaultAsync(r => r.RoleName == roleName);
+
+            var user = new UserEntity
+            {
+                Email = email,
+                FullName = !string.IsNullOrWhiteSpace(request.Name) ? request.Name.Trim() : email,
+                Phone = request.Phone,
+                PasswordHash = ComputeSha256(request.Password),
+                AccountStatus = "ACTIVE",
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
+
+            if (role != null)
+            {
+                _context.UserRoles.Add(new UserRoleEntity { UserId = user.UserId, RoleId = role.RoleId });
+                await _context.SaveChangesAsync();
+            }
+
+            var roles = new List<string> { roleName };
+            await SignInAsync(user, roles);
+            return Ok(new
+            {
+                success = true,
+                user = new { id = user.UserId, name = user.FullName, email = user.Email, role = PrimaryRole(roles) }
+            });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { success = false, message = ex.Message });
+        }
+    }
+
+    [HttpPost("logout")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return Ok(new { success = true });
     }
 
     [HttpPost("admin-login")]
+    [AllowAnonymous]
     public async Task<IActionResult> AdminLogin([FromBody] LoginRequest request)
     {
         if (request == null || string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
@@ -453,25 +690,14 @@ public class DatabaseController : ControllerBase
 
         try
         {
-            var cleanEmail = request.Email.Trim().ToLowerInvariant();
-            var passwordHash = ComputeSha256(request.Password);
-
-            var user = await _context.Users
-                .Include(u => u.UserRoles)
-                    .ThenInclude(ur => ur.Role)
-                .FirstOrDefaultAsync(u => u.Email.ToLower() == cleanEmail && u.AccountStatus == "ACTIVE");
-
-            if (user == null || !string.Equals(user.PasswordHash, passwordHash, StringComparison.OrdinalIgnoreCase))
-            {
+            var (user, roles) = await FindActiveUserAsync(request.Email, request.Password);
+            if (user == null)
                 return Unauthorized(new { success = false, message = "Invalid email or password." });
-            }
 
-            var isAdmin = user.UserRoles.Any(ur => ur.Role != null && ur.Role.RoleName.Equals("ADMIN", StringComparison.OrdinalIgnoreCase));
-            if (!isAdmin)
-            {
+            if (!roles.Any(r => r.Equals("ADMIN", StringComparison.OrdinalIgnoreCase)))
                 return StatusCode(403, new { success = false, message = "User does not have Administrator privileges." });
-            }
 
+            await SignInAsync(user, roles);
             return Ok(new
             {
                 success = true,
@@ -492,6 +718,7 @@ public class DatabaseController : ControllerBase
     }
 
     [HttpPost("login")]
+    [AllowAnonymous]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
         if (request == null || string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
@@ -499,21 +726,11 @@ public class DatabaseController : ControllerBase
 
         try
         {
-            var cleanEmail = request.Email.Trim().ToLowerInvariant();
-            var passwordHash = ComputeSha256(request.Password);
-
-            var user = await _context.Users
-                .Include(u => u.UserRoles)
-                    .ThenInclude(ur => ur.Role)
-                .FirstOrDefaultAsync(u => u.Email.ToLower() == cleanEmail && u.AccountStatus == "ACTIVE");
-
-            if (user == null || !string.Equals(user.PasswordHash, passwordHash, StringComparison.OrdinalIgnoreCase))
-            {
+            var (user, roles) = await FindActiveUserAsync(request.Email, request.Password);
+            if (user == null)
                 return Unauthorized(new { success = false, message = "Invalid email or password." });
-            }
 
-            var role = user.UserRoles.FirstOrDefault()?.Role?.RoleName?.ToLowerInvariant() ?? "customer";
-
+            await SignInAsync(user, roles);
             return Ok(new
             {
                 success = true,
@@ -522,7 +739,7 @@ public class DatabaseController : ControllerBase
                     id = user.UserId,
                     name = user.FullName,
                     email = user.Email,
-                    role = role,
+                    role = PrimaryRole(roles),
                     phone = user.Phone
                 }
             });
@@ -532,6 +749,8 @@ public class DatabaseController : ControllerBase
             return StatusCode(500, new { success = false, message = ex.Message });
         }
     }
+
+    // ───────────────────────── cart (always the signed-in user's own cart) ─────────────────────────
 
     public class CartSyncItemRequest
     {
@@ -546,37 +765,28 @@ public class DatabaseController : ControllerBase
 
     public class CartSyncRequest
     {
-        public string? Email { get; set; }
+        public string? Email { get; set; } // ignored: identity comes from the auth cookie
         public Dictionary<string, CartSyncItemRequest>? Items { get; set; }
     }
 
     [HttpGet("cart")]
-    public async Task<IActionResult> GetCart([FromQuery] string? email)
+    [AllowAnonymous]
+    public async Task<IActionResult> GetCart()
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(email))
-            {
-                email = "demo@agrismart.com";
-            }
-
-            var cleanEmail = email.Trim().ToLowerInvariant();
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == cleanEmail);
-            if (user == null)
-            {
+            var userId = CurrentUserId;
+            if (userId == null)
                 return Ok(new { success = true, items = new Dictionary<string, object>() });
-            }
 
             var cart = await _context.Carts
                 .Include(c => c.Items)
                     .ThenInclude(ci => ci.Product)
                         .ThenInclude(p => p!.Category)
-                .FirstOrDefaultAsync(c => c.UserId == user.UserId && c.CartStatus == "ACTIVE");
+                .FirstOrDefaultAsync(c => c.UserId == userId && c.CartStatus == "ACTIVE");
 
-            if (cart == null || cart.Items == null || !cart.Items.Any())
-            {
+            if (cart == null || !cart.Items.Any())
                 return Ok(new { success = true, items = new Dictionary<string, object>() });
-            }
 
             var result = new Dictionary<string, object>();
             foreach (var item in cart.Items)
@@ -605,31 +815,24 @@ public class DatabaseController : ControllerBase
     }
 
     [HttpPost("cart/sync")]
+    [AllowAnonymous]
     public async Task<IActionResult> SyncCart([FromBody] CartSyncRequest request)
     {
         try
         {
-            var email = request?.Email?.Trim().ToLowerInvariant();
-            if (string.IsNullOrWhiteSpace(email))
-            {
-                email = "demo@agrismart.com";
-            }
-
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == email);
-            if (user == null)
-            {
+            var userId = CurrentUserId;
+            if (userId == null)
                 return Ok(new { success = true, note = "Guest cart kept in client session" });
-            }
 
             var cart = await _context.Carts
                 .Include(c => c.Items)
-                .FirstOrDefaultAsync(c => c.UserId == user.UserId && c.CartStatus == "ACTIVE");
+                .FirstOrDefaultAsync(c => c.UserId == userId && c.CartStatus == "ACTIVE");
 
             if (cart == null)
             {
                 cart = new CartEntity
                 {
-                    UserId = user.UserId,
+                    UserId = userId.Value,
                     CartStatus = "ACTIVE",
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
@@ -638,31 +841,30 @@ public class DatabaseController : ControllerBase
                 await _context.SaveChangesAsync();
             }
 
-            if (cart.Items.Any())
+            if (cart.Items.Count > 0)
             {
                 _context.CartItems.RemoveRange(cart.Items);
+                cart.Items.Clear();
             }
 
             if (request?.Items != null)
             {
-                var allProducts = await _context.Products.ToListAsync();
+                var allProducts = await _context.Products.AsNoTracking().ToListAsync();
+                var quantities = new Dictionary<long, int>();
                 foreach (var entry in request.Items.Values)
                 {
                     if (entry == null || entry.Qty <= 0) continue;
                     var prod = allProducts.FirstOrDefault(p =>
-                        p.ProductId == entry.ProductId ||
-                        $"shop_{p.ProductId}" == entry.Id ||
-                        p.ProductName.Equals(entry.Name, StringComparison.OrdinalIgnoreCase));
+                        (!string.IsNullOrWhiteSpace(entry.Name) &&
+                            p.ProductName.Equals(entry.Name.Trim(), StringComparison.OrdinalIgnoreCase)) ||
+                        (string.IsNullOrWhiteSpace(entry.Name) && p.ProductId == entry.ProductId));
+                    if (prod == null) continue;
+                    quantities[prod.ProductId] = quantities.GetValueOrDefault(prod.ProductId) + entry.Qty;
+                }
 
-                    if (prod != null)
-                    {
-                        cart.Items.Add(new CartItemEntity
-                        {
-                            CartId = cart.CartId,
-                            ProductId = prod.ProductId,
-                            Quantity = entry.Qty
-                        });
-                    }
+                foreach (var (pid, qty) in quantities)
+                {
+                    cart.Items.Add(new CartItemEntity { CartId = cart.CartId, ProductId = pid, Quantity = qty });
                 }
             }
 

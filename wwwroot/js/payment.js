@@ -20,37 +20,13 @@
   }
 
   function readCart() {
-    let userCart = {};
-    if (window.AgrismartAuth) {
-      userCart = window.AgrismartAuth.readUserData(CART_KEY, {});
+    const user = window.AgrismartAuth?.currentUser?.();
+    try {
+      if (user) return window.AgrismartAuth.readUserData(CART_KEY, {}) || {};
+      return JSON.parse(localStorage.getItem(CART_KEY)) || {};
+    } catch {
+      return {};
     }
-    if (!userCart || !Object.keys(userCart).length) {
-      try {
-        userCart = JSON.parse(localStorage.getItem(CART_KEY)) || {};
-      } catch {
-        userCart = {};
-      }
-    }
-    if (!userCart || !Object.keys(userCart).length) {
-      if (window.cart && typeof window.cart === "object" && Object.keys(window.cart).length > 0) {
-        userCart = window.cart;
-      }
-    }
-    if (!userCart || !Object.keys(userCart).length) {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("agrismartCart:")) {
-          try {
-            const parsed = JSON.parse(localStorage.getItem(k) || "{}");
-            if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
-              userCart = parsed;
-              break;
-            }
-          } catch {}
-        }
-      }
-    }
-    return userCart || {};
   }
 
   function money(value) {
@@ -71,6 +47,12 @@
   }
 
   async function createOrder(method) {
+    placeOrderButton.disabled = true; // prevent double submission while the order is being saved
+    const aborted = (message) => {
+      placeOrderButton.disabled = getItems().length === 0;
+      showNotice(message);
+      return false;
+    };
     const items = getItems();
     const subtotal = items.reduce(
       (sum, item) => sum + item.price * item.qty,
@@ -112,27 +94,35 @@
       .trim()
       .toLowerCase();
     const customerPhone = billingDetails?.phoneNumber || activeAccount?.phone || "+962 7 9000 0000";
-    const city = billingDetails?.city || "Amman";
-    const country = billingDetails?.country || "Jordan";
-    const shippingAddress = billingDetails?.address || "Storefront / Delivery";
+    const countryNames = { JO: "Jordan", AE: "United Arab Emirates", SA: "Saudi Arabia", QA: "Qatar" };
+    const stateNames = { AMM: "Amman", ZAR: "Zarqa", IRB: "Irbid", AQB: "Aqaba" };
+    const useDifferentAddress = billingDetails?.deliveryAddress === "different";
+    const shippingAddress =
+      String(
+        (useDifferentAddress ? billingDetails?.shippingAddress : billingDetails?.address) || "",
+      ).trim() || "Storefront / Delivery";
+    const city =
+      String(
+        (useDifferentAddress ? billingDetails?.shippingCity : billingDetails?.city) ||
+          stateNames[billingDetails?.state] ||
+          "",
+      ).trim() || "Amman";
+    const rawCountry = useDifferentAddress ? billingDetails?.shippingCountry : billingDetails?.country;
+    const country = countryNames[rawCountry] || rawCountry || "Jordan";
 
     // Persist order directly into SQL Server database
+    let serverTotals = null;
     try {
       if (window.location.protocol !== "file:") {
+        // The server identifies the customer from the auth cookie and computes prices, discount and total.
         const dbOrderPayload = {
           orderNumber: id,
-          customerEmail: customerEmail || "demo@agrismart.com",
           customerName: customerName,
           customerPhone: customerPhone,
           shippingAddress: shippingAddress,
           city: city,
           country: country,
           paymentMethod: method === "card" ? "Credit / Debit Card" : "Cash on Delivery",
-          subtotal: subtotal,
-          discount: discount,
-          shipping: 0,
-          tax: 0,
-          total: Math.max(0, subtotal - discount),
           couponCode: discount > 0 ? String(appliedCoupon?.code || "").trim().toUpperCase() : "",
           items: items.map((i) => ({
             productId: Number(String(i.id || "").replace(/[^\d]/g, "")) || 0,
@@ -154,6 +144,25 @@
           if (resData && resData.orderNumber) {
             id = resData.orderNumber;
           }
+          if (resData && typeof resData.total === "number") {
+            serverTotals = {
+              subtotal: Number(resData.subtotal) || 0,
+              discount: Number(resData.discount) || 0,
+              total: Number(resData.total) || 0,
+            };
+          }
+        } else if (response.status === 401) {
+          localStorage.removeItem("agrismartSession");
+          window.AgrismartAuth?.requireLogin("placing an order");
+          return aborted("Your session expired. Please sign in again to place your order.");
+        } else if (response.status >= 400 && response.status < 500) {
+          // Rejected by the server (out of stock, invalid coupon, ...): do not pretend the order succeeded.
+          let message = "The order could not be placed. Please review your cart.";
+          try {
+            const err = await response.json();
+            if (err && err.message) message = err.message;
+          } catch {}
+          return aborted(message);
         }
       }
     } catch (dbErr) {
@@ -170,12 +179,12 @@
       deliveryStart: deliveryStart.toISOString(),
       deliveryEnd: deliveryEnd.toISOString(),
       items,
-      subtotal,
+      subtotal: serverTotals ? serverTotals.subtotal : subtotal,
       shipping: 0,
       taxes: 0,
-      discount,
+      discount: serverTotals ? serverTotals.discount : discount,
       couponCode: discount > 0 ? String(appliedCoupon?.code || "").trim().toUpperCase() : "",
-      total: Math.max(0, subtotal - discount),
+      total: serverTotals ? serverTotals.total : Math.max(0, subtotal - discount),
       status: "demo-recorded",
     };
     if (window.AgrismartAuth)

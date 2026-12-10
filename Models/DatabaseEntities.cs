@@ -386,8 +386,9 @@ public class OrderItemEntity
     [Column("store_id")]
     public long StoreId { get; set; }
 
+    // Nullable: items sold from the storefront catalog that has no matching DB product.
     [Column("product_id")]
-    public long ProductId { get; set; }
+    public long? ProductId { get; set; }
     public ProductEntity? Product { get; set; }
 
     [Required]

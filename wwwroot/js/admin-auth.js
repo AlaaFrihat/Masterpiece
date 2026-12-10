@@ -28,6 +28,9 @@
   const session = () => read(SESSION_KEY);
   const logout = (e) => {
     if (e && e.preventDefault) e.preventDefault();
+    if (location.protocol !== "file:") {
+      fetch("/api/database/logout", { method: "POST", keepalive: true }).catch(() => {});
+    }
     try {
       localStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(SESSION_KEY);

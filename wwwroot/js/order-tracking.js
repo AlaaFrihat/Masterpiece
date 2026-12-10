@@ -86,7 +86,7 @@
 
     let ordersValue =
       window.AgrismartAuth?.readUserData("agrismartOrders", []) || [];
-    if (!ordersValue || !ordersValue.length) {
+    if ((!ordersValue || !ordersValue.length) && !window.AgrismartAuth?.currentUser?.()) {
       try {
         ordersValue = JSON.parse(localStorage.getItem("agrismartOrders") || "[]");
       } catch {}
@@ -95,13 +95,13 @@
     const latest = window.AgrismartAuth?.readUserData(
       "agrismartLastOrder",
       null,
-    ) || (() => {
+    ) || (window.AgrismartAuth?.currentUser?.() ? null : (() => {
       try {
         return JSON.parse(localStorage.getItem("agrismartLastOrder") || "null");
       } catch {
         return null;
       }
-    })();
+    })());
     if (latest && !orders.some((order) => cleanId(order.id) === cleanId(latest.id)))
       orders.unshift(latest);
 
@@ -247,23 +247,18 @@
         }
       } catch (_) {}
 
-      // 2. Check SQL Server Database API
+      // 2. Check SQL Server Database API (own order only; uses the fulfillment status)
       try {
-        const res = await fetch("/api/database/orders");
+        const res = await fetch("/api/database/orders/" + encodeURIComponent(cleanId(order.id)));
         if (res.ok) {
-          const dbOrders = await res.json();
-          if (Array.isArray(dbOrders)) {
-            const match = dbOrders.find((d) => cleanId(d.id) === cleanId(order.id));
-            if (match && match.status) {
-              const dbStatus = String(match.status).toLowerCase();
-              if (dbStatus !== order.status) {
-                order.status = dbStatus;
-                if (dbStatus === "delivered" || dbStatus === "completed") {
-                  order.deliveredAt = order.deliveredAt || new Date().toISOString();
-                }
-                renderTimeline(order.status, order.deliveredAt);
-              }
+          const match = await res.json();
+          const dbStatus = String(match.fulfillmentStatus || "").toLowerCase().replace(/_/g, "-");
+          if (dbStatus && dbStatus !== order.status) {
+            order.status = dbStatus;
+            if (dbStatus === "delivered") {
+              order.deliveredAt = order.deliveredAt || new Date().toISOString();
             }
+            renderTimeline(order.status, order.deliveredAt);
           }
         }
       } catch (_) {}

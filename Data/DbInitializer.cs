@@ -10,6 +10,12 @@ public static class DbInitializer
         // Ensure database tables exist
         context.Database.EnsureCreated();
 
+        // Existing databases were created with OrderItems.product_id NOT NULL; storefront items that have no
+        // catalog row are now stored with a NULL product. EnsureCreated never alters existing tables.
+        context.Database.ExecuteSqlRaw(
+            "IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.OrderItems') AND name = 'product_id' AND is_nullable = 0) " +
+            "ALTER TABLE dbo.OrderItems ALTER COLUMN product_id bigint NULL");
+
         // 1. Seed Roles
         if (!context.Roles.Any())
         {
@@ -294,6 +300,20 @@ public static class DbInitializer
                     IsActive = true
                 }
             );
+            context.SaveChanges();
+        }
+
+        // 6b. Coupons that exist in the storefront must also exist here, because the server re-validates them.
+        if (!context.Coupons.Any(c => c.CouponCode == "GREEN10"))
+        {
+            context.Coupons.Add(new CouponEntity
+            {
+                CouponCode = "GREEN10",
+                DiscountType = "PERCENT",
+                DiscountValue = 10m,
+                MinimumOrderAmount = 0m,
+                IsActive = true
+            });
             context.SaveChanges();
         }
 

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using AgrismartMVC.Data;
 
@@ -9,6 +10,43 @@ builder.Services.AddHttpClient("Ollama", client =>
 {
     client.Timeout = TimeSpan.FromMinutes(3);
 });
+
+// Server-side cookie authentication (roles: CUSTOMER, MERCHANT, ADMIN)
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "agrismart.auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+        options.Events.OnRedirectToLogin = ctx =>
+        {
+            if (ctx.Request.Path.StartsWithSegments("/api"))
+            {
+                ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            }
+            var target = ctx.Request.Path.StartsWithSegments("/Admin", StringComparison.OrdinalIgnoreCase)
+                ? "/Account/AdminLogin?required=1"
+                : "/Account/Login?required=1";
+            ctx.Response.Redirect(target);
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToAccessDenied = ctx =>
+        {
+            if (ctx.Request.Path.StartsWithSegments("/api"))
+            {
+                ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            }
+            ctx.Response.Redirect("/");
+            return Task.CompletedTask;
+        };
+    });
+builder.Services.AddAuthorization();
 
 // Register SQL Server Entity Framework Core Database Context
 builder.Services.AddDbContext<AgrismartDbContext>(options =>
@@ -169,6 +207,7 @@ app.Use(async (context, next) =>
 app.UseStaticFiles();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

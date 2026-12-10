@@ -34,48 +34,27 @@
         return fallback;
       }
     }
+    // A signed-in user only ever sees their own scoped data. Falling back to the shared
+    // unscoped key would leak the previous user's cart/orders on the same browser.
     try {
-      let value = localStorage.getItem(scoped);
-      let parsed = null;
-      if (value !== null) {
-        try {
-          parsed = JSON.parse(value);
-        } catch {
-          parsed = null;
-        }
-      }
-      const isEmpty = (obj) =>
-        obj === null ||
-        obj === undefined ||
-        (Array.isArray(obj) && obj.length === 0) ||
-        (typeof obj === "object" && Object.keys(obj).length === 0);
-
-      // If scoped data is empty, check fallback unscoped key!
-      if (isEmpty(parsed)) {
-        const legacy = localStorage.getItem(key);
-        if (legacy !== null) {
-          try {
-            const legacyParsed = JSON.parse(legacy);
-            if (!isEmpty(legacyParsed)) {
-              parsed = legacyParsed;
-              localStorage.setItem(scoped, legacy);
-            }
-          } catch {}
-        }
-      }
+      const value = localStorage.getItem(scoped);
+      if (value === null) return fallback;
+      const parsed = JSON.parse(value);
       return parsed === null ? fallback : parsed;
     } catch {
       return fallback;
     }
   }
   function writeUserData(key, value) {
-    try {
-      // Always keep unscoped key updated as fallback
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {}
     const scoped = scopedKey(key);
     if (!scoped) {
-      return true;
+      // Guest (no session): use the shared key.
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch {
+        return false;
+      }
     }
     try {
       localStorage.setItem(scoped, JSON.stringify(value));
@@ -149,6 +128,32 @@
       usersByEmail.set(user.email, user),
     );
     return [...usersByEmail.values()];
+  }
+  // Establishes the server-side auth cookie that the API requires (orders, admin, merchant actions).
+  const serverPost = async (path, body) => {
+    if (location.protocol === "file:") return null;
+    try {
+      return await fetch("/api/database/" + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        keepalive: true,
+      });
+    } catch {
+      return null;
+    }
+  };
+  async function establishServerSession(user, password) {
+    const res = await serverPost("login", { email: user.email, password });
+    if (res && res.status === 401) {
+      // Account exists only in this browser (registered before server accounts): create it server-side.
+      await serverPost("register", {
+        name: user.name,
+        email: user.email,
+        password,
+        accountType: user.accountType === "business" ? "business" : "personal",
+      });
+    }
   }
   const hash = async (value) => {
     const bytes = new TextEncoder().encode(value);
@@ -360,6 +365,7 @@
       const control = event.target.closest("[data-auth-control]");
       if (!control || !currentUser()) return;
       event.preventDefault();
+      serverPost("logout", {});
       localStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem("agrismartCheckoutDetails");
       renderControls();
@@ -403,6 +409,7 @@
           accountType: user.accountType || "personal",
           businessName: user.business?.name || "",
         });
+        await establishServerSession(user, password);
         const sub = isSubfolder();
         if (
           user.accountType === "admin" ||
@@ -523,6 +530,7 @@
           business,
         });
         save(USERS_KEY, users);
+        await serverPost("register", { name, email, password, accountType });
         save(SESSION_KEY, {
           name,
           email,
