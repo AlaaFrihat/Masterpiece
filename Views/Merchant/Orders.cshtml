@@ -1,0 +1,416 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Orders Fulfillment - Agrismart";
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Merchant Orders &amp; Fulfillment | Agrismart</title>
+    <link rel="icon" href="~/assets/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="~/css/style.css" />
+    <link rel="stylesheet" href="~/css/header.css" />
+    <link rel="stylesheet" href="~/css/footer.css" />
+    <link rel="stylesheet" href="~/css/theme.css" />
+    <link rel="stylesheet" href="~/css/merchant-dashboard.css" />
+    <style>
+      .orders-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+      }
+      .orders-kpi-card {
+        background: var(--bg-surface, #ffffff);
+        border: 1px solid var(--border-color, #e2e8e5);
+        border-radius: 16px;
+        padding: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      }
+      .orders-kpi-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+      .orders-kpi-icon.blue { background: #e0f2fe; color: #0284c7; }
+      .orders-kpi-icon.amber { background: #fef3c7; color: #d97706; }
+      .orders-kpi-icon.purple { background: #f3e8ff; color: #7c3aed; }
+      .orders-kpi-icon.green { background: #dcfce7; color: #16a34a; }
+      .orders-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+        background: var(--bg-surface, #ffffff);
+        padding: 1rem 1.25rem;
+        border-radius: 14px;
+        border: 1px solid var(--border-color, #e2e8e5);
+      }
+      .filter-tabs {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .filter-tab {
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        border: 1px solid var(--border-color, #e2e8e5);
+        background: transparent;
+        color: var(--text-muted, #64748b);
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+      }
+      .filter-tab.active {
+        background: #10b951;
+        color: #ffffff;
+        border-color: #10b951;
+      }
+      .search-box {
+        display: flex;
+        align-items: center;
+        background: var(--bg-body, #f8fafc);
+        border: 1px solid var(--border-color, #e2e8e5);
+        border-radius: 10px;
+        padding: 0.4rem 0.8rem;
+        gap: 0.5rem;
+      }
+      .search-box input {
+        border: none;
+        background: transparent;
+        outline: none;
+        font-size: 0.9rem;
+        color: inherit;
+        width: 220px;
+      }
+      .orders-table-container {
+        background: var(--bg-surface, #ffffff);
+        border: 1px solid var(--border-color, #e2e8e5);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      }
+      .orders-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+      [dir="rtl"] .orders-table {
+        text-align: right;
+      }
+      .orders-table th {
+        background: var(--bg-body, #f8fafc);
+        padding: 1rem 1.25rem;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted, #64748b);
+        border-bottom: 1px solid var(--border-color, #e2e8e5);
+      }
+      .orders-table td {
+        padding: 1.1rem 1.25rem;
+        border-bottom: 1px solid var(--border-color, #e2e8e5);
+        font-size: 0.92rem;
+        vertical-align: middle;
+      }
+      .orders-table tr:hover {
+        background: var(--bg-body, #f8fafc);
+      }
+      .badge-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+      .badge-status.new { background: #fef3c7; color: #b45309; }
+      .badge-status.packaging { background: #e0f2fe; color: #0369a1; }
+      .badge-status.shipped { background: #f3e8ff; color: #6b21a8; }
+      .badge-status.delivered { background: #dcfce7; color: #15803d; }
+      .badge-status.cancelled { background: #fee2e2; color: #b91c1c; }
+      .action-btns {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+      .btn-sm {
+        padding: 0.4rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        transition: all 0.2s ease;
+      }
+      .btn-outline {
+        border: 1px solid var(--border-color, #cbd5e1);
+        background: transparent;
+        color: inherit;
+      }
+      .btn-outline:hover {
+        background: rgba(16, 185, 129, 0.08);
+        border-color: #10b951;
+      }
+      .select-status {
+        padding: 0.35rem 0.6rem;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        border: 1px solid var(--border-color, #cbd5e1);
+        background: var(--bg-surface, #ffffff);
+        color: inherit;
+        cursor: pointer;
+      }
+    </style>
+    <link rel="stylesheet" href="~/css/merchant-sidebar.css" />
+  </head>
+  <body class="merchant-sidebar-mode merchant-page" data-requires-auth="true">
+    <!-- SVG Sprite from index.html -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite-container" aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden;">
+      <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5" />
+        <line x1="12" y1="1" x2="12" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="23" />
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+        <line x1="1" y1="12" x2="3" y2="12" />
+        <line x1="21" y1="12" x2="23" y2="12" />
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5.5 20C5.5 16.5 8.5 14.5 12 14.5C15.5 14.5 18.5 16.5 18.5 20" fill="rgba(16, 185, 129, 0.22)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="12" cy="9" r="4" fill="rgba(16, 185, 129, 0.28)" stroke="currentColor" stroke-width="1.8" />
+        <path d="M12 17.5C13.2 16.5 14 15 13.8 14.2C13 14 11.5 14.8 11.2 16" fill="#10b981" stroke="#059669" stroke-width="0.5" />
+      </symbol>
+    </svg>
+
+    <!-- Merchant Top Strip -->
+    <aside class="merchant-top-strip" aria-label="Merchant Mode Indicator">
+      <div class="merchant-top-strip__inner">
+        <div class="merchant-top-strip__badge">
+          <span class="merchant-pulse-dot"></span>
+          <span>🏪 <span data-i18n="merchantPortal">Agrismart Nursery Portal</span> · <span id="topStripStoreName">Al-Rawabi Botanical Nursery</span></span>
+        </div>
+        <div class="merchant-top-strip__actions">
+          <a href="/Merchant/Store" data-i18n="publicStorefront">👁️ Public Storefront</a>
+          <a href="/Shop" data-i18n="consumerShop">🛒 Consumer Shop</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Navigation Header -->
+    <nav class="nav">
+      <div class="container nav__inner">
+        <a href="/Merchant/Dashboard" class="nav__logo logo-container" aria-label="Agrismart Merchant Hub">
+          <img src="~/assets/logo.svg" alt="Agrismart Logo" class="logo-img" />
+          <span class="nav-merchant-tag">Nursery Hub</span>
+        </a>
+
+        <ul class="nav__links" id="navLinks">
+          <li><a href="/Merchant/Dashboard" data-i18n="navDashboard">Dashboard</a></li>
+          <li><a href="/Merchant/Orders" class="active" data-i18n="navOrders">Orders</a></li>
+          <li><a href="/Merchant/Profile" data-i18n="navStoreProfile">Store Profile</a></li>
+          <li><a href="/Merchant/Wallet" data-i18n="navWallet">Wallet &amp; Payouts</a></li>
+          <li><a href="/Merchant/Analytics" data-i18n="navAnalytics">Analytics</a></li>
+          <li><a href="/Merchant/Store" data-i18n="navPublicStore">Public Store</a></li>
+          <li><a href="/Merchant/Contact" data-i18n="navContact">Contact</a></li>
+        </ul>
+
+        <div class="nav__actions">
+          <!-- Language Glider -->
+          <div class="lang-switcher lang-glider" data-lang="en">
+            <div class="lang-glider__thumb"></div>
+            <button class="lang-btn lang-glider__btn active" id="lang-en" type="button" data-lang="en" aria-label="Switch to English">
+              <span class="lang-glider__icon">🌱</span> EN
+            </button>
+            <button class="lang-btn lang-glider__btn" id="lang-ar" type="button" data-lang="ar" aria-label="التحويل إلى العربية">
+              العربية <span class="lang-glider__icon">🌿</span>
+            </button>
+          </div>
+
+          <!-- Honeybee Theme Toggle -->
+          <label class="agri-toggle theme-bee" id="themeToggle" aria-label="Toggle Theme" title="Toggle Theme">
+            <input class="agri-toggle__checkbox" id="bee-theme-checkbox" type="checkbox" aria-label="Toggle Theme" />
+            <div class="agri-toggle__track">
+              <div class="agri-toggle__night-sky"></div>
+              <div class="agri-clouds"><div class="agri-sun"></div><div class="agri-cloud agri-cloud--1"></div><div class="agri-cloud agri-cloud--2"></div></div>
+              <div class="agri-stars"><div class="agri-star agri-star--1"></div><div class="agri-star agri-star--2"></div><div class="agri-firefly agri-firefly--1"></div><div class="agri-firefly agri-firefly--2"></div></div>
+              <div class="agri-hill-back"></div><div class="agri-hill-front"></div>
+              <div class="agri-toggle__knob">
+                <div class="knob-day">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <ellipse class="bee-wing-l" cx="42" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(-20 42 30)"/>
+                    <ellipse class="bee-wing-r" cx="58" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(20 58 30)"/>
+                    <ellipse cx="50" cy="56" rx="24" ry="18" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M40 39 V73 M52 38 V74 M63 42 V70" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="33" cy="52" r="3.2" fill="#1e293b"/>
+                  </svg>
+                </div>
+                <div class="knob-night">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <circle class="firefly-glow" cx="50" cy="60" r="25" fill="rgba(190,242,100,0.32)"/>
+                    <ellipse cx="50" cy="64" rx="12" ry="13" fill="#bef264" stroke="#84cc16" stroke-width="2"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </label>
+
+          <!-- Account link -->
+          <a href="/Merchant/Account" id="loginPageButton" class="btn-auth-link shiny-btn shiny-btn--login" data-auth-control aria-label="Account">
+            <span>Account</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h1 style="font-size: 1.75rem; font-weight: 800; margin: 0 0 0.5rem; color: var(--text-heading, #0f172a);" data-i18n="ordersHeading">Nursery Order Fulfillment</h1>
+          <p style="margin: 0; color: var(--text-muted, #64748b); font-size: 0.95rem;" data-i18n="ordersSubtitle">Track incoming customer orders, update packaging status, and generate packing slips.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <button class="btn btn-primary" onclick="exportOrdersCSV()" data-i18n="exportOrders">📥 Export Orders CSV</button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <section class="orders-kpi-grid">
+        <div class="orders-kpi-card">
+          <div class="orders-kpi-icon blue">📦</div>
+          <div>
+            <div style="font-size: 0.82rem; color: var(--text-muted, #64748b); font-weight: 600;" data-i18n="kpiTotalOrders">Total Orders</div>
+            <div style="font-size: 1.5rem; font-weight: 800;" id="kpiTotalOrders">4</div>
+          </div>
+        </div>
+        <div class="orders-kpi-card">
+          <div class="orders-kpi-icon amber">⏳</div>
+          <div>
+            <div style="font-size: 0.82rem; color: var(--text-muted, #64748b); font-weight: 600;" data-i18n="kpiPendingPackaging">Pending &amp; Packing</div>
+            <div style="font-size: 1.5rem; font-weight: 800;" id="kpiPendingOrders">2</div>
+          </div>
+        </div>
+        <div class="orders-kpi-card">
+          <div class="orders-kpi-icon purple">🚚</div>
+          <div>
+            <div style="font-size: 0.82rem; color: var(--text-muted, #64748b); font-weight: 600;" data-i18n="kpiInTransit">In Courier Transit</div>
+            <div style="font-size: 1.5rem; font-weight: 800;" id="kpiShippedOrders">1</div>
+          </div>
+        </div>
+        <div class="orders-kpi-card">
+          <div class="orders-kpi-icon green">✅</div>
+          <div>
+            <div style="font-size: 0.82rem; color: var(--text-muted, #64748b); font-weight: 600;" data-i18n="kpiDelivered">Delivered Safely</div>
+            <div style="font-size: 1.5rem; font-weight: 800;" id="kpiDeliveredOrders">1</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter and Search Bar -->
+      <section class="orders-filter-bar">
+        <div class="filter-tabs" id="filterTabs">
+          <button class="filter-tab active" data-filter="all" data-i18n="filterAll">All Orders</button>
+          <button class="filter-tab" data-filter="new" data-i18n="filterNew">New</button>
+          <button class="filter-tab" data-filter="packing" data-i18n="filterPackaging">In Packaging</button>
+          <button class="filter-tab" data-filter="transit" data-i18n="filterShipped">Shipped</button>
+          <button class="filter-tab" data-filter="delivered" data-i18n="filterDelivered">Delivered</button>
+        </div>
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="orderSearchInput" placeholder="Search orders, customers, plants..." data-i18n-placeholder="orderSearchPlaceholder" />
+        </div>
+      </section>
+
+      <!-- Orders Table -->
+      <div class="orders-table-container">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th data-i18n="thOrderId">Order ID</th>
+              <th data-i18n="thCustomer">Customer</th>
+              <th data-i18n="thItems">Items Ordered</th>
+              <th data-i18n="thDestination">City / Address</th>
+              <th data-i18n="thTotal">Total</th>
+              <th data-i18n="thStatus">Status</th>
+              <th data-i18n="thActions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__grid">
+          <div>
+            <a href="/Merchant/Dashboard" class="footer__logo logo-container">
+              <img src="~/assets/logo.svg" alt="Agrismart Logo" class="logo-img" />
+            </a>
+            <p class="footer__desc" data-i18n="footerDesc">
+              Agrismart Nursery Hub — Empowering local plant nurseries with sustainable inventory, fulfillment, and wholesale supply.
+            </p>
+          </div>
+          <div>
+            <div class="footer__heading" data-i18n="merchantPortal">Merchant Hub</div>
+            <ul class="footer__links">
+              <li><a href="/Merchant/Dashboard" data-i18n="navDashboard">Dashboard</a></li>
+              <li><a href="/Merchant/Orders" data-i18n="navOrders">Orders</a></li>
+              <li><a href="/Merchant/Wallet" data-i18n="navWallet">Wallet &amp; Payouts</a></li>
+              <li><a href="/Merchant/Invoice" data-i18n="packingSlip">Packing Slip</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="footer__heading" data-i18n="support">Support</div>
+            <ul class="footer__links">
+              <li><a href="/Merchant/Contact" data-i18n="navContact">Merchant Desk</a></li>
+              <li><a href="/Home/About" data-i18n="aboutAgrismart">About Agrismart</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="~/js/cart.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/auth.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/theme.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/language.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/header.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/merchant-orders.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/merchant-sidebar.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+  </body>
+</html>
+
+
+

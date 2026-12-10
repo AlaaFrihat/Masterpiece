@@ -1,0 +1,42 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\user\\Desktop\\AgrismartMVC\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{4BDEA8E5-97CC-566D-CC3E-06F4D26E6BD7}|AgrismartMVC.csproj|c:\\users\\user\\desktop\\agrismartmvc\\views\\admin\\analytics.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{4BDEA8E5-97CC-566D-CC3E-06F4D26E6BD7}|AgrismartMVC.csproj|solutionrelative:views\\admin\\analytics.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Analytics.cshtml",
+              "DocumentMoniker": "C:\\Users\\user\\Desktop\\AgrismartMVC\\Views\\Admin\\Analytics.cshtml",
+              "RelativeDocumentMoniker": "Views\\Admin\\Analytics.cshtml",
+              "ToolTip": "C:\\Users\\user\\Desktop\\AgrismartMVC\\Views\\Admin\\Analytics.cshtml",
+              "RelativeToolTip": "Views\\Admin\\Analytics.cshtml",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAHMBAAAqAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-06T17:11:45.852Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

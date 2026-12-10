@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=/">
+<script>
+  try {
+    localStorage.removeItem("agrismartSession");
+    sessionStorage.removeItem("agrismartCheckoutDetails");
+  } catch(e) {}
+  window.location.replace("/");
+</script>
+<title>Logging out...</title>
+</head>
+<body>
+<p>Logging out... <a href="/">Click here if not redirected</a>.</p>
+</body>
+</html>

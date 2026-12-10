@@ -1,0 +1,191 @@
+[
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.AiController",
+    "Method": "Chat",
+    "RelativePath": "api/chat",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "AgrismartMVC.Controllers.Api.AiChatRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.DatabaseController",
+    "Method": "AdminLogin",
+    "RelativePath": "api/Database/admin-login",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "AgrismartMVC.Controllers.Api.DatabaseController\u002BLoginRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.DatabaseController",
+    "Method": "GetCart",
+    "RelativePath": "api/Database/cart",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "email",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.DatabaseController",
+    "Method": "SyncCart",
+    "RelativePath": "api/Database/cart/sync",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "AgrismartMVC.Controllers.Api.DatabaseController\u002BCartSyncRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.DatabaseController",
+    "Method": "ValidateCoupon",
+    "RelativePath": "api/Database/coupons/validate",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "code",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "amount",
+        "Type": "System.Nullable\u00601[[System.Decimal, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.DatabaseController",
+    "Method": "Login",
+    "RelativePath": "api/Database/login",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "AgrismartMVC.Controllers.Api.DatabaseController\u002BLoginRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.DatabaseController",
+    "Method": "GetOrders",
+    "RelativePath": "api/Database/orders",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.DatabaseController",
+    "Method": "CreateOrder",
+    "RelativePath": "api/Database/orders",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "AgrismartMVC.Controllers.Api.DatabaseController\u002BCreateOrderRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.DatabaseController",
+    "Method": "GetOrderByNumber",
+    "RelativePath": "api/Database/orders/{orderNumber}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "orderNumber",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.DatabaseController",
+    "Method": "UpdateOrderStatus",
+    "RelativePath": "api/Database/orders/status",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "AgrismartMVC.Controllers.Api.DatabaseController\u002BOrderStatusUpdateRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.DatabaseController",
+    "Method": "GetProducts",
+    "RelativePath": "api/Database/products",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.DatabaseController",
+    "Method": "GetStatus",
+    "RelativePath": "api/Database/status",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgrismartMVC.Controllers.Api.AiController",
+    "Method": "GetStatus",
+    "RelativePath": "api/status",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  }
+]

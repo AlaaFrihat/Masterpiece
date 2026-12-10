@@ -1,0 +1,75 @@
+using Microsoft.EntityFrameworkCore;
+using AgrismartMVC.Models;
+
+namespace AgrismartMVC.Data;
+
+public class AgrismartDbContext : DbContext
+{
+    public AgrismartDbContext(DbContextOptions<AgrismartDbContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<UserEntity> Users => Set<UserEntity>();
+    public DbSet<RoleEntity> Roles => Set<RoleEntity>();
+    public DbSet<UserRoleEntity> UserRoles => Set<UserRoleEntity>();
+    public DbSet<MerchantEntity> Merchants => Set<MerchantEntity>();
+    public DbSet<StoreEntity> Stores => Set<StoreEntity>();
+    public DbSet<CategoryEntity> Categories => Set<CategoryEntity>();
+    public DbSet<ProductEntity> Products => Set<ProductEntity>();
+    public DbSet<InventoryEntity> Inventories => Set<InventoryEntity>();
+    public DbSet<OrderEntity> Orders => Set<OrderEntity>();
+    public DbSet<StoreOrderEntity> StoreOrders => Set<StoreOrderEntity>();
+    public DbSet<OrderItemEntity> OrderItems => Set<OrderItemEntity>();
+    public DbSet<CouponEntity> Coupons => Set<CouponEntity>();
+    public DbSet<CartEntity> Carts => Set<CartEntity>();
+    public DbSet<CartItemEntity> CartItems => Set<CartItemEntity>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Composite key for UserRoles
+        modelBuilder.Entity<UserRoleEntity>()
+            .HasKey(ur => new { ur.UserId, ur.RoleId });
+
+        modelBuilder.Entity<UserRoleEntity>()
+            .HasOne(ur => ur.User)
+            .WithMany(u => u.UserRoles)
+            .HasForeignKey(ur => ur.UserId);
+
+        modelBuilder.Entity<UserRoleEntity>()
+            .HasOne(ur => ur.Role)
+            .WithMany()
+            .HasForeignKey(ur => ur.RoleId);
+
+        // One-to-one between Product and Inventory
+        modelBuilder.Entity<ProductEntity>()
+            .HasOne(p => p.Inventory)
+            .WithOne(i => i.Product)
+            .HasForeignKey<InventoryEntity>(i => i.ProductId);
+
+        // Store and Merchant
+        modelBuilder.Entity<StoreEntity>()
+            .HasOne(s => s.Merchant)
+            .WithMany()
+            .HasForeignKey(s => s.MerchantId);
+
+        // Product category
+        modelBuilder.Entity<ProductEntity>()
+            .HasOne(p => p.Category)
+            .WithMany()
+            .HasForeignKey(p => p.CategoryId);
+
+        // Order relationships
+        modelBuilder.Entity<StoreOrderEntity>()
+            .HasOne(so => so.Order)
+            .WithMany(o => o.StoreOrders)
+            .HasForeignKey(so => so.OrderId);
+
+        modelBuilder.Entity<OrderItemEntity>()
+            .HasOne(oi => oi.StoreOrder)
+            .WithMany(so => so.Items)
+            .HasForeignKey(oi => oi.StoreOrderId);
+    }
+}

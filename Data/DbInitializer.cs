@@ -1,0 +1,392 @@
+using Microsoft.EntityFrameworkCore;
+using AgrismartMVC.Models;
+
+namespace AgrismartMVC.Data;
+
+public static class DbInitializer
+{
+    public static void Initialize(AgrismartDbContext context)
+    {
+        // Ensure database tables exist
+        context.Database.EnsureCreated();
+
+        // 1. Seed Roles
+        if (!context.Roles.Any())
+        {
+            context.Roles.AddRange(
+                new RoleEntity { RoleName = "CUSTOMER" },
+                new RoleEntity { RoleName = "MERCHANT" },
+                new RoleEntity { RoleName = "ADMIN" }
+            );
+            context.SaveChanges();
+        }
+
+        var customerRole = context.Roles.FirstOrDefault(r => r.RoleName == "CUSTOMER");
+        var merchantRole = context.Roles.FirstOrDefault(r => r.RoleName == "MERCHANT");
+        var adminRole = context.Roles.FirstOrDefault(r => r.RoleName == "ADMIN");
+
+        // 2. Seed Users
+        if (!context.Users.Any())
+        {
+            var adminUser = new UserEntity
+            {
+                Email = "admin@agrismart.com",
+                FullName = "Sarah Alaa",
+                PasswordHash = "3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121",
+                Phone = "+962 7 9000 1111",
+                AccountStatus = "ACTIVE"
+            };
+            var adminUser2 = new UserEntity
+            {
+                Email = "alaafrihat52@gmail.com",
+                FullName = "Alaa Frihat",
+                PasswordHash = "3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121",
+                Phone = "+962 7 9000 2222",
+                AccountStatus = "ACTIVE"
+            };
+            var merchantUser = new UserEntity
+            {
+                Email = "trader@agrismart.com",
+                FullName = "Al-Rawabi Botanical Nursery",
+                PasswordHash = "9946f05fee680fce966e41def648a94967505b624b40ace6ccf58c0688cca89e",
+                Phone = "+962 7 9811 2233",
+                AccountStatus = "ACTIVE"
+            };
+            var demoCustomer = new UserEntity
+            {
+                Email = "demo@agrismart.com",
+                FullName = "Agrismart Demo Customer",
+                PasswordHash = "588c55f3ce2b8569b153c5abbf13f9f74308b88a20017cc699b835cc93195d16",
+                Phone = "+962 7 7613 5123",
+                AccountStatus = "ACTIVE"
+            };
+
+            context.Users.AddRange(adminUser, adminUser2, merchantUser, demoCustomer);
+            context.SaveChanges();
+
+            if (adminRole != null)
+            {
+                context.UserRoles.Add(new UserRoleEntity { UserId = adminUser.UserId, RoleId = adminRole.RoleId });
+                context.UserRoles.Add(new UserRoleEntity { UserId = adminUser2.UserId, RoleId = adminRole.RoleId });
+            }
+            if (merchantRole != null)
+                context.UserRoles.Add(new UserRoleEntity { UserId = merchantUser.UserId, RoleId = merchantRole.RoleId });
+            if (customerRole != null)
+                context.UserRoles.Add(new UserRoleEntity { UserId = demoCustomer.UserId, RoleId = customerRole.RoleId });
+
+            context.SaveChanges();
+        }
+
+        var defaultMerchantUser = context.Users.FirstOrDefault(u => u.Email == "trader@agrismart.com")
+            ?? context.Users.First();
+
+        // 3. Seed Merchant Profile & Store
+        if (!context.Merchants.Any())
+        {
+            var merchant = new MerchantEntity
+            {
+                UserId = defaultMerchantUser.UserId,
+                BusinessName = "Al-Rawabi Botanical Nursery",
+                BusinessType = "Plant nursery",
+                Phone = "+962 7 9811 2233",
+                ContactEmail = "rawabi.nursery@agrismart.com",
+                ApprovalStatus = "APPROVED"
+            };
+            context.Merchants.Add(merchant);
+            context.SaveChanges();
+        }
+
+        var defaultMerchant = context.Merchants.First();
+
+        if (!context.Stores.Any())
+        {
+            var store = new StoreEntity
+            {
+                MerchantId = defaultMerchant.MerchantId,
+                StoreName = "Al-Rawabi Botanical Nursery",
+                StoreNameAr = "مشتل الروابي النباتي",
+                Description = "Specializing in certified Mediterranean specimens, rare indoor plants, and organic care.",
+                Address = "Wasfi Al-Tal St, Al-Gardens",
+                City = "Amman",
+                Country = "Jordan",
+                Phone = "+962 7 9811 2233",
+                StoreStatus = "ACTIVE"
+            };
+            context.Stores.Add(store);
+            context.SaveChanges();
+        }
+
+        var defaultStore = context.Stores.First();
+
+        // 4. Seed Categories
+        if (!context.Categories.Any())
+        {
+            context.Categories.AddRange(
+                new CategoryEntity { CategoryName = "Plants", CategoryNameAr = "نباتات", IsActive = true },
+                new CategoryEntity { CategoryName = "Pots & Accessories", CategoryNameAr = "أحواض وإكسسوارات", IsActive = true },
+                new CategoryEntity { CategoryName = "Seeds & Fertilizers", CategoryNameAr = "بذور وأسمدة", IsActive = true }
+            );
+            context.SaveChanges();
+        }
+
+        var plantCat = context.Categories.FirstOrDefault(c => c.CategoryName == "Plants") ?? context.Categories.First();
+        var potCat = context.Categories.FirstOrDefault(c => c.CategoryName.Contains("Pots")) ?? plantCat;
+        var seedCat = context.Categories.FirstOrDefault(c => c.CategoryName.Contains("Seeds")) ?? plantCat;
+
+        // 5. Seed Products & Inventory
+        if (!context.Products.Any())
+        {
+            var productList = new List<ProductEntity>
+            {
+                new ProductEntity
+                {
+                    StoreId = defaultStore.StoreId,
+                    CategoryId = plantCat.CategoryId,
+                    ProductName = "Monstera Deliciosa",
+                    ProductNameAr = "مونستيرا ديليسيوسا",
+                    BotanicalName = "Monstera deliciosa",
+                    Description = "Vibrant Swiss cheese plant with iconic split leaves, ideal for bright living spaces.",
+                    Traits = "indirect light tropical large leaves indoor",
+                    RetailPrice = 34.99m,
+                    WholesalePrice = 22.00m,
+                    ImageUrl = "https://lh3.googleusercontent.com/aida-public/AB6AXuCxX4pPq1zdbYROEtBXgdiUtWCht8t_OO6dniyG6fVHd-ldECOadQl_mdwEC3SBtfnZ-tbzYLKXD48ip8bI7eK-YN4KLVVD_Ljhz0oY00JSNF23bBGSZeamdRSwPry6yJsbWoWB47R_dnEBz-T2IS9Cw4od-sv-8N2WqHiTNV25KwvgJoWIrNvNzNPOyvMUAda4iNOsh0SaBFXPkd9pMWEpRpCmMZLMoYZPIqhfw3w",
+                    ProductStatus = "ACTIVE"
+                },
+                new ProductEntity
+                {
+                    StoreId = defaultStore.StoreId,
+                    CategoryId = plantCat.CategoryId,
+                    ProductName = "Desert Rose Cactus",
+                    ProductNameAr = "صبار وردة الصحراء",
+                    BotanicalName = "Adenium obesum",
+                    Description = "Drought-hardy succulent producing stunning blooms with minimal watering required.",
+                    Traits = "easy care drought tolerant sunny succulent",
+                    RetailPrice = 18.99m,
+                    WholesalePrice = 12.00m,
+                    ImageUrl = "https://lh3.googleusercontent.com/aida-public/AB6AXuBosZUPKaF_Di0bCi28TwVspppqzcU2AiFrhMOTcpztSTWsjr_3JrbJMOmpVba8O2MVTTiz-wOcjoW2Q4rv8YvZJyhWGb810pSUMt-Ht3H3_JvNLWAiaRg-01EjfuPfSuZp7MA5NfefkIOuY4N7lDs1LeJ3k3_-L7LnfojH_edLzZILozBOHVPgxYM06mXJFKaY3miocuYRWDyLvqMwU8EHclagy4JygLCfbpyCiZg",
+                    ProductStatus = "ACTIVE"
+                },
+                new ProductEntity
+                {
+                    StoreId = defaultStore.StoreId,
+                    CategoryId = plantCat.CategoryId,
+                    ProductName = "Areca Palm",
+                    ProductNameAr = "نخيل الأريكا",
+                    BotanicalName = "Dypsis lutescens",
+                    Description = "Feathery, arching fronds that naturally purify indoor air and bring lush tropical vibes.",
+                    Traits = "air purifying tropical bright light",
+                    RetailPrice = 42.99m,
+                    WholesalePrice = 28.00m,
+                    ImageUrl = "https://lh3.googleusercontent.com/aida-public/AB6AXuCIMW8MffwIr8QZPKwgLHX8aIuQLA4_BTnTilOPQJzS7W-F7O1LNfj_up_cdRkIRUjhVNaTB-M9X37U-I3bR3pzXYwChPedg5QwmxSGc3XLRJRVNfxzSoLj90x3P-VGYWPBHwr12msjfxgW_56aqfdqhsyMgb3krRn7WD0eGxjkwcmNGUFubs3uaOHA6RF_Qx1JB9cbWcjTpGuIFrCg9IjMVm2BrG0KI1ipSLx1avQ",
+                    ProductStatus = "ACTIVE"
+                },
+                new ProductEntity
+                {
+                    StoreId = defaultStore.StoreId,
+                    CategoryId = plantCat.CategoryId,
+                    ProductName = "Peace Lily",
+                    ProductNameAr = "زنبق السلام",
+                    BotanicalName = "Spathiphyllum wallisii",
+                    Description = "Elegant glossy foliage crowned with white spathes. Adapts well to low-light indoor spots.",
+                    Traits = "flowering shade tolerant indoor humidity",
+                    RetailPrice = 24.99m,
+                    WholesalePrice = 16.00m,
+                    ImageUrl = "https://lh3.googleusercontent.com/aida-public/AB6AXuCAEKb5emxrkGB2PFIQawi5MwO69Rot6n32xMXlhU_-ekARPSR03B6kjo3Q32OorgxmZL5qhgUFG5OsiipD2XpYsn8azvLKVCPVoTgmgyruqFAwrD052XMSp3XdY6fBY0ev0HjXQIz2EZT_dvb7OGOOmPQKimmkbOvZZFfWE9tjP6gd55J0-0xEX0O-I7pHfkmQDOKeuwAg4q9GCoh6LeHWNktC2PBXF3xBVjXSQhY",
+                    ProductStatus = "ACTIVE"
+                },
+                new ProductEntity
+                {
+                    StoreId = defaultStore.StoreId,
+                    CategoryId = plantCat.CategoryId,
+                    ProductName = "Snake Plant",
+                    ProductNameAr = "نبات الثعبان (جلد النمر)",
+                    BotanicalName = "Sansevieria trifasciata",
+                    Description = "Indestructible architectural upright leaves. Thrives in nearly any lighting conditions.",
+                    Traits = "hardy low light drought tolerant air purifier",
+                    RetailPrice = 19.99m,
+                    WholesalePrice = 12.50m,
+                    ImageUrl = "https://lh3.googleusercontent.com/aida-public/AB6AXuCv1RLXMu_iFFM_SvHDdNxlbd6whH5Ag2tTAB4A9n95QdbrwDJdCGl7DmrreS9vSEZPa-cWv9uwTWuqt_Fk-czgBzTB0scf2xlgkRSORW0TSKcvzwryTYLdnXebXSVk7azleo2ocAD_qzDiK6YpwgAtpWqGY_O2D1F0FEeXGDjIw7UT5r22msiHZYOR3rSPVk5Ue1m1gAZbez02EpP6GSOJs8L18txR-rxthG1CcTI",
+                    ProductStatus = "ACTIVE"
+                },
+                new ProductEntity
+                {
+                    StoreId = defaultStore.StoreId,
+                    CategoryId = plantCat.CategoryId,
+                    ProductName = "Fiddle Leaf Fig",
+                    ProductNameAr = "تين ورقي الكمان",
+                    BotanicalName = "Ficus lyrata",
+                    Description = "Dramatic, violin-shaped foliage that anchors modern interior design aesthetics.",
+                    Traits = "statement plant large foliage bright light",
+                    RetailPrice = 28.99m,
+                    WholesalePrice = 19.00m,
+                    ImageUrl = "https://lh3.googleusercontent.com/aida-public/AB6AXuA_L4cTO3ar9Qc7G98PzFmzbuGdY6qTgulnq3k7CDjmFsmgD_DaJIe6dNINqe8vDZ-G0qfc0pJdxNny4bkz0E4HaF7lk5yIdZQs9NojIEQ9swpJF6dzpp5ctCQmpO6CkByYxiThWF_1BBnXFAtayAh4RS9y5v5QF3pJkrZ7uZSHmm_nBUUrGUT96GCSh58kqHau4NJZlxoiZrCkQHvh28Kas-_XPbfJLAiglezWvBU",
+                    ProductStatus = "ACTIVE"
+                },
+                new ProductEntity
+                {
+                    StoreId = defaultStore.StoreId,
+                    CategoryId = potCat.CategoryId,
+                    ProductName = "Terracotta Cylinder Pot (Medium)",
+                    ProductNameAr = "أصيص تيراكوتا أسطواني (وسط)",
+                    Description = "Breathable Italian terracotta clay pot with drainage hole and matching saucer.",
+                    RetailPrice = 26.50m,
+                    WholesalePrice = 17.00m,
+                    ImageUrl = "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=400&q=80",
+                    ProductStatus = "ACTIVE"
+                },
+                new ProductEntity
+                {
+                    StoreId = defaultStore.StoreId,
+                    CategoryId = seedCat.CategoryId,
+                    ProductName = "Heritage Heirloom Tomato Seeds",
+                    ProductNameAr = "بذور طماطم هيرلوم عضوية",
+                    Description = "Organic, non-GMO heirloom tomato seed packet with high germination rate.",
+                    RetailPrice = 6.50m,
+                    WholesalePrice = 3.50m,
+                    ImageUrl = "https://images.unsplash.com/photo-1592841200221-a6898f307baa?auto=format&fit=crop&w=400&q=80",
+                    ProductStatus = "ACTIVE"
+                }
+            };
+
+            context.Products.AddRange(productList);
+            context.SaveChanges();
+
+            // Create inventory records for all products
+            foreach (var prod in productList)
+            {
+                context.Inventories.Add(new InventoryEntity
+                {
+                    ProductId = prod.ProductId,
+                    QuantityOnHand = 25,
+                    LowStockThreshold = 5,
+                    UpdatedAt = DateTime.UtcNow
+                });
+            }
+            context.SaveChanges();
+        }
+
+        // 6. Seed Coupons
+        if (!context.Coupons.Any())
+        {
+            context.Coupons.AddRange(
+                new CouponEntity
+                {
+                    CouponCode = "AGRI10",
+                    DiscountType = "PERCENT",
+                    DiscountValue = 10m,
+                    MinimumOrderAmount = 20m,
+                    IsActive = true
+                },
+                new CouponEntity
+                {
+                    CouponCode = "GREEN20",
+                    DiscountType = "PERCENT",
+                    DiscountValue = 20m,
+                    MinimumOrderAmount = 50m,
+                    IsActive = true
+                },
+                new CouponEntity
+                {
+                    CouponCode = "WELCOME15",
+                    DiscountType = "PERCENT",
+                    DiscountValue = 15m,
+                    MinimumOrderAmount = 30m,
+                    IsActive = true
+                }
+            );
+            context.SaveChanges();
+        }
+
+        // 7. Seed Demo Orders (AGR-76190 and AGR-84021)
+        if (!context.Orders.Any())
+        {
+            var customer = context.Users.FirstOrDefault(u => u.Email == "demo@agrismart.com") ?? context.Users.First();
+            var fiddleProd = context.Products.FirstOrDefault(p => p.ProductName.Contains("Fiddle")) ?? context.Products.First();
+            var monsteraProd = context.Products.FirstOrDefault(p => p.ProductName.Contains("Monstera")) ?? context.Products.First();
+
+            var order1 = new OrderEntity
+            {
+                OrderNumber = "AGR-76190",
+                UserId = customer.UserId,
+                OrderStatus = "COMPLETED",
+                Subtotal = 24.00m,
+                DiscountAmount = 0m,
+                ShippingAmount = 0m,
+                TaxAmount = 0m,
+                TotalAmount = 24.00m,
+                ShipToNameSnapshot = customer.FullName,
+                ShipToPhoneSnapshot = customer.Phone ?? "+962 7 7613 5123",
+                ShipToAddressSnapshot = "Wasfi Al-Tal St, Al-Gardens",
+                ShipToCitySnapshot = "Amman",
+                ShipToCountrySnapshot = "Jordan",
+                CreatedAt = DateTime.UtcNow.AddDays(-14)
+            };
+
+            var order2 = new OrderEntity
+            {
+                OrderNumber = "AGR-84021",
+                UserId = customer.UserId,
+                OrderStatus = "PAID",
+                Subtotal = 61.49m,
+                DiscountAmount = 0m,
+                ShippingAmount = 0m,
+                TaxAmount = 0m,
+                TotalAmount = 61.49m,
+                ShipToNameSnapshot = customer.FullName,
+                ShipToPhoneSnapshot = customer.Phone ?? "+962 7 7613 5123",
+                ShipToAddressSnapshot = "Al-Madina Al-Monawara St",
+                ShipToCitySnapshot = "Amman",
+                ShipToCountrySnapshot = "Jordan",
+                CreatedAt = DateTime.UtcNow.AddDays(-3)
+            };
+
+            context.Orders.AddRange(order1, order2);
+            context.SaveChanges();
+
+            // Store orders and items
+            var storeOrder1 = new StoreOrderEntity
+            {
+                OrderId = order1.OrderId,
+                StoreId = defaultStore.StoreId,
+                FulfillmentStatus = "DELIVERED",
+                StoreSubtotal = 24.00m,
+                StoreTotal = 24.00m,
+                CreatedAt = DateTime.UtcNow.AddDays(-14)
+            };
+            var storeOrder2 = new StoreOrderEntity
+            {
+                OrderId = order2.OrderId,
+                StoreId = defaultStore.StoreId,
+                FulfillmentStatus = "ACCEPTED",
+                StoreSubtotal = 61.49m,
+                StoreTotal = 61.49m,
+                CreatedAt = DateTime.UtcNow.AddDays(-3)
+            };
+
+            context.StoreOrders.AddRange(storeOrder1, storeOrder2);
+            context.SaveChanges();
+
+            context.OrderItems.AddRange(
+                new OrderItemEntity
+                {
+                    StoreOrderId = storeOrder1.StoreOrderId,
+                    StoreId = defaultStore.StoreId,
+                    ProductId = fiddleProd.ProductId,
+                    ProductNameSnapshot = fiddleProd.ProductName,
+                    Quantity = 1,
+                    UnitPriceSnapshot = 24.00m
+                },
+                new OrderItemEntity
+                {
+                    StoreOrderId = storeOrder2.StoreOrderId,
+                    StoreId = defaultStore.StoreId,
+                    ProductId = monsteraProd.ProductId,
+                    ProductNameSnapshot = monsteraProd.ProductName,
+                    Quantity = 1,
+                    UnitPriceSnapshot = 34.99m
+                }
+            );
+            context.SaveChanges();
+        }
+    }
+}

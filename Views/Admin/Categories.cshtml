@@ -1,0 +1,442 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Categories & Rooms - Agrismart Admin";
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Categories &amp; Rooms | Agrismart Admin</title>
+    <link rel="icon" href="~/assets/logo.svg" />
+    <link rel="stylesheet" href="~/css/admin.css" />
+    <link rel="stylesheet" href="~/css/header.css" />
+    <link rel="stylesheet" href="~/css/theme.css" />
+    <link rel="stylesheet" href="~/css/admin-categories.css" />
+    <link rel="stylesheet" href="~/css/admin-motion.css" />
+  </head>
+  <body class="admin-page categories-page" data-admin-page="true">
+    <!-- SVG Sprite -->
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      class="svg-sprite-container"
+      aria-hidden="true"
+      style="position: absolute; width: 0; height: 0; overflow: hidden;"
+    >
+      <symbol
+        id="icon-sun"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="5" />
+        <line x1="12" y1="1" x2="12" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="23" />
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+        <line x1="1" y1="12" x2="3" y2="12" />
+        <line x1="21" y1="12" x2="23" y2="12" />
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+      </symbol>
+      <symbol
+        id="icon-moon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </symbol>
+      <symbol
+        id="icon-user"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M5.5 20C5.5 16.5 8.5 14.5 12 14.5C15.5 14.5 18.5 16.5 18.5 20"
+          fill="rgba(16, 185, 129, 0.22)"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+        <circle
+          cx="12"
+          cy="9"
+          r="4"
+          fill="rgba(16, 185, 129, 0.28)"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+      </symbol>
+    </svg>
+
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="admin-brand">
+        <img src="~/assets/logo.svg" alt="Agrismart — Botanical Living &amp; Smart Care" />
+      </div>
+      <a class="live-store" href="/"
+        >▣ <span>View Live Store</span><b>↗</b></a
+      >
+      <p class="side-label">OPERATIONS</p>
+      <nav class="admin-nav">
+        <button data-section="overview">▦ <span>Overview</span></button>
+        <button data-section="orders">
+          ▣ <span>Orders &amp; Fulfillment</span><i>12</i>
+        </button>
+        <button data-section="inventory">
+          ♧ <span>Products &amp; Inventory</span>
+        </button>
+        <button class="active" data-section="categories">
+          ⊞ <span>Categories &amp; Rooms</span>
+        </button>
+        <button data-section="nurseries">
+          🌿 <span>Nurseries &amp; Partners</span><i>5</i>
+        </button>
+        <button data-section="customers">
+          ▤ <span>Customers &amp; Reviews</span>
+        </button>
+        <button data-section="analytics">
+          ⌁ <span>Analytics &amp; Revenue</span>
+        </button>
+        <button data-section="settings">⚙ <span>Settings</span></button>
+      </nav>
+      <div class="wiki-card">
+        <strong>▣ Plant Care Wiki</strong>
+        <p>Nursery manuals, seasonal care logs, and propagation guides.</p>
+        <a href="/Home/AiAssistant">Explore docs →</a>
+      </div>
+      <div class="side-footer">Agrismart Suite v2.4 <span>● Sync OK</span></div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+        <div class="admin-search">
+          ⌕<input id="globalCategorySearch" placeholder="Search categories, SKU, rooms, taxonomy…" />
+        </div>
+        <div class="range-switch">
+          <button data-range="today">Today</button>
+          <button class="selected" data-range="week">Last 7 Days</button>
+          <button data-range="month">This Month</button>
+        </div>
+        <div class="top-actions">
+          <span class="online"><b></b> Online · Receiving Orders</span>
+          <button class="lang active">EN</button>
+          <button class="lang">AR</button>
+          
+          <!-- Topbar Theme Toggle (Honeybee & Firefly) -->
+          <label class="agri-toggle theme-bee" aria-label="Toggle Theme" title="Toggle Theme" style="margin: 0 4px;">
+            <input class="agri-toggle__checkbox" type="checkbox" aria-label="Toggle Theme" />
+            <div class="agri-toggle__track">
+              <div class="agri-toggle__night-sky"></div>
+              <div class="agri-clouds">
+                <div class="agri-sun"></div>
+                <div class="agri-cloud agri-cloud--1"></div>
+                <div class="agri-cloud agri-cloud--2"></div>
+              </div>
+              <div class="agri-stars">
+                <div class="agri-star agri-star--1"></div>
+                <div class="agri-star agri-star--2"></div>
+                <div class="agri-star agri-star--3"></div>
+                <div class="agri-star agri-star--4"></div>
+                <div class="agri-firefly agri-firefly--1"></div>
+                <div class="agri-firefly agri-firefly--2"></div>
+                <div class="agri-firefly agri-firefly--3"></div>
+              </div>
+              <div class="agri-hill-back"></div>
+              <div class="agri-hill-front"></div>
+              <div class="agri-toggle__knob">
+                <div class="knob-day">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <ellipse class="bee-wing-l" cx="42" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(-20 42 30)"/>
+                    <ellipse class="bee-wing-r" cx="58" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(20 58 30)"/>
+                    <ellipse cx="50" cy="56" rx="24" ry="18" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M40 39 V73 M52 38 V74 M63 42 V70" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="33" cy="52" r="3.2" fill="#1e293b"/>
+                    <circle cx="32" cy="51" r="1.1" fill="#ffffff"/>
+                    <path d="M29 44 Q24 35 19 37" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="19" cy="37" r="2" fill="#1e293b"/>
+                    <path d="M74 56 L81 56" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="knob-night">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <circle class="firefly-glow" cx="50" cy="60" r="25" fill="rgba(190,242,100,0.32)"/>
+                    <ellipse cx="40" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(-28 40 40)"/>
+                    <ellipse cx="60" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(28 60 40)"/>
+                    <ellipse cx="50" cy="48" rx="9" ry="11" fill="#334155"/>
+                    <ellipse class="firefly-glow" cx="50" cy="64" rx="12" ry="13" fill="#bef264" stroke="#84cc16" stroke-width="2"/>
+                    <circle cx="45" cy="44" r="2.2" fill="#fef08a"/>
+                    <circle cx="55" cy="44" r="2.2" fill="#fef08a"/>
+                    <path d="M46 38 Q42 30 37 32 M54 38 Q58 30 63 32" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </label>
+          <button type="button" class="notify" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i></i></button>
+          <button class="admin-profile">
+            <span class="avatar">AF</span>
+            <span><strong>Alaa Frihat</strong><small>Operations Lead</small></span>
+            <b>⌄</b>
+          </button>
+          <button class="logout-button" data-admin-logout>Log out</button>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <section class="categories-heading">
+          <div>
+            <p>▦ CATALOG ARCHITECTURE <span>/</span> Store Taxonomy</p>
+            <h1>Categories &amp; Room Collections</h1>
+            <span>Curate the storefront rooms, botanical taxonomy, and seasonal hero campaigns.</span>
+          </div>
+          <div>
+            <button id="reorderRoomsBtn">▦ Reorder Storefront</button>
+            <button class="category-primary" id="createCategoryBtn">＋ Create Category / Room</button>
+          </div>
+        </section>
+
+        <section class="category-metrics">
+          <article>
+            <small>ROOM COLLECTIONS</small>
+            <strong id="metricRoomCount">5 <em>All Active</em></strong>
+            <p id="metricRoomSub">◉ 100% indexed in Home navigation</p>
+          </article>
+          <article>
+            <small>BOTANICAL CATEGORIES</small>
+            <strong id="metricCategoryCount">8 <em>＋2 Seeds &amp; Pots</em></strong>
+            <p id="metricCategorySub">↗ 482 botanical SKUs attached</p>
+          </article>
+          <article>
+            <small>LIVE HOMEPAGE BANNERS</small>
+            <strong id="metricBannerCount">3 <em>1 Countdown Active</em></strong>
+            <p>◷ Autumn Promo ending in 4d</p>
+          </article>
+          <article>
+            <small>TAXONOMY GMV SHARE</small>
+            <strong id="metricGmvShare">78.4% <em>Direct Clicks</em></strong>
+            <p id="metricGmvPeriod">↗ +14.2% from previous month</p>
+          </article>
+        </section>
+
+        <section class="rooms-section">
+          <div class="section-title">
+            <div>
+              <h2>▌ Shop by Rooms Collections</h2>
+              <p>Real-time engagement and catalog split for the customer room filter strip.</p>
+            </div>
+            <small>Layout: 5 Cards Grid ☷</small>
+          </div>
+          <div class="room-grid" id="roomGrid"></div>
+        </section>
+
+        <section class="taxonomy-section">
+          <div class="section-title">
+            <div>
+              <h2>▌ Botanical &amp; Auxiliary Categories</h2>
+              <p>Taxonomy classifications with performance rankings, SEO paths, and stock depth.</p>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input
+                id="categorySearch"
+                placeholder="⌕ Filter category or slug..."
+              />
+              <button id="exportTaxonomyBtn">⇩ Export Taxonomy</button>
+            </div>
+          </div>
+          <div class="taxonomy-table">
+            <div class="taxonomy-row taxonomy-head">
+              <span>Category &amp; Visual</span>
+              <span>Storefront Slug</span>
+              <span>Live Products</span>
+              <span>Top Performing Item</span>
+              <span>30-Day GMV</span>
+              <span>Visibility</span>
+              <span>Actions</span>
+            </div>
+            <div id="categoryRows"></div>
+            <div class="taxonomy-foot">
+              <span id="taxonomyCountText">Showing 1 to 5 of 8 active botanical categories</span>
+              <div class="pagination-controls" id="categoryPagination">
+                <button id="prevPageBtn" disabled>Previous</button>
+                <div id="pageNumbers" style="display:inline-flex; gap:4px;"></div>
+                <button id="nextPageBtn">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="campaign-section">
+          <div class="section-title">
+            <div>
+              <h2>▌ Promotional Campaign Hero &amp; Banners</h2>
+              <p>Configure the flash discount widgets and countdown timers displayed on the consumer storefront.</p>
+            </div>
+            <button id="newBannerBtn">▣ New Banner Slot</button>
+          </div>
+          <div class="campaign-grid" id="campaignGrid"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Category Modal -->
+    <div class="modal" id="categoryModal" hidden>
+      <div class="modal-card" style="max-width: 520px;">
+        <button class="modal-close" id="closeCategoryModal">×</button>
+        <h2 id="catModalTitle">Edit Botanical Category</h2>
+        <p id="catModalSubtitle">Update category taxonomy, attached SKUs, and storefront visibility.</p>
+        <input type="hidden" id="catEditId" value="" />
+        
+        <label>
+          Category Name
+          <input id="catNameInput" placeholder="e.g. Succulent Varieties" required />
+        </label>
+        <label>
+          Division / Subtitle
+          <input id="catDivisionInput" placeholder="e.g. Low Maintenance &amp; Arid" />
+        </label>
+        <label>
+          Storefront Slug
+          <input id="catSlugInput" placeholder="e.g. /categories/succulents" />
+        </label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <label>
+            Live Products
+            <input id="catSkusInput" placeholder="e.g. 64 SKUs" />
+          </label>
+          <label>
+            30-Day GMV
+            <input id="catGmvInput" placeholder="e.g. $15,220" />
+          </label>
+        </div>
+        <label>
+          Top Performing Item
+          <input id="catTopItemInput" placeholder="e.g. Echeveria Elegans ($12.00)" />
+        </label>
+        <label>
+          Visibility
+          <select id="catVisibilitySelect" style="height: 44px; border: 1px solid #dce5df; border-radius: 8px; padding: 0 12px; font-size: 13px;">
+            <option value="Active &amp; Featured">Active &amp; Featured</option>
+            <option value="Active in Top Nav">Active in Top Nav</option>
+            <option value="Hidden / Draft">Hidden / Draft</option>
+          </select>
+        </label>
+        
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button class="admin-primary" id="saveCategoryBtn" style="flex: 1;">Save Category</button>
+          <button type="button" id="deleteCategoryBtn" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 8px; padding: 0 16px; cursor: pointer; font-weight: 600;">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Room Modal -->
+    <div class="modal" id="roomModal" hidden>
+      <div class="modal-card" style="max-width: 480px;">
+        <button class="modal-close" id="closeRoomModal">×</button>
+        <h2 id="roomModalTitle">Edit Room Collection</h2>
+        <p>Configure room collection metrics, top SKU, and storefront layout.</p>
+        <input type="hidden" id="roomEditId" value="" />
+
+        <label>
+          Room Title
+          <input id="roomNameInput" placeholder="e.g. Indoor Room" required />
+        </label>
+        <label>
+          Room Subtitle / Area
+          <input id="roomSubtitleInput" placeholder="e.g. Living &amp; Lounges" />
+        </label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <label>
+            Catalog Size
+            <input id="roomCatalogInput" placeholder="e.g. 142 Plants" />
+          </label>
+          <label>
+            Conversion Rate
+            <input id="roomConvInput" placeholder="e.g. 4.8%" />
+          </label>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <label>
+            Monthly Sales
+            <input id="roomSalesInput" placeholder="e.g. $18,420" />
+          </label>
+          <label>
+            Position
+            <input id="roomPositionInput" placeholder="e.g. Position #1" />
+          </label>
+        </div>
+        <label>
+          Top Performing SKU
+          <input id="roomTopSkuInput" placeholder="e.g. Monstera L..." />
+        </label>
+        
+        <button class="admin-primary" id="saveRoomBtn" style="width: 100%; margin-top: 20px;">Save Room Collection</button>
+      </div>
+    </div>
+
+    <!-- Campaign Modal -->
+    <div class="modal" id="campaignModal" hidden>
+      <div class="modal-card" style="max-width: 480px;">
+        <button class="modal-close" id="closeCampaignModal">×</button>
+        <h2 id="campaignModalTitle">Edit Promotional Campaign</h2>
+        <p>Adjust banner discounts, timing schedule, coupon codes, and target collections.</p>
+        <input type="hidden" id="campaignEditId" value="" />
+
+        <label>
+          Campaign Title
+          <input id="campTitleInput" placeholder="e.g. Autumn Promo Deal" required />
+        </label>
+        <label>
+          Discount Badge / Header
+          <input id="campBadgeInput" placeholder="e.g. 50% OFF" />
+        </label>
+        <label>
+          Scheduled Validity / Subtitle
+          <input id="campSubtitleInput" placeholder="e.g. Scheduled: 21–30 Sept" />
+        </label>
+        <label>
+          Target Collection or Coupon Code
+          <input id="campExtraInput" placeholder="e.g. Best Seller Deals or GREEN60" />
+        </label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <label>
+            Countdown Timer (HH:MM:SS)
+            <input id="campTimerInput" placeholder="02:24:59" />
+          </label>
+          <label>
+            Status
+            <select id="campStatusSelect" style="height: 44px; border: 1px solid #dce5df; border-radius: 8px; padding: 0 12px; font-size: 13px;">
+              <option value="Live">Live on Storefront</option>
+              <option value="Paused">Paused</option>
+            </select>
+          </label>
+        </div>
+
+        <button class="admin-primary" id="saveCampaignBtn" style="width: 100%; margin-top: 20px;">Save Campaign Details</button>
+      </div>
+    </div>
+
+    <div class="toast" id="categoriesToast" role="status"></div>
+
+    <script src="~/js/theme.js"></script>
+    <script src="~/js/language.js"></script>
+    <script src="~/js/header.js"></script>
+    <script src="~/js/admin-auth.js"></script>
+    <script src="~/js/admin-categories.js"></script>
+    <script src="~/js/admin-number-motion.js"></script>
+  </body>
+</html>
+
+
+

@@ -1,0 +1,374 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Order Status & Review - Agrismart";
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Review order items, delivery milestones, and customer feedback."
+    />
+    <title>Order Status & Review | Agrismart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&family=Cairo:wght@400;600;700&family=Tajawal:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="~/css/header.css" />
+    <link rel="stylesheet" href="~/css/footer.css" />
+    <link rel="stylesheet" href="~/css/theme.css" />
+    <link rel="stylesheet" href="~/css/track-order.css" />
+    <link rel="stylesheet" href="~/css/app-promo.css" />
+  </head>
+  <body class="track-page" data-requires-auth="true">
+    <nav class="nav" aria-label="Main navigation">
+      <div class="container nav__inner">
+        <a
+          href="/"
+          class="nav__logo logo-container"
+          aria-label="Agrismart Home"
+        >
+          <img src="~/assets/logo.svg" alt="Agrismart Logo" class="logo-img" />
+        </a>
+
+        <ul class="nav__links" id="navLinks">
+          <li><a href="/">Home</a></li>
+          <li><a href="/Shop">Plants</a></li>
+          <li><a href="/Home/Stores">Nurseries</a></li>
+          <li><a href="/Home/About">About</a></li>
+          <li><a href="/Home/Contact">Contact</a></li>
+        </ul>
+
+        <div class="nav__actions">
+          <!-- Language Switcher (Liquid Botanical Glider) -->
+          <div class="lang-switcher lang-glider" data-lang="en">
+            <div class="lang-glider__thumb"></div>
+            <button class="lang-btn lang-glider__btn active" id="lang-en" type="button" data-lang="en" aria-label="Switch to English">
+              <span class="lang-glider__icon">🌱</span> EN
+            </button>
+            <button class="lang-btn lang-glider__btn" id="lang-ar" type="button" data-lang="ar" aria-label="التحويل إلى العربية">
+              العربية <span class="lang-glider__icon">🌿</span>
+            </button>
+          </div>
+          <!-- Theme Toggle (Honeybee & Firefly) -->
+          <label class="agri-toggle theme-bee" id="themeToggle" aria-label="Toggle Theme" title="Toggle Theme">
+            <input class="agri-toggle__checkbox" id="bee-theme-checkbox" type="checkbox" aria-label="Toggle Theme" />
+            <div class="agri-toggle__track">
+              <div class="agri-toggle__night-sky"></div>
+              <div class="agri-clouds">
+                <div class="agri-sun"></div>
+                <div class="agri-cloud agri-cloud--1"></div>
+                <div class="agri-cloud agri-cloud--2"></div>
+              </div>
+              <div class="agri-stars">
+                <div class="agri-star agri-star--1"></div>
+                <div class="agri-star agri-star--2"></div>
+                <div class="agri-star agri-star--3"></div>
+                <div class="agri-star agri-star--4"></div>
+                <div class="agri-firefly agri-firefly--1"></div>
+                <div class="agri-firefly agri-firefly--2"></div>
+                <div class="agri-firefly agri-firefly--3"></div>
+              </div>
+              <div class="agri-hill-back"></div>
+              <div class="agri-hill-front"></div>
+              <div class="agri-toggle__knob">
+                <div class="knob-day">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <ellipse class="bee-wing-l" cx="42" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(-20 42 30)"/>
+                    <ellipse class="bee-wing-r" cx="58" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(20 58 30)"/>
+                    <ellipse cx="50" cy="56" rx="24" ry="18" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M40 39 V73 M52 38 V74 M63 42 V70" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="33" cy="52" r="3.2" fill="#1e293b"/>
+                    <circle cx="32" cy="51" r="1.1" fill="#ffffff"/>
+                    <path d="M29 44 Q24 35 19 37" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="19" cy="37" r="2" fill="#1e293b"/>
+                    <path d="M74 56 L81 56" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="knob-night">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <circle class="firefly-glow" cx="50" cy="60" r="25" fill="rgba(190,242,100,0.32)"/>
+                    <ellipse cx="40" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(-28 40 40)"/>
+                    <ellipse cx="60" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(28 60 40)"/>
+                    <ellipse cx="50" cy="48" rx="9" ry="11" fill="#334155"/>
+                    <ellipse class="firefly-glow" cx="50" cy="64" rx="12" ry="13" fill="#bef264" stroke="#84cc16" stroke-width="2"/>
+                    <circle cx="45" cy="44" r="2.2" fill="#fef08a"/>
+                    <circle cx="55" cy="44" r="2.2" fill="#fef08a"/>
+                    <path d="M46 38 Q42 30 37 32 M54 38 Q58 30 63 32" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </label>
+          <!-- Login / User -->
+          <a
+            href="/Account/Login"
+            id="loginPageButton"
+            class="btn-icon"
+            aria-label="Login"
+            title="Login"
+            data-auth-control
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </a>
+          <!-- Hamburger -->
+          <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <section class="track-title-band">
+        <div class="track-shell">
+          <p class="track-eyebrow">ORDER TIMELINE & FEEDBACK</p>
+          <h1>Order Status & Review</h1>
+          <nav class="track-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">Home</a><span>/</span>
+            <a href="/Account/MyAccount#orders">My Orders</a><span>/</span>
+            <span aria-current="page">Order Status</span>
+          </nav>
+        </div>
+      </section>
+
+      <section class="track-shell tracking-main">
+        <div class="tracking-heading">
+          <div>
+            <p class="track-kicker">ORDER DETAILS</p>
+            <h2>Order <span id="trackingOrderId">—</span></h2>
+          </div>
+          <div class="tracking-estimate">
+            <span>Estimated / Delivered</span>
+            <strong id="trackingDelivery">—</strong>
+          </div>
+        </div>
+
+        <section
+          class="tracking-timeline-card"
+          aria-label="Order delivery progress"
+          hidden
+        >
+          <ol class="tracking-timeline" id="trackingTimeline">
+            <li data-step="placed">
+              <span class="tracking-step-icon">✓</span>
+              <strong>Order Placed</strong>
+              <small id="placedDate">—</small>
+            </li>
+            <li data-step="accepted">
+              <span class="tracking-step-icon">✓</span>
+              <strong>Accepted</strong>
+              <small id="acceptedDate">—</small>
+            </li>
+            <li data-step="processing">
+              <span class="tracking-step-icon">✿</span>
+              <strong>In Progress</strong>
+              <small>Preparing order</small>
+            </li>
+            <li data-step="transit">
+              <span class="tracking-step-icon">↗</span>
+              <strong>On The Way</strong>
+              <small>Dispatched</small>
+            </li>
+            <li data-step="delivered">
+              <span class="tracking-step-icon">⌂</span>
+              <strong>Delivered</strong>
+              <small id="deliveredDate">Expected</small>
+            </li>
+          </ol>
+          <p id="trackingNotice" class="tracking-notice" role="status"></p>
+        </section>
+
+        <section class="tracking-products-card" hidden>
+          <div class="tracking-products-heading">
+            <h2>Products in this order</h2>
+            <span id="trackingItemCount">0 items</span>
+          </div>
+          <div id="trackingItems"></div>
+          <div class="tracking-summary">
+            <div>
+              <span>Payment method</span><strong id="trackingPayment">—</strong>
+            </div>
+            <div>
+              <span>Order total</span><strong class="tracking-total" id="trackingTotal">—</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Review Section for Delivered Orders -->
+        <section class="tracking-review-card" id="trackingReviewCard" hidden>
+          <div class="tracking-review-header">
+            <div>
+              <span class="tracking-review-badge">⭐ Customer Feedback</span>
+              <h2>Rate & Review Your Order</h2>
+              <p class="tracking-review-sub">Help other plant lovers know about your experience with this order.</p>
+            </div>
+            <div class="tracking-review-status" id="reviewStatusPill" hidden>
+              <span class="tracking-review-status-pill">✓ Reviewed</span>
+            </div>
+          </div>
+
+          <form id="orderReviewForm" class="tracking-review-form">
+            <div class="review-stars-group">
+              <label class="review-label">Your Overall Rating*</label>
+              <div class="review-stars" id="reviewStars" role="radiogroup" aria-label="Order rating">
+                <button type="button" class="star-btn is-active" data-star="1" aria-label="1 star">★</button>
+                <button type="button" class="star-btn is-active" data-star="2" aria-label="2 stars">★</button>
+                <button type="button" class="star-btn is-active" data-star="3" aria-label="3 stars">★</button>
+                <button type="button" class="star-btn is-active" data-star="4" aria-label="4 stars">★</button>
+                <button type="button" class="star-btn is-active" data-star="5" aria-label="5 stars">★</button>
+                <span class="star-rating-text" id="starRatingText">5 Stars - Excellent</span>
+              </div>
+              <input type="hidden" id="selectedStarRating" value="5" />
+            </div>
+
+            <div class="review-tags-group">
+              <label class="review-label">What went well?</label>
+              <div class="review-tags" id="reviewTags">
+                <button type="button" class="review-tag is-selected" data-tag="Healthy Plant">🌿 Healthy Plant</button>
+                <button type="button" class="review-tag is-selected" data-tag="Great Packaging">📦 Great Packaging</button>
+                <button type="button" class="review-tag is-selected" data-tag="Fast Delivery">⚡ Fast Delivery</button>
+                <button type="button" class="review-tag" data-tag="True to Photos">🌱 True to Photos</button>
+                <button type="button" class="review-tag" data-tag="Excellent Support">💬 Excellent Support</button>
+              </div>
+            </div>
+
+            <div class="review-comment-group">
+              <label class="review-label" for="reviewComment">Your Feedback & Experience</label>
+              <textarea id="reviewComment" class="review-textarea" rows="3" placeholder="Tell us about the condition of the plant, packaging, and delivery..."></textarea>
+            </div>
+
+            <div class="review-submit-wrap">
+              <button type="submit" id="submitReviewBtn" class="track-primary-button review-submit-btn">
+                <span>Submit Review</span>
+                <span class="btn-arrow">→</span>
+              </button>
+              <span id="reviewSaveNotice" class="review-notice" role="status" hidden></span>
+            </div>
+          </form>
+
+          <!-- Submitted Review Preview -->
+          <div id="reviewDisplayCard" class="review-display-card" hidden>
+            <div class="review-display-top">
+              <div class="review-display-stars" id="displayStars">★★★★★</div>
+              <span class="review-display-date" id="displayDate">Just now</span>
+            </div>
+            <div class="review-display-tags" id="displayTags"></div>
+            <p class="review-display-comment" id="displayComment"></p>
+            <button type="button" id="editReviewBtn" class="review-edit-btn">✎ Edit Review</button>
+          </div>
+        </section>
+
+        <div class="tracking-actions">
+          <a class="track-primary-button" id="backToOrdersBtn" href="/Account/MyAccount#orders">Back to My Orders</a>
+          <a class="track-secondary-button" href="/Shop">Continue Shopping</a>
+        </div>
+        <p class="tracking-local-note">
+          Order status and delivery milestones are tracked directly with real-time updates.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer" id="contact">
+      <div class="container">
+        <div class="footer__grid">
+          <div>
+            <div class="footer__logo">
+              <img
+                src="~/assets/logo.svg"
+                alt="Agrismart Logo"
+                class="footer-logo-img"
+              />
+            </div>
+            <div class="footer__desc">
+              Bringing the beauty and joy of plants into homes and workplaces
+              across the country. Every plant, a story.
+            </div>
+          </div>
+          <div>
+            <div class="footer__heading">Shop</div>
+            <ul class="footer__links">
+              <li><a href="/Shop">Plants</a></li>
+              <li><a href="/Shop#categories">Pots &amp; Accessories</a></li>
+              <li><a href="/Shop">Seeds &amp; Fertilizers</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="footer__heading">Customer Service</div>
+            <ul class="footer__links">
+              <li><a href="/Account/MyAccount">My Account</a></li>
+              <li><a href="/Account/OrderTracking">Track My Order</a></li>
+              <li><a href="/Home/Contact">Contact Support</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="footer__heading">Contact</div>
+            <ul class="footer__links">
+              <li><a href="tel:+962776135123">+962 77 613 5123</a></li>
+              <li>Amman, Jordan</li>
+              <li><a href="mailto:alaafrihat52@gmail.com">alaafrihat52@gmail.com</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer__bottom">
+          <span>© 2025 Agrismart. All rights reserved.</span>
+          <div class="footer__bottom-links">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Cart & Wishlist Sidebars for seamless interactions -->
+    <div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+      <div class="cart-sidebar__header">
+        <div class="cart-sidebar__title">🪴 My Cart</div>
+        <div class="cart-sidebar__close" onclick="closeCart()">✕</div>
+      </div>
+      <div class="cart-sidebar__body" id="cartBody">
+        <div class="cart-empty" id="cartEmpty">
+          <div class="cart-empty__icon">🪴</div>
+          <div class="cart-empty__text">Your cart is empty.</div>
+        </div>
+        <div id="cartItems"></div>
+      </div>
+      <div class="cart-sidebar__footer cart-footer-hidden" id="cartFooter">
+        <div class="cart-total">
+          <span>Total</span>
+          <span id="cartTotal">$0.00</span>
+        </div>
+        <a href="/Cart" class="btn btn-primary checkout-btn">Proceed to Checkout →</a>
+      </div>
+    </div>
+
+    <div class="cart-overlay" id="wishOverlay" onclick="closeWish()"></div>
+    <div class="cart-sidebar" id="wishSidebar">
+      <div class="cart-sidebar__header">
+        <div class="cart-sidebar__title">❤️ My Wishlist</div>
+        <div class="cart-sidebar__close" onclick="closeWish()">✕</div>
+      </div>
+      <div class="cart-sidebar__body" id="wishBody">
+        <div id="wishItems"></div>
+      </div>
+    </div>
+
+    <script src="~/js/stock-manager.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/cart.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/script.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/auth.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/theme.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/language.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/header.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/order-tracking.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/app-promo.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+  </body>
+</html>

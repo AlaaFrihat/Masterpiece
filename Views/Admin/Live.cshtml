@@ -1,0 +1,475 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Live Monitor - Agrismart Admin";
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orders &amp; Fulfillment | Agrismart Admin</title>
+    <link rel="icon" href="~/assets/logo.svg" />
+    <link rel="stylesheet" href="~/css/admin.css" />
+    <link rel="stylesheet" href="~/css/header.css" />
+    <link rel="stylesheet" href="~/css/theme.css" />
+    <link rel="stylesheet" href="~/css/admin-live.css" />
+    <link rel="stylesheet" href="~/css/admin-motion.css" />
+  </head>
+  <body class="admin-page admin-live-page" data-admin-page="true">
+    <!-- SVG Sprite from index.html -->
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      class="svg-sprite-container"
+      aria-hidden="true"
+      style="position: absolute; width: 0; height: 0; overflow: hidden;"
+    >
+      <symbol
+        id="icon-sun"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="5" />
+        <line x1="12" y1="1" x2="12" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="23" />
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+        <line x1="1" y1="12" x2="3" y2="12" />
+        <line x1="21" y1="12" x2="23" y2="12" />
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+      </symbol>
+      <symbol
+        id="icon-moon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </symbol>
+      <symbol
+        id="icon-user"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M5.5 20C5.5 16.5 8.5 14.5 12 14.5C15.5 14.5 18.5 16.5 18.5 20"
+          fill="rgba(16, 185, 129, 0.22)"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+        <circle
+          cx="12"
+          cy="9"
+          r="4"
+          fill="rgba(16, 185, 129, 0.28)"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+        <path
+          d="M12 17.5C13.2 16.5 14 15 13.8 14.2C13 14 11.5 14.8 11.2 16"
+          fill="#10b981"
+          stroke="#059669"
+          stroke-width="0.5"
+        />
+      </symbol>
+    </svg>
+
+    
+
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="admin-brand">
+        <img src="~/assets/logo.svg" alt="Agrismart — Botanical Living &amp; Smart Care" />
+      </div>
+      <a class="live-store" href="/"
+        >▣ <span>View Live Store</span><b>↗</b></a
+      >
+      <p class="side-label">OPERATIONS</p>
+      <nav class="admin-nav">
+        <button data-section="overview">▦ <span>Overview</span></button
+        ><button class="active" data-section="orders">
+          ▣ <span>Orders &amp; Fulfillment</span><i>12</i></button
+        ><button data-section="inventory">
+          ♧ <span>Products &amp; Inventory</span></button
+        ><button data-section="categories">
+          ⊞ <span>Categories &amp; Rooms</span></button
+        ><button data-section="nurseries">
+          🌿 <span>Nurseries &amp; Partners</span><i>5</i></button
+        ><button data-section="customers">
+          ▤ <span>Customers &amp; Reviews</span></button
+        ><button data-section="analytics">
+          ⌁ <span>Analytics &amp; Revenue</span></button
+        ><button data-section="settings">⚙ <span>Settings</span></button>
+      </nav>
+      <div class="wiki-card">
+        <strong>▣ Plant Care Wiki</strong>
+        <p>Nursery manuals, seasonal care logs, and propagation guides.</p>
+        <a href="/Home/AiAssistant">Explore docs →</a>
+      </div>
+      <div class="side-footer">Agrismart Suite v2.4 <span>● Sync OK</span></div>
+    </aside>
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">
+          ☰
+        </button>
+        <div class="admin-search">
+          ⌕<input
+            id="liveSearch"
+            placeholder="Search orders, plants, SKU, customers…"
+          />
+        </div>
+        <div class="range-switch">
+          <button>Today</button><button class="selected">Last 7 Days</button
+          ><button>This Month</button>
+        </div>
+        <div class="top-actions">
+          <span class="online"><b></b> Online · Receiving Orders</span
+          ><button class="lang active">EN</button
+          ><button class="lang">AR</button
+          >
+          <!-- Topbar Theme Toggle (Honeybee & Firefly) -->
+          <label class="agri-toggle theme-bee" aria-label="Toggle Theme" title="Toggle Theme" style="margin: 0 4px;">
+            <input class="agri-toggle__checkbox" type="checkbox" aria-label="Toggle Theme" />
+            <div class="agri-toggle__track">
+              <div class="agri-toggle__night-sky"></div>
+              <div class="agri-clouds">
+                <div class="agri-sun"></div>
+                <div class="agri-cloud agri-cloud--1"></div>
+                <div class="agri-cloud agri-cloud--2"></div>
+              </div>
+              <div class="agri-stars">
+                <div class="agri-star agri-star--1"></div>
+                <div class="agri-star agri-star--2"></div>
+                <div class="agri-star agri-star--3"></div>
+                <div class="agri-star agri-star--4"></div>
+                <div class="agri-firefly agri-firefly--1"></div>
+                <div class="agri-firefly agri-firefly--2"></div>
+                <div class="agri-firefly agri-firefly--3"></div>
+              </div>
+              <div class="agri-hill-back"></div>
+              <div class="agri-hill-front"></div>
+              <div class="agri-toggle__knob">
+                <div class="knob-day">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <ellipse class="bee-wing-l" cx="42" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(-20 42 30)"/>
+                    <ellipse class="bee-wing-r" cx="58" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(20 58 30)"/>
+                    <ellipse cx="50" cy="56" rx="24" ry="18" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M40 39 V73 M52 38 V74 M63 42 V70" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="33" cy="52" r="3.2" fill="#1e293b"/>
+                    <circle cx="32" cy="51" r="1.1" fill="#ffffff"/>
+                    <path d="M29 44 Q24 35 19 37" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="19" cy="37" r="2" fill="#1e293b"/>
+                    <path d="M74 56 L81 56" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="knob-night">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <circle class="firefly-glow" cx="50" cy="60" r="25" fill="rgba(190,242,100,0.32)"/>
+                    <ellipse cx="40" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(-28 40 40)"/>
+                    <ellipse cx="60" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(28 60 40)"/>
+                    <ellipse cx="50" cy="48" rx="9" ry="11" fill="#334155"/>
+                    <ellipse class="firefly-glow" cx="50" cy="64" rx="12" ry="13" fill="#bef264" stroke="#84cc16" stroke-width="2"/>
+                    <circle cx="45" cy="44" r="2.2" fill="#fef08a"/>
+                    <circle cx="55" cy="44" r="2.2" fill="#fef08a"/>
+                    <path d="M46 38 Q42 30 37 32 M54 38 Q58 30 63 32" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </label>
+          <button type="button" class="notify" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i></i></button
+          ><button class="admin-profile">
+            <span class="avatar">SA</span
+            ><span
+              ><strong>Sarah Alaa</strong><small>Operations Lead</small></span
+            ><b>⌄</b></button
+          ><button class="logout-button" data-admin-logout>Log out</button>
+        </div>
+      </header>
+      <main class="admin-content">
+        <div class="live-heading">
+          <div>
+            <p class="live-kicker">
+              AGRISMART LOGISTICS NETWORK <span>●</span> Amman Regional
+              Greenhouse Hub
+            </p>
+            <h1>Live Plant Dispatch &amp; Fulfillment</h1>
+          </div>
+          <div class="live-heading-actions">
+            <button id="scanPlantQrBtn">▧ Scan Plant QR</button
+            ><button id="batchPassportsBtn">
+              ▤ Batch Phytosanitary Passports</button
+            ><button class="manual-order" id="manualOrderBtn">
+              ＋ Manual Order
+            </button>
+          </div>
+        </div>
+        <section class="live-metrics">
+          <article>
+            <span class="live-metric-icon blue">▣</span
+            ><small>Today's Plant Orders</small
+            ><strong id="metricTodayOrders">68</strong>
+            <footer>
+              <b>↗ +18.4%</b><span>vs yesterday</span><em>Cap: 95/day</em>
+            </footer>
+          </article>
+          <article>
+            <span class="live-metric-icon amber">◐</span
+            ><small>Pre-Pack Health Check</small
+            ><strong id="metricPrePack">14</strong>
+            <footer>
+              <b class="tag-amber">● Moisture &amp; Pest Scan</b
+              ><span>Avg 12m</span>
+            </footer>
+          </article>
+          <article>
+            <span class="live-metric-icon blue">♧</span
+            ><small>Climate-Controlled Vans</small><strong>32</strong>
+            <footer>
+              <span>21.8°C / 64% RH Optimal</span
+              ><b class="tag-green">4 Active Fleets</b>
+            </footer>
+          </article>
+          <article>
+            <span class="live-metric-icon green">✓</span
+            ><small>Delivered Safely</small><strong>189</strong>
+            <footer>
+              <b>☺ 99.4%</b><span>zero shock rate</span><em>Past 7 days</em>
+            </footer>
+          </article>
+        </section>
+        <section class="live-layout">
+          <div class="live-orders">
+            <div class="status-tabs">
+              <button class="active" data-status="all">
+                All Orders <b id="countAll">68</b></button
+              ><button data-status="packing">
+                Needs Nursery Packing <b id="countPacking">14</b></button
+              ><button data-status="courier">
+                Ready for Courier <b id="countCourier">12</b></button
+              ><button data-status="out">
+                Out for Delivery <b id="countOut">20</b></button
+              ><button data-status="complete">
+                Completed <b id="countComplete">22</b>
+              </button>
+            </div>
+            <div class="filter-bar">
+              <label
+                >⌕<input
+                  id="orderFilter"
+                  placeholder="Filter by Order #AG-, customer" /></label
+              ><select
+                id="liveRoomFilter"
+                class="inventory-select"
+                style="padding: 8px 12px; font-size: 11px"
+              >
+                <option value="all">▣ All Rooms</option>
+                <option value="Indoor Living">Indoor Living</option>
+                <option value="Bedroom">Bedroom &amp; Air Purifying</option>
+                <option value="Tropical Flowering">Tropical Flowering</option>
+                <option value="Workspace">Workspace Plant</option></select
+              ><select
+                id="liveZoneFilter"
+                class="inventory-select"
+                style="padding: 8px 12px; font-size: 11px"
+              >
+                <option value="all">⌖ Zone: All Regions</option>
+                <option value="Abdoun">Abdoun</option>
+                <option value="Jabal Al-Weibdeh">Jabal Al-Weibdeh</option>
+                <option value="Dabouq">Dabouq</option>
+                <option value="Khalda">Khalda</option></select
+              ><select
+                id="livePackagingFilter"
+                class="inventory-select"
+                style="padding: 8px 12px; font-size: 11px"
+              >
+                <option value="all">▱ Packaging: All</option>
+                <option value="Eco-Fiber">Eco-Fiber Root Wrap</option>
+                <option value="Moisture">Moisture Verification</option>
+                <option value="Cushioned">Cushioned Ceramic</option>
+                <option value="Staked">Staked Support Ring</option></select
+              ><button
+                class="filter-clear"
+                id="liveFilterClear"
+                title="Clear Filters"
+              >
+                ⌇
+              </button>
+            </div>
+            <div class="live-table-wrap">
+              <table class="live-table">
+                <thead>
+                  <tr>
+                    <th>
+                      <input type="checkbox" aria-label="Select all orders" />
+                    </th>
+                    <th>Order ID &amp; Specimen</th>
+                    <th>Customer &amp; Zone</th>
+                    <th>Care &amp; Items Ordered</th>
+                    <th>Courier Climate</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="liveOrderRows"></tbody>
+              </table>
+            </div>
+            <div class="live-table-foot">
+              <span>Showing <strong>1–4</strong> of 68 orders</span
+              ><label
+                >Per page:
+                <select>
+                  <option>10</option>
+                  <option>25</option>
+                </select></label
+              >
+              <div>
+                <button>‹</button><button class="active">1</button
+                ><button>2</button><button>3</button><span>…</span
+                ><button>7</button><button>›</button>
+              </div>
+            </div>
+          </div>
+          <aside class="live-aside">
+            <article class="checklist-card">
+              <div class="aside-title">
+                <h2>☷ Fragile Plant Checklist</h2>
+                <span>Standard<br />v2.4</span>
+              </div>
+              <p>
+                Complete mandatory biological checks before releasing green
+                stock to delivery drivers.
+              </p>
+              <div class="check-item done">
+                <b>✓</b
+                ><span
+                  ><strong>Soil Moisture Verification</strong
+                  ><small
+                    >Ensure root ball is 40–55% moist. Avoid
+                    over-soaking.</small
+                  ></span
+                >
+              </div>
+              <div class="check-item done">
+                <b>✓</b
+                ><span
+                  ><strong>Foliage Pest &amp; Spore Scan</strong
+                  ><small
+                    >Inspect undersides for spider mites or scale
+                    insects.</small
+                  ></span
+                >
+              </div>
+              <div class="check-item done">
+                <b>✓</b
+                ><span
+                  ><strong>Biodegradable Pot Wrap</strong
+                  ><small
+                    >Tie breathable coconut-coir disk to hold potting
+                    mix.</small
+                  ></span
+                >
+              </div>
+              <div class="check-item">
+                <b>□</b
+                ><span
+                  ><strong>Thermal Sleeves (If &lt;14°C)</strong
+                  ><small
+                    >Double-corrugated sleeve for night dispatch runs.</small
+                  ></span
+                >
+              </div>
+              <div class="check-item">
+                <b>□</b
+                ><span
+                  ><strong>Phyto-Care Instruction Card</strong
+                  ><small
+                    >Affix customer lighting/watering card on planter
+                    rim.</small
+                  ></span
+                >
+              </div>
+              <button class="signoff">♧ Sign Off Health Verification</button>
+            </article>
+            <article class="supply-card">
+              <div class="aside-title">
+                <h2>Packaging Supplies</h2>
+                <span>▤</span>
+              </div>
+              <div class="supply">
+                <span
+                  >Eco-Fiber Root Sleeves
+                  <b>340 left<br /><small>(OK)</small></b></span
+                ><i><em style="width: 78%"></em></i>
+              </div>
+              <div class="supply">
+                <span
+                  >Ceramic Cushion Cartons
+                  <b class="warn"
+                    >22 left<br /><small>(Reorder)</small></b
+                  ></span
+                ><i><em class="warning" style="width: 24%"></em></i>
+              </div>
+              <div class="supply">
+                <span
+                  >Thermal Insulation Blankets
+                  <b>185 left<br /><small>(OK)</small></b></span
+                ><i><em style="width: 62%"></em></i>
+              </div>
+              <button class="restock">Restock Packaging Hub →</button>
+            </article>
+            <article class="lead-note">
+              <h2>♧ Nursery Lead Note</h2>
+              <p>
+                Afternoon humidity peak expected at 14:00. Ensure Calathea and
+                Fern orders receive canopy misting before courier load-in.
+              </p>
+            </article>
+          </aside>
+        </section>
+        <section class="fleet-strip">
+          <div>
+            <b>♧</b
+            ><span
+              ><strong>Fleet Climate Telemetry</strong
+              ><small
+                >4 Active Vans transmitting real-time root-zone sensor
+                telemetry</small
+              ></span
+            >
+          </div>
+          <div class="van">
+            <small>Van-01:</small><b>21.2°C ·<br />66% RH</b>
+          </div>
+          <div class="van">
+            <small>Van-02:</small><b>22.0°C ·<br />62% RH</b>
+          </div>
+          <div class="van">
+            <small>Van-03:</small><b>20.8°C ·<br />65% RH</b>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="adminToast" role="status"></div>
+    <script src="~/js/theme.js"></script>
+    <script src="~/js/language.js"></script>
+    <script src="~/js/header.js"></script>
+    <script src="~/js/admin-auth.js"></script>
+    <script src="~/js/admin-live.js"></script>
+    <script src="~/js/admin-number-motion.js"></script>
+  </body>
+</html>
+
+
+

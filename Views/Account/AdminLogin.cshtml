@@ -1,0 +1,136 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Admin Login - Agrismart";
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin sign in | Agrismart</title>
+    <link rel="icon" href="~/assets/logo.svg" />
+    <link rel="stylesheet" href="~/css/admin.css" />
+    <link rel="stylesheet" href="~/css/header.css" />
+    <link rel="stylesheet" href="~/css/theme.css" />
+  </head>
+  <body class="admin-login-page" style="position: relative">
+    <div
+      style="
+        position: absolute;
+        top: 20px;
+        inset-inline-end: 20px;
+        display: flex;
+        gap: 6px;
+      "
+      class="top-actions"
+    >
+      <!-- Liquid Botanical Glider Language Switcher -->
+      <div class="lang-switcher lang-glider" data-lang="en">
+        <div class="lang-glider__thumb"></div>
+        <button class="lang-btn lang-glider__btn active" id="lang-en" type="button" data-lang="en" aria-label="Switch to English">
+          <span class="lang-glider__icon">&#x1F331;</span> EN
+        </button>
+        <button class="lang-btn lang-glider__btn" id="lang-ar" type="button" data-lang="ar" aria-label="Switch to Arabic">
+          &#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577; <span class="lang-glider__icon">&#x1F33F;</span>
+        </button>
+      </div>
+
+      <!-- Theme Toggle (Honeybee & Firefly) -->
+      <label class="agri-toggle theme-bee" id="themeToggle" aria-label="Toggle Theme" title="Toggle Theme">
+        <input class="agri-toggle__checkbox" id="bee-theme-checkbox" type="checkbox" aria-label="Toggle Theme" />
+        <div class="agri-toggle__track">
+          <div class="agri-toggle__night-sky"></div>
+          <div class="agri-clouds">
+            <div class="agri-sun"></div>
+            <div class="agri-cloud agri-cloud--1"></div>
+            <div class="agri-cloud agri-cloud--2"></div>
+          </div>
+          <div class="agri-stars">
+            <div class="agri-star agri-star--1"></div>
+            <div class="agri-star agri-star--2"></div>
+            <div class="agri-star agri-star--3"></div>
+            <div class="agri-star agri-star--4"></div>
+            <div class="agri-firefly agri-firefly--1"></div>
+            <div class="agri-firefly agri-firefly--2"></div>
+            <div class="agri-firefly agri-firefly--3"></div>
+          </div>
+          <div class="agri-hill-back"></div>
+          <div class="agri-hill-front"></div>
+          <div class="agri-toggle__knob">
+            <div class="knob-day">
+              <svg class="knob-svg" viewBox="0 0 100 100">
+                <ellipse class="bee-wing-l" cx="42" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(-20 42 30)"/>
+                <ellipse class="bee-wing-r" cx="58" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(20 58 30)"/>
+                <ellipse cx="50" cy="56" rx="24" ry="18" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+                <path d="M40 39 V73 M52 38 V74 M63 42 V70" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="33" cy="52" r="3.2" fill="#1e293b"/>
+                <circle cx="32" cy="51" r="1.1" fill="#ffffff"/>
+                <path d="M29 44 Q24 35 19 37" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="19" cy="37" r="2" fill="#1e293b"/>
+                <path d="M74 56 L81 56" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="knob-night">
+              <svg class="knob-svg" viewBox="0 0 100 100">
+                <circle class="firefly-glow" cx="50" cy="60" r="25" fill="rgba(190,242,100,0.32)"/>
+                <ellipse cx="40" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(-28 40 40)"/>
+                <ellipse cx="60" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(28 60 40)"/>
+                <ellipse cx="50" cy="48" rx="9" ry="11" fill="#334155"/>
+                <ellipse class="firefly-glow" cx="50" cy="64" rx="12" ry="13" fill="#bef264" stroke="#84cc16" stroke-width="2"/>
+                <circle cx="45" cy="44" r="2.2" fill="#fef08a"/>
+                <circle cx="55" cy="44" r="2.2" fill="#fef08a"/>
+                <path d="M46 38 Q42 30 37 32 M54 38 Q58 30 63 32" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </label>
+    </div>
+    <main class="admin-login-shell">
+      <section class="admin-login-visual">
+        <img src="~/assets/logo.svg" alt="Agrismart" /><span class="admin-eyebrow"
+          >AGRISMART ADMIN CONSOLE</span
+        >
+        <h1>Grow the business<br /><em>behind every garden.</em></h1>
+        <p>Operations, inventory and customer care in one calm workspace.</p>
+        <div class="admin-orb" aria-hidden="true">✿</div>
+      </section>
+      <section class="admin-login-card">
+        <a class="admin-back" href="/">← View live store</a>
+        <div class="admin-mark">✿</div>
+        <h2>Welcome back</h2>
+        <p class="admin-muted">Sign in to manage the Agrismart experience.</p>
+        <form id="adminLoginForm" novalidate>
+          <label
+            >Email address<input
+              name="email"
+              type="email"
+              value="admin@agrismart.com"
+              autocomplete="username"
+              required /></label
+          ><label
+            >Password<input
+              name="password"
+              type="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+          /></label>
+          <p id="adminLoginError" class="admin-error" hidden>
+            That admin email or password is not correct.
+          </p>
+          <button class="admin-primary" type="submit">
+            Sign in to dashboard <span>→</span>
+          </button>
+        </form>
+        <p class="admin-demo-note">
+          Demo access: <strong>admin@agrismart.com</strong> ·
+          <strong>Admin123!</strong>
+        </p>
+      </section>
+    </main>
+    <script src="~/js/theme.js"></script>
+    <script src="~/js/language.js"></script>
+    <script src="~/js/admin-auth.js"></script>
+  </body>
+</html>

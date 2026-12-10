@@ -1,0 +1,181 @@
+using Microsoft.EntityFrameworkCore;
+using AgrismartMVC.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddControllersWithViews();
+builder.Services.AddHttpClient("Ollama", client =>
+{
+    client.Timeout = TimeSpan.FromMinutes(3);
+});
+
+// Register SQL Server Entity Framework Core Database Context
+builder.Services.AddDbContext<AgrismartDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+var app = builder.Build();
+
+// Seed and initialize database
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<AgrismartDbContext>();
+        DbInitializer.Initialize(context);
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "An error occurred while seeding AgrismartDB.");
+    }
+}
+
+// Configure the HTTP request pipeline.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+
+// Legacy and relative .html redirection middleware
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value ?? "";
+    if (path.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
+    {
+        var lower = path.ToLowerInvariant();
+        if (lower.EndsWith("/index.html") || lower == "/index.html")
+        {
+            context.Response.Redirect("/", false);
+            return;
+        }
+        if (lower.EndsWith("pots-accessories.html"))
+        {
+            context.Response.Redirect("/Shop/Pots", false);
+            return;
+        }
+        if (lower.EndsWith("seeds.html"))
+        {
+            context.Response.Redirect("/Shop/Seeds", false);
+            return;
+        }
+        if (lower.EndsWith("shop.html"))
+        {
+            context.Response.Redirect("/Shop", false);
+            return;
+        }
+        if (lower.EndsWith("product.html"))
+        {
+            var q = context.Request.QueryString.Value ?? "";
+            context.Response.Redirect("/Shop/Details" + q, false);
+            return;
+        }
+        if (lower.EndsWith("cart.html"))
+        {
+            context.Response.Redirect("/Cart", false);
+            return;
+        }
+        if (lower.EndsWith("checkout.html"))
+        {
+            context.Response.Redirect("/Cart/Checkout", false);
+            return;
+        }
+        if (lower.EndsWith("payment.html"))
+        {
+            context.Response.Redirect("/Cart/Payment", false);
+            return;
+        }
+        if (lower.EndsWith("order-complete.html"))
+        {
+            context.Response.Redirect("/Cart/OrderComplete", false);
+            return;
+        }
+        if (lower.EndsWith("track-order.html") || lower.EndsWith("order-tracking.html"))
+        {
+            var q = context.Request.QueryString.Value ?? "";
+            context.Response.Redirect("/Account/OrderTracking" + q, false);
+            return;
+        }
+        if (lower.EndsWith("login.html"))
+        {
+            context.Response.Redirect("/Account/Login", false);
+            return;
+        }
+        if (lower.EndsWith("register.html"))
+        {
+            context.Response.Redirect("/Account/Register", false);
+            return;
+        }
+        if (lower.EndsWith("account.html"))
+        {
+            context.Response.Redirect(lower.Contains("merchant") ? "/Merchant/Account" : "/Account/MyAccount", false);
+            return;
+        }
+        if (lower.EndsWith("about.html"))
+        {
+            context.Response.Redirect("/Home/About", false);
+            return;
+        }
+        if (lower.EndsWith("contact.html"))
+        {
+            context.Response.Redirect(lower.Contains("merchant") ? "/Merchant/Contact" : "/Home/Contact", false);
+            return;
+        }
+        if (lower.EndsWith("ai-assistant.html"))
+        {
+            context.Response.Redirect("/Home/AiAssistant", false);
+            return;
+        }
+        if (lower.EndsWith("nearby-stores.html"))
+        {
+            context.Response.Redirect("/Home/NearbyStores", false);
+            return;
+        }
+        if (lower.EndsWith("stores.html") || lower.EndsWith("store.html"))
+        {
+            var q = context.Request.QueryString.Value ?? "";
+            context.Response.Redirect(lower.Contains("merchant") ? "/Merchant/Store" + q : "/Home/Stores" + q, false);
+            return;
+        }
+        if (lower.Contains("merchant"))
+        {
+            if (lower.EndsWith("dashboard.html")) { context.Response.Redirect("/Merchant/Dashboard", false); return; }
+            if (lower.EndsWith("orders.html")) { context.Response.Redirect("/Merchant/Orders", false); return; }
+            if (lower.EndsWith("wallet.html")) { context.Response.Redirect("/Merchant/Wallet", false); return; }
+            if (lower.EndsWith("analytics.html")) { context.Response.Redirect("/Merchant/Analytics", false); return; }
+            if (lower.EndsWith("profile.html")) { context.Response.Redirect("/Merchant/Profile", false); return; }
+            if (lower.EndsWith("invoice.html")) { context.Response.Redirect("/Merchant/Invoice", false); return; }
+        }
+        if (lower.Contains("admin"))
+        {
+            if (lower.EndsWith("dashboard.html")) { context.Response.Redirect("/Admin/Dashboard", false); return; }
+            if (lower.EndsWith("analytics.html")) { context.Response.Redirect("/Admin/Analytics", false); return; }
+            if (lower.EndsWith("categories.html")) { context.Response.Redirect("/Admin/Categories", false); return; }
+            if (lower.EndsWith("customers.html")) { context.Response.Redirect("/Admin/Customers", false); return; }
+            if (lower.EndsWith("inventory.html")) { context.Response.Redirect("/Admin/Inventory", false); return; }
+            if (lower.EndsWith("live.html")) { context.Response.Redirect("/Admin/Live", false); return; }
+            if (lower.EndsWith("nurseries.html")) { context.Response.Redirect("/Admin/Nurseries", false); return; }
+            if (lower.EndsWith("settings.html")) { context.Response.Redirect("/Admin/Settings", false); return; }
+        }
+    }
+    await next();
+});
+
+app.UseStaticFiles();
+app.UseRouting();
+
+app.UseAuthorization();
+
+app.MapStaticAssets();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+app.Run();

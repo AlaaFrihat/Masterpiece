@@ -1,0 +1,433 @@
+@{
+    ViewData["Title"] = "Home - Botanical Living & Smart Care";
+}
+    <!--<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<HERO >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>-->
+    <section class="hero" id="heroSection">
+      <div class="hero__ambient-glow hero__ambient-glow--1"></div>
+      <div class="hero__ambient-glow hero__ambient-glow--2"></div>
+      <div class="container">
+        <div class="hero__inner">
+          <!-- Text -->
+          <div class="hero__content fade-in">
+            <div class="hero__tag">
+              <span class="dot"></span>
+              <span>New Arrivals Just Dropped</span>
+              <span class="hero__tag-sparkle">✨</span>
+            </div>
+            <h1 class="hero__title">
+              Grow Your Own<br />
+              <span class="accent">Little Paradise</span>
+            </h1>
+            <p class="hero__desc">
+              From living rooms to workspaces, make every corner bloom with
+              life. Discover carefully nurtured plants tailored for any
+              environment with intelligent plant-care support.
+            </p>
+            <div class="hero__cta">
+              <a href="/Shop" class="btn btn-primary hero__btn-main btn-flow">
+                <svg
+                  class="btn-flow-arr btn-flow-arr--enter"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+                <span class="btn-flow-text">Shop Now</span>
+                <span class="btn-flow-circle" aria-hidden="true"></span>
+                <svg
+                  class="btn-flow-arr btn-flow-arr--exit"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </a>
+              <a href="#categories" class="btn btn-outline hero__btn-sec">
+                <span>Explore Categories</span>
+              </a>
+            </div>
+            <div class="hero__stats">
+              <div class="hero__stat-item">
+                <div class="hero__stat-num">500+</div>
+                <div class="hero__stat-lbl">Plant Species</div>
+              </div>
+              <div class="hero__stat-item">
+                <div class="hero__stat-num">12K+</div>
+                <div class="hero__stat-lbl">Happy Customers</div>
+              </div>
+              <div class="hero__stat-item">
+                <div class="hero__stat-num">4.9 ★</div>
+                <div class="hero__stat-lbl">Average Rating</div>
+              </div>
+            </div>
+          </div>
+
+          <!------------- Image Anchor with 3D Tilt ------------------>
+          <div class="hero__image-wrapper fade-in">
+            <div class="hero__image" id="heroPlantCard">
+              <div class="hero__image-placeholder">
+                <img
+                  src="~/assets/hero-plant-2.png"
+                  alt="Peace Lily plant in white pot"
+                  class="hero-plant-img"
+                />
+              </div>
+              <div class="hero__floating">
+                <span class="discount-num">30%</span>
+                <span class="discount-lbl">OFF</span>
+              </div>
+              <div class="hero__badge">
+                <div class="hero__badge-icon">🪴</div>
+                <div>
+                  <div class="hero__badge-txt">Best Seller</div>
+                  <div class="hero__badge-val">Desert Rose Cactus</div>
+                </div>
+              </div>
+              <div class="hero__glass-pill">
+                <span class="pill-dot"></span>
+                <span>100% Organic & Healthy</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<< CATEGORIES BAR <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
+    <div class="categories-bar" id="categories">
+      <div class="container">
+        <div class="categories-bar__inner">
+          <div class="cat-pill active" onclick="filterProducts('all')">
+            <span class="emoji">🌿</span> All Plants
+          </div>
+          <div class="cat-pill" onclick="filterProducts('indoor')">
+            <span class="emoji">🪴</span> Indoor
+          </div>
+          <div class="cat-pill" onclick="filterProducts('outdoor')">
+            <span class="emoji">🌲</span> Outdoor
+          </div>
+          <div class="cat-pill" onclick="filterProducts('succulent')">
+            <span class="emoji">🌵</span> Succulents
+          </div>
+          <div class="cat-pill" onclick="filterProducts('tropical')">
+            <span class="emoji">🌴</span> Tropical
+          </div>
+          <div class="cat-pill" onclick="filterProducts('flowering')">
+            <span class="emoji">🌸</span> Flowering
+          </div>
+          <div class="cat-pill" onclick="filterProducts('herb')">
+            <span class="emoji">🌿</span> Herbs
+          </div>
+          <div class="cat-pill" onclick="filterProducts('bonsai')">
+            <span class="emoji">🌳</span> Bonsai
+          </div>
+          <a class="cat-pill cat-pill--link" href="/Shop/Pots"
+            ><span class="emoji">🪴</span> Pots &amp; Accessories</a
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<< PRODUCTS <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
+    <section class="section" id="products">
+      <div class="container">
+        <div class="section-header fade-in">
+          <div>
+            <span class="section-label">Our Collection</span>
+            <h2 class="section-title">Featured <span>Plants</span></h2>
+            <p class="section-subtitle">
+              Handpicked plants for every space and lifestyle
+            </p>
+          </div>
+          <a href="#" class="view-all">View All +</a>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+          <!-- Cards generated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<< FEATURED BANNERS <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
+    <section class="section pt-0">
+      <div class="container">
+        <div class="featured-banner fade-in">
+          <div class="banner-card banner-card--dark">
+            <div>
+              <div class="banner-card__label">Limited Offer</div>
+              <div class="banner-card__title">
+                Premium Tropical<br />Plant Collection
+              </div>
+              <a href="/Shop" class="btn btn-outline-white banner-card__btn"
+                >Shop Now</a
+              >
+            </div>
+            <div class="banner-card__emoji">
+              <img
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCz6KcPW6_0HBBvqNFXXfoVzTDMJhS6n26TStQKnMxslWUBVSxwkWM2KcwACvYT6OBJuZG4LnLYTrnSjWdIXEQhlVStXkKW_bZIv-ML90rpipb6Ec_SyS2r4rHkln11-NJZGAvteErBtNI7YWlnjXBxwjlYxK-WPEHCgIr9I8U-7WFmsxpG3NDIrzzLcssYvORuPvvTBhWHWp4NjQK47y8IiUTDRwsnbq5tL3tqwKk"
+                alt="Discount Banner"
+                class="banner-img-cover"
+              />
+            </div>
+          </div>
+          <div class="banner-card banner-card--light">
+            <div>
+              <div class="banner-card__label">New Arrivals</div>
+              <div class="banner-card__title">
+                Beautiful Flowering<br />Indoor Plants
+              </div>
+              <a href="/Shop" class="btn btn-primary banner-card__btn"
+                >Explore</a
+              >
+            </div>
+            <div class="banner-card__emoji">
+              <img
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTzc1rlXksLjhftcqPqbBikhZKomdzvh3DstYNv7A2bXVzx-iXH4gkd0jCly2vXziO3rm8q4DQDHSgatst1kPbk9x4YbX5jO8rFbSCbXQWF81GANMTp5IjSkikpwi6cElG6LRNK8otrasQTXABPtq_UzZGcPyolvcUyHpYrBqftdVLolf9SkWcsGtXEWxnQgJe6KO7NzoUKFYu2WK6dMN1Uf2n24OVDB6FydR7LXg"
+                alt="Happy Customer"
+                class="banner-img-contain"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< MORE PRODUCTS <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
+    <section class="section pt-0">
+      <div class="container">
+        <div class="section-header fade-in">
+          <div>
+            <span class="section-label">Best Sellers</span>
+            <h2 class="section-title">Top Rated <span>Picks</span></h2>
+          </div>
+          <a href="#" class="view-all">View All &rarr;</a>
+        </div>
+        <div class="product-grid" id="productGrid2"></div>
+      </div>
+    </section>
+
+    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< WHY CHOOSE US <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
+    <section class="section bg-white" id="about">
+      <div class="container">
+        <div class="section-header fade-in flex-center-text">
+          <div>
+            <span class="section-label">Why Agrismart</span>
+            <h2 class="section-title">
+              Everything You Need for a <span>Greener Life</span>
+            </h2>
+            <p class="section-subtitle">
+              From seed to delivery &mdash; we take care of everything
+            </p>
+          </div>
+        </div>
+        <div class="features-grid fade-in">
+          <div class="feature-card">
+            <div class="feature-card__icon">🚚</div>
+            <div class="feature-card__title">Free Delivery</div>
+            <div class="feature-card__desc">
+              Free shipping on all orders over $49. Fast and reliable nationwide
+              delivery.
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-card__icon">🌿</div>
+            <div class="feature-card__title">100% Healthy Plants</div>
+            <div class="feature-card__desc">
+              Every plant is carefully inspected by our horticultural experts
+              before shipping.
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-card__icon">🔄</div>
+            <div class="feature-card__title">30-Day Guarantee</div>
+            <div class="feature-card__desc">
+              Not happy with your plant? We'll replace it for free within 30
+              days.
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-card__icon">💬</div>
+            <div class="feature-card__title">Expert Support</div>
+            <div class="feature-card__desc">
+              Our plant care specialists are available 24/7 to help your plants
+              thrive.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< TESTIMONIALS <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header fade-in flex-center-text">
+          <div>
+            <span class="section-label">Happy Customers</span>
+            <h2 class="section-title">
+              What Our <span>Plant Lovers</span> Say
+            </h2>
+          </div>
+        </div>
+        <div class="testimonials-grid fade-in">
+          <div class="testimonial-card">
+            <div class="testimonial-card__stars">★★★★★</div>
+            <div class="testimonial-card__text">
+              "I am very satisfied with My Plant's service. The delivery was
+              fast and safe, and the variety of houseplants was impressive. I
+              will definitely come back to buy more plants for my home! 🌿"
+            </div>
+            <div class="testimonial-card__author">
+              <div class="testimonial-card__avatar">
+                <img
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjnrNWtGWS8yUcYx3GbhzwYJkAJsWWhMMy415R1UESn_OxTJ2zkixeHfqZvLhyGGe5cNahFnVg-veehaB5jERvnv7IacmAnFLwbWjbDE37U9TCtbgA0oTMWl_wD-1L1oldwRV6TTneMwvz_gpbEj6sMSywz9RkHcylHzrE1jvaZvmL230MJowTYZM439dL2e5aH7KMWXK3x6B8y8fwH-eJVR8uem_zdHEF1kuRvdY"
+                  alt="Kristin Watson"
+                />
+              </div>
+              <div>
+                <div class="testimonial-card__name">Kristin Watson</div>
+                <div class="testimonial-card__role">Happy Customer</div>
+              </div>
+            </div>
+          </div>
+          <div class="testimonial-card">
+            <div class="testimonial-card__stars">★★★★★</div>
+            <div class="testimonial-card__text">
+              "Incredible selection and the care guides that come with each
+              plant are so helpful. My office has never looked greener!"
+            </div>
+            <div class="testimonial-card__author">
+              <div class="testimonial-card__avatar">
+                <img
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjnrNWtGWS8yUcYx3GbhzwYJkAJsWWhMMy415R1UESn_OxTJ2zkixeHfqZvLhyGGe5cNahFnVg-veehaB5jERvnv7IacmAnFLwbWjbDE37U9TCtbgA0oTMWl_wD-1L1oldwRV6TTneMwvz_gpbEj6sMSywz9RkHcylHzrE1jvaZvmL230MJowTYZM439dL2e5aH7KMWXK3x6B8y8fwH-eJVR8uem_zdHEF1kuRvdY"
+                  alt="James Smith"
+                />
+              </div>
+              <div>
+                <div class="testimonial-card__name">Marcus Chen</div>
+                <div class="testimonial-card__role">
+                  Interior Designer &middot; San Francisco
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="testimonial-card">
+            <div class="testimonial-card__stars">★★★★★</div>
+            <div class="testimonial-card__text">
+              "The 30-day guarantee is real &mdash; they replaced my plant no
+              questions asked. Absolutely brilliant customer service!"
+            </div>
+            <div class="testimonial-card__author">
+              <div class="testimonial-card__avatar">
+                <img
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3xH29GF16siGt6OA0GmRjrUYsM7BeK7BwnDP1mfkFkoxSyCSrfQNbsUi7Lks_tMqrOEY4gSSzpiz1musKcmMRA4Wv2SechamDsPjrYVfy3zLDZxDsPxZ7rtWbAux411okiKv3kYRzsqT27_P4Dso57K0flqFERa4WkwNk3QpVDco9WkU7uiKJBmwJ5aUP_PGfxIp2P87ft_doN1zSgAXM00hN7NzYrs3vE7CAGHyXxcbgGugSstys"
+                  alt="Emma Roberts"
+                />
+              </div>
+              <div>
+                <div class="testimonial-card__name">Emma Roberts</div>
+                <div class="testimonial-card__role">
+                  Home Gardener · Chicago
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< NEWSLETTER <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
+    <section class="section py-custom">
+      <div class="container fade-in">
+        <div class="newsletter">
+          <div>
+            <div class="newsletter__title">🌱 Get Plant Care Tips & Deals</div>
+            <div class="newsletter__sub">
+              Join 12,000+ plant lovers. Unsubscribe anytime.
+            </div>
+          </div>
+          <form class="newsletter__form" onsubmit="subscribeNewsletter(event)">
+            <input
+              class="newsletter__input"
+              type="email"
+              placeholder="Enter your email address"
+              required
+            />
+            <button type="submit" class="newsletter__submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< BLOG <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
+    <section class="section pt-0" id="blog">
+      <div class="container">
+        <div class="section-header fade-in">
+          <div>
+            <span class="section-label">Plant Tips</span>
+            <h2 class="section-title">From Our <span>Green Blog</span></h2>
+          </div>
+          <a href="#" class="view-all">Read All </a>
+        </div>
+        <div class="blog-grid fade-in">
+          <div class="blog-card">
+            <div class="blog-card__img">
+              <img
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIEWASaasAKZxm3coFIh9Fc3EOehZ5b_o567XSQJNjjjCyyTJj5l_frs8aueMddYGrj6lUXueDdDoaVQ1gXZpQBKiZjKwQ2Io_jkOfUE2XBM-kOeiJKXXlr2dZtNU4PTlMEoTHP5f1_6JSOL0rQ3LCS3ZQmDveW105_qJswNE6-TyFsQgQWDZUfY6d5qktfrW7nO1qXbHSQnzpEXoXbHAMyF2g-sRru9rV9J-0fdg"
+                alt="Blog 1"
+              />
+            </div>
+            <div class="blog-card__body">
+              <div class="blog-card__tag">Care Guide</div>
+              <div class="blog-card__title">
+                10 Easy-Care Indoor Plants Perfect for Beginners
+              </div>
+              <div class="blog-card__meta">
+                June 12, 2025 &middot; 5 min read
+              </div>
+            </div>
+          </div>
+          <div class="blog-card">
+            <div class="blog-card__img">
+              <img
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_wonQfl_lp7d_BtaFocGs7fPqi1TA59R7xPspxgWpMXWl__5FAEYgq55jPTE02apNOPkaJ4_3TbkkTagDD2Iyji2zxu_vAlfW8CbB3ADxnuaPj3hLXer9ADtl-7hfMjaDjo53ZqNI4Ur-s34bVvlcSYLtG_QvJg8dgQ1v8x1aJW6OaJsd5dJ7p0DFo55PtuD4sCiQ5wPNZs2yqHV47mc4DY-5lGH5feTG5Yppwq8"
+                alt="Blog 2"
+              />
+            </div>
+            <div class="blog-card__body">
+              <div class="blog-card__tag">Watering Tips</div>
+              <div class="blog-card__title">
+                How Often Should You Water Your Succulents?
+              </div>
+              <div class="blog-card__meta">
+                May 28, 2025 &middot; 4 min read
+              </div>
+            </div>
+          </div>
+          <div class="blog-card">
+            <div class="blog-card__img">
+              <img
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcvz3lKDXfPNxs_g3e8DR2AhitnYXExsTVSaZt6It6O3D1AT2xhJ2-TiPJSb7Js6z1bihVp4DOlrPeZN51XMKb3HOmNgIWW4F-Hm-WmrKxLmwyVovfJQdvYVIwYa-MxWbEEbJmZANFZ0qCMknb2ZwztDFWFByZFCcKLefOkui4RjrCUNujBn-mipd6Po44KXp-mIzWy_UX9O7NtXU8F_8yLNqAOHnZQ0xUmToXGnM"
+                alt="Blog 3"
+              />
+            </div>
+            <div class="blog-card__body">
+              <div class="blog-card__tag">Lighting</div>
+              <div class="blog-card__title">
+                Finding the Perfect Spot: Light Requirements for Every Plant
+              </div>
+              <div class="blog-card__meta">May 15, 2025 · 6 min read</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+@section Scripts {
+}
+

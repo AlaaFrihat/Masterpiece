@@ -1,0 +1,537 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Products &amp; Inventory | Agrismart Admin</title>
+    <link rel="icon" href="../assets/logo.svg" />
+    <link rel="stylesheet" href="../css/admin.css" />
+    <link rel="stylesheet" href="../css/header.css" />
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/admin-inventory.css" />
+    <link rel="stylesheet" href="../css/admin-motion.css" />
+  </head>
+  <body class="admin-page inventory-page" data-admin-page="true">
+    <!-- SVG Sprite from index.html -->
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      class="svg-sprite-container"
+      aria-hidden="true"
+      style="position: absolute; width: 0; height: 0; overflow: hidden;"
+    >
+      <symbol
+        id="icon-sun"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="5" />
+        <line x1="12" y1="1" x2="12" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="23" />
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+        <line x1="1" y1="12" x2="3" y2="12" />
+        <line x1="21" y1="12" x2="23" y2="12" />
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+      </symbol>
+      <symbol
+        id="icon-moon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </symbol>
+      <symbol
+        id="icon-user"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M5.5 20C5.5 16.5 8.5 14.5 12 14.5C15.5 14.5 18.5 16.5 18.5 20"
+          fill="rgba(16, 185, 129, 0.22)"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+        <circle
+          cx="12"
+          cy="9"
+          r="4"
+          fill="rgba(16, 185, 129, 0.28)"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+        <path
+          d="M12 17.5C13.2 16.5 14 15 13.8 14.2C13 14 11.5 14.8 11.2 16"
+          fill="#10b981"
+          stroke="#059669"
+          stroke-width="0.5"
+        />
+      </symbol>
+    </svg>
+
+    
+
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="admin-brand">
+        <img src="../assets/logo.svg" alt="Agrismart — Botanical Living &amp; Smart Care" />
+      </div>
+      <a class="live-store" href="../index.html"
+        >▣ <span>View Live Store</span><b>↗</b></a
+      >
+      <p class="side-label">OPERATIONS</p>
+      <nav class="admin-nav">
+        <button data-section="overview">▦ <span>Overview</span></button
+        ><button data-section="orders">
+          ▣ <span>Orders &amp; Fulfillment</span><i>12</i></button
+        ><button class="active" data-section="inventory">
+          ♧ <span>Products &amp; Inventory</span></button
+        ><button data-section="categories">
+          ⊞ <span>Categories &amp; Rooms</span></button
+        ><button data-section="nurseries">
+          🌿 <span>Nurseries &amp; Partners</span><i>5</i></button
+        ><button data-section="customers">
+          ▤ <span>Customers &amp; Reviews</span></button
+        ><button data-section="analytics">
+          ⌁ <span>Analytics &amp; Revenue</span></button
+        ><button data-section="settings">⚙ <span>Settings</span></button>
+      </nav>
+      <div class="wiki-card">
+        <strong>▣ Plant Care Wiki</strong>
+        <p>Nursery manuals, seasonal care logs, and propagation guides.</p>
+        <a href="../ai-assistant.html">Explore docs →</a>
+      </div>
+      <div class="side-footer">Agrismart Suite v2.4 <span>● Sync OK</span></div>
+    </aside>
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div class="admin-search">
+          ⌕<input
+            id="inventorySearch"
+            placeholder="Search orders, plants, SKU, customers…"
+          />
+        </div>
+        <div class="range-switch">
+          <button>Today</button><button class="selected">Last 7 Days</button
+          ><button>This Month</button>
+        </div>
+        <div class="top-actions">
+          <span class="online"><b></b> Online · Receiving Orders</span
+          ><button class="lang active">EN</button
+          ><button class="lang">AR</button
+          >
+          <!-- Topbar Theme Toggle (Honeybee & Firefly) -->
+          <label class="agri-toggle theme-bee" aria-label="Toggle Theme" title="Toggle Theme" style="margin: 0 4px;">
+            <input class="agri-toggle__checkbox" type="checkbox" aria-label="Toggle Theme" />
+            <div class="agri-toggle__track">
+              <div class="agri-toggle__night-sky"></div>
+              <div class="agri-clouds">
+                <div class="agri-sun"></div>
+                <div class="agri-cloud agri-cloud--1"></div>
+                <div class="agri-cloud agri-cloud--2"></div>
+              </div>
+              <div class="agri-stars">
+                <div class="agri-star agri-star--1"></div>
+                <div class="agri-star agri-star--2"></div>
+                <div class="agri-star agri-star--3"></div>
+                <div class="agri-star agri-star--4"></div>
+                <div class="agri-firefly agri-firefly--1"></div>
+                <div class="agri-firefly agri-firefly--2"></div>
+                <div class="agri-firefly agri-firefly--3"></div>
+              </div>
+              <div class="agri-hill-back"></div>
+              <div class="agri-hill-front"></div>
+              <div class="agri-toggle__knob">
+                <div class="knob-day">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <ellipse class="bee-wing-l" cx="42" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(-20 42 30)"/>
+                    <ellipse class="bee-wing-r" cx="58" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(20 58 30)"/>
+                    <ellipse cx="50" cy="56" rx="24" ry="18" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M40 39 V73 M52 38 V74 M63 42 V70" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="33" cy="52" r="3.2" fill="#1e293b"/>
+                    <circle cx="32" cy="51" r="1.1" fill="#ffffff"/>
+                    <path d="M29 44 Q24 35 19 37" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="19" cy="37" r="2" fill="#1e293b"/>
+                    <path d="M74 56 L81 56" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="knob-night">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <circle class="firefly-glow" cx="50" cy="60" r="25" fill="rgba(190,242,100,0.32)"/>
+                    <ellipse cx="40" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(-28 40 40)"/>
+                    <ellipse cx="60" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(28 60 40)"/>
+                    <ellipse cx="50" cy="48" rx="9" ry="11" fill="#334155"/>
+                    <ellipse class="firefly-glow" cx="50" cy="64" rx="12" ry="13" fill="#bef264" stroke="#84cc16" stroke-width="2"/>
+                    <circle cx="45" cy="44" r="2.2" fill="#fef08a"/>
+                    <circle cx="55" cy="44" r="2.2" fill="#fef08a"/>
+                    <path d="M46 38 Q42 30 37 32 M54 38 Q58 30 63 32" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </label>
+          <button type="button" class="notify" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i></i></button
+          ><button class="admin-profile">
+            <span class="avatar">SA</span
+            ><span
+              ><strong>Sarah Alaa</strong><small>Operations Lead</small></span
+            ><b>⌄</b></button
+          ><button class="logout-button" data-admin-logout>Log out</button>
+        </div>
+      </header>
+      <main class="admin-content">
+        <section class="inventory-heading">
+          <div>
+            <p>♧ CATALOG MANAGEMENT &amp; NURSERY STOCKING</p>
+            <h1>Plant Inventory &amp; Nursery Stock</h1>
+            <span
+              >Manage live botanicals, retail pricing, seasonal markdowns,
+              irrigation requirements, and showroom taxonomy.</span
+            >
+          </div>
+          <div>
+            <button id="exportTagsBtn">▤ Export Tags / Barcodes</button
+            ><button id="bulkPriceBtn">% Bulk Price Update</button
+            ><button class="inventory-primary" id="addBotanicalBtn">
+              ＋ Add New Botanical
+            </button>
+          </div>
+        </section>
+        <section class="inventory-metrics">
+          <article>
+            <span>♧</span><small>Active Live Botanicals</small
+            ><strong id="metricActiveCount">128 <em>SKUs total</em></strong
+            ><b>↗ +14 newly propagated</b>
+          </article>
+          <article>
+            <span>◇</span><small>Sale &amp; Promo Campaigns</small
+            ><strong>24</strong><b class="promo">50% Autumn Promo</b
+            ><small>◷ Expires in 9d 14h</small>
+          </article>
+          <article>
+            <span>▣</span><small>Critical &amp; Depleted Stock</small
+            ><strong class="danger">3 <em>Depleted nursery trays</em></strong
+            ><b class="danger-text">! Re-potting needed for Monstera</b>
+          </article>
+          <article>
+            <span>✿</span><small>Nursery Health Index</small
+            ><strong class="healthy">100% <em>Biosecurity Grade A</em></strong
+            ><b>♧ Automated misting active</b>
+          </article>
+        </section>
+        <section class="inventory-tools">
+          <label
+            >⌕<input
+              id="plantSearch"
+              placeholder="Search plant names, Latin genera…" /></label
+          ><select
+            id="catFilter"
+            class="inventory-select"
+            aria-label="Filter by category"
+          >
+            <option value="all">♧ All Plant Categories</option>
+            <option value="Foliage">Foliage Plants</option>
+            <option value="Air-Purifying">Air-Purifying</option>
+            <option value="Flowering">Tropical Flowering</option>
+            <option value="Succulent">Succulents &amp; Cacti</option>
+            <option value="Herbs">Flowering &amp; Herbs</option></select
+          ><select
+            id="roomFilter"
+            class="inventory-select"
+            aria-label="Filter by room"
+          >
+            <option value="all">▣ All Placement Rooms</option>
+            <option value="Indoor Room">Indoor Room</option>
+            <option value="Workspace">Workspace</option>
+            <option value="Bedroom">Bedroom</option>
+            <option value="Bathroom">Bathroom</option>
+            <option value="Outdoor">Outdoor / Balcony</option></select
+          ><select
+            id="stockFilter"
+            class="inventory-select"
+            aria-label="Filter by stock"
+          >
+            <option value="all">▥ All Stock Levels</option>
+            <option value="in-stock">In Stock (>15)</option>
+            <option value="low">Low Stock (&lt;10)</option>
+            <option value="depleted">Depleted (0 units)</option></select
+          ><button
+            id="resetFiltersBtn"
+            title="Reset Filters"
+            style="
+              padding: 10px 14px;
+              background: #f0f2ff;
+              border-radius: 8px;
+              color: #59685e;
+              font-size: 13px;
+            "
+          >
+            ↻
+          </button>
+          <div class="focus-row">
+            <small>FAST FOCUS:</small
+            ><button class="active" data-focus="all">All Stock (128)</button
+            ><button data-focus="foliage">♧ Foliage (42)</button
+            ><button data-focus="succulents">
+              ♧ Succulents &amp; Cacti (28)</button
+            ><button data-focus="flowering">✿ Flowering Tropics (19)</button
+            ><button data-focus="pots">♧ Pots &amp; Vessels (24)</button
+            ><button data-focus="deals">◉ Active 50% Deals (24)</button>
+          </div>
+        </section>
+        <section class="bulk-bar">
+          <span>● <strong id="selectedCount">0 items selected</strong></span
+          ><small>Apply quick adjustments across live nursery database</small
+          ><button id="bulkDiscountBtn">% Set Discount</button
+          ><button id="bulkCareTagBtn">♧ Bulk Care Tag</button
+          ><button id="bulkAssignRoomBtn">⚑ Assign Room</button
+          ><button id="bulkArchiveBtn" class="archive">▣ Archive</button>
+        </section>
+        <section class="inventory-table-wrap">
+          <table class="inventory-table">
+            <thead>
+              <tr>
+                <th>
+                  <input
+                    type="checkbox"
+                    id="selectAllCheckbox"
+                    aria-label="Select all"
+                  />
+                </th>
+                <th>Specimen &amp; Genus</th>
+                <th>Room &amp; Taxonomy</th>
+                <th>Sun &amp; Hydration</th>
+                <th>Retail Price &amp; Margin</th>
+                <th>Stock Level (Nursery)</th>
+                <th>Sales Volume</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryRows"></tbody>
+          </table>
+          <div class="inventory-foot">
+            <span id="inventoryPaginationInfo"
+              >Showing 1 to 8 of 128 specimens</span
+            ><span>8 per page⌄</span>
+            <div id="inventoryPaginationControls">
+              <button id="prevPageBtn">Prev</button
+              ><button class="active">1</button><button>2</button
+              ><button>3</button><span>…</span><button>16</button
+              ><button id="nextPageBtn">Next</button>
+            </div>
+          </div>
+        </section>
+        <section class="inventory-bottom">
+          <article>
+            <div>
+              <h2>♧ Nursery Irrigation Schedule</h2>
+              <b class="cycle">Active Cycle</b>
+            </div>
+            <p>
+              Automated subterranean misting lines synchronised with greenhouse
+              ambient humidity (64% RH).
+            </p>
+            <span>Zone A: Tropical Ferns &amp; Ficus <b>Runs in 42m</b></span
+            ><i><em style="width: 78%"></em></i
+            ><span
+              >Zone B: Succulents &amp; Cacti Bench <b>Dry soak in 4d</b></span
+            ><i><em class="orange" style="width: 24%"></em></i>
+          </article>
+          <article>
+            <div>
+              <h2>♧ Autumn 50% Campaign</h2>
+              <b class="campaign">Live on Store</b>
+            </div>
+            <div class="campaign-box">
+              <small
+                >Campaign Duration<br /><strong
+                  >21 – 30 Sept (Ending Soon)</strong
+                ></small
+              ><small
+                >Participating Items<br /><strong>24 Plants</strong></small
+              >
+            </div>
+            <p>Revenue generated: <b>$12,480.00</b> <a>Manage Promo →</a></p>
+          </article>
+          <article class="print-card">
+            <small>NURSERY DISPATCH HUB</small>
+            <h2>Print Live Botanical Tags</h2>
+            <p>
+              Generate soil-safe waterproof stake tags with instant room-care
+              instructions for customer order parcels.
+            </p>
+            <button id="printTagsBtn">Print 128 Plant Tags (PDF)</button>
+          </article>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="inventoryToast"></div>
+    <!-- Set Custom Discount Modal -->
+    <div class="modal" id="discountModal" hidden>
+      <div class="modal-card" style="max-width: 480px;">
+        <button class="modal-close" id="closeDiscountModal">×</button>
+        <h2 id="discountModalTitle">Set Custom Discount</h2>
+        <p id="discountModalSubtitle">
+          Specify a discount percentage to apply to selected botanical items and synchronize directly with the live storefront.
+        </p>
+
+        <div style="margin-top: 14px;">
+          <label style="margin-bottom: 6px; font-weight: 700; font-size: 13px;">Quick Presets</label>
+          <div class="discount-presets" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+            <button type="button" class="preset-btn" data-percent="10">10%</button>
+            <button type="button" class="preset-btn is-active" data-percent="15">15%</button>
+            <button type="button" class="preset-btn" data-percent="20">20%</button>
+            <button type="button" class="preset-btn" data-percent="25">25%</button>
+            <button type="button" class="preset-btn" data-percent="30">30%</button>
+            <button type="button" class="preset-btn" data-percent="50">50%</button>
+            <button type="button" class="preset-btn preset-btn--remove" data-percent="0" style="color: #dc2626; border-color: #fecaca; background: #fef2f2;">0% (Remove)</button>
+          </div>
+
+          <label for="customDiscountPercent" style="font-weight: 700; font-size: 13px;">Discount Percentage (%)
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
+              <input id="customDiscountPercent" type="number" min="0" max="95" step="1" value="15" style="width: 100px; height: 42px; font-size: 16px; font-weight: 700; text-align: center;" />
+              <span style="font-size: 16px; font-weight: 700; color: #475569;">%</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Live Price Preview Box -->
+        <div id="discountPreviewBox" style="margin-top: 16px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; max-height: 160px; overflow-y: auto;">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 8px;">Preview Impact on Selected Items</div>
+          <div id="discountPreviewList" style="font-size: 12px; display: grid; gap: 6px;"></div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="button" id="cancelDiscountBtn" class="admin-secondary" style="flex: 1; height: 44px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer;">Cancel</button>
+          <button type="button" id="applyDiscountBtn" class="admin-primary" style="flex: 2; height: 44px; border: 0; border-radius: 8px; background: #15803d; color: #fff; font-weight: 700; cursor: pointer;">✓ Apply to Store &amp; Inventory</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal" id="botanicalModal" hidden>
+      <div class="modal-card">
+        <button class="modal-close" id="closeBotanicalModal">×</button>
+        <h2>Add New Botanical Specimen</h2>
+        <p>
+          Catalog entry for greenhouse inventory, irrigation scheduling, and
+          retail display.
+        </p>
+        <form id="botanicalForm">
+          <label
+            >Plant Common Name<input
+              id="botanicalName"
+              required
+              placeholder="e.g. Calathea Orbifolia" /></label
+          ><label
+            >Latin / Scientific Genus<input
+              id="botanicalGenus"
+              required
+              placeholder="e.g. Calathea orbifolia"
+          /></label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+            <label
+              >Placement Room<select
+                id="botanicalRoom"
+                style="
+                  height: 43px;
+                  border: 1px solid #dce5df;
+                  border-radius: 8px;
+                  padding: 0 10px;
+                  background: #fff;
+                "
+              >
+                <option>Indoor Room</option>
+                <option>Workspace</option>
+                <option>Bedroom</option>
+                <option>Bathroom</option>
+                <option>Outdoor / Balcony</option>
+              </select></label
+            ><label
+              >Taxonomy Category<select
+                id="botanicalCategory"
+                style="
+                  height: 43px;
+                  border: 1px solid #dce5df;
+                  border-radius: 8px;
+                  padding: 0 10px;
+                  background: #fff;
+                "
+              >
+                <option>Ornamental Foliage</option>
+                <option>Air-Purifying</option>
+                <option>Tropical Flowering</option>
+                <option>Succulents &amp; Cacti</option>
+                <option>Pots &amp; Vessels</option>
+              </select></label
+            >
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+            <label
+              >Sunlight Exposure<input
+                id="botanicalSun"
+                placeholder="e.g. Bright Indirect" /></label
+            ><label
+              >Hydration Frequency<input
+                id="botanicalWater"
+                placeholder="e.g. 1x/wk"
+            /></label>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+            <label
+              >Retail Price ($)<input
+                id="botanicalPrice"
+                type="number"
+                step="0.01"
+                required
+                placeholder="24.99" /></label
+            ><label
+              >Initial Stock (Pots)<input
+                id="botanicalStock"
+                type="number"
+                required
+                placeholder="30"
+            /></label>
+          </div>
+          <label
+            >Badge / Deal<select
+              id="botanicalBadge"
+              style="
+                height: 43px;
+                border: 1px solid #dce5df;
+                border-radius: 8px;
+                padding: 0 10px;
+                background: #fff;
+              "
+            >
+              <option value="">None</option>
+              <option value="NEW">NEW</option>
+              <option value="BESTSELLER">BESTSELLER</option>
+              <option value="HARDY">HARDY</option>
+              <option value="50% OFF">50% OFF</option>
+            </select></label
+          ><button type="submit" class="admin-primary" style="margin-top: 16px">
+            ＋ Save Botanical to Catalog
+          </button>
+        </form>
+      </div>
+    </div>
+    <script src="../js/theme.js"></script>
+    <script src="../js/language.js"></script>
+    <script src="../js/header.js"></script>
+    <script src="../js/admin-auth.js"></script>
+    <script src="../js/stock-manager.js"></script>
+    <script src="../js/admin-inventory.js"></script>
+    <script src="../js/admin-number-motion.js"></script>
+  </body>
+</html>
