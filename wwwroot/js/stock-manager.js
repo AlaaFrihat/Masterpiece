@@ -99,6 +99,16 @@
     "root growth starter": 20,
     "premium worm castings": 14,
     "citrus plant fertilizer": 15,
+
+    // Plant Protection
+    "neem oil spray": 20,
+    "insecticidal soap spray": 22,
+    "copper fungicide spray": 15,
+    "powdery mildew treatment": 18,
+    "yellow sticky traps": 30,
+    "fungus gnat control granules": 16,
+    "diatomaceous earth powder": 14,
+    "pruning tool disinfectant": 25,
   };
 
   function normalizeKey(str) {

@@ -2011,6 +2011,49 @@ html[data-theme="dark"] .ai-chat-product {
   border-radius: 50%;
   animation: aiSpin 0.8s linear infinite;
 }
+.ai-diag-stage {
+  color: var(--ai-green);
+  font-weight: 700;
+}
+.ai-diag-bar {
+  position: relative;
+  width: min(280px, 80%);
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ai-line);
+}
+.ai-diag-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--ai-green);
+  animation: aiBar 1.6s ease-in-out infinite;
+}
+@keyframes aiBar {
+  0% {
+    left: -40%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-diag-bar i {
+    animation: none;
+    width: 100%;
+    opacity: 0.4;
+  }
+}
+.ai-product-mini .ai-product-why {
+  display: block;
+  margin: 0 0 6px;
+  color: #67776d;
+  font-size: 0.6rem;
+  line-height: 1.35;
+}
 @keyframes aiSpin {
   to {
     transform: rotate(360deg);

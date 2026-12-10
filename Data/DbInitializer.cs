@@ -271,6 +271,84 @@ public static class DbInitializer
             context.SaveChanges();
         }
 
+        // 5b. Plant Protection catalog (pest & disease control). Idempotent, so databases created before this
+        //     category existed receive it on the next start. Names/prices match the storefront catalog exactly,
+        //     because orders are matched to products by NAME and priced from here.
+        var protectionCat = context.Categories.FirstOrDefault(c => c.CategoryName == "Plant Protection");
+        if (protectionCat == null)
+        {
+            protectionCat = new CategoryEntity { CategoryName = "Plant Protection", CategoryNameAr = "حماية النباتات", IsActive = true };
+            context.Categories.Add(protectionCat);
+            context.SaveChanges();
+        }
+
+        var protectionCatalog = new (string Name, string NameAr, string Description, string DescriptionAr, string Traits, decimal Price, string Image, int Stock)[]
+        {
+            ("Neem Oil Spray", "بخاخ زيت النيم",
+                "Plant-based spray for aphids, mites and whiteflies on leaves.",
+                "بخاخ نباتي لمكافحة المنّ والعناكب والذباب الأبيض على الأوراق.",
+                "pest insect aphid mite whitefly mildew neem organic spray", 9.50m, "/assets/protection/neem-oil-spray.svg", 20),
+            ("Insecticidal Soap Spray", "بخاخ الصابون الحشري",
+                "Gentle contact spray for aphids, mealybugs and spider mites.",
+                "بخاخ ملامسة لطيف للمنّ والبق الدقيقي والعناكب الحمراء.",
+                "pest insect aphid mealybug spider mite soap spray beginner", 8.25m, "/assets/protection/insecticidal-soap.svg", 22),
+            ("Copper Fungicide Spray", "بخاخ النحاس المضاد للفطريات",
+                "Helps control leaf spot, rust and blight on garden plants.",
+                "يساعد على مكافحة تبقع الأوراق والصدأ واللفحة في نباتات الحديقة.",
+                "disease fungus fungal leaf spot rust blight copper fungicide spray", 11.00m, "/assets/protection/copper-fungicide.svg", 15),
+            ("Powdery Mildew Treatment", "علاج البياض الدقيقي",
+                "Ready-to-use spray for the white powdery coating on leaves.",
+                "بخاخ جاهز للاستخدام لمعالجة الطبقة البيضاء الشبيهة بالمسحوق على الأوراق.",
+                "disease fungus powdery mildew white coating spray", 10.00m, "/assets/protection/powdery-mildew-treatment.svg", 18),
+            ("Yellow Sticky Traps", "مصائد لاصقة صفراء",
+                "Catches fungus gnats, whiteflies and other flying pests.",
+                "تصطاد ذباب التربة والذباب الأبيض وغيرها من الحشرات الطائرة.",
+                "pest insect gnat whitefly flying sticky trap indoor beginner", 5.50m, "/assets/protection/yellow-sticky-traps.svg", 30),
+            ("Fungus Gnat Control Granules", "حبيبات مكافحة ذباب التربة",
+                "Soil granules that target fungus gnat larvae in potted plants.",
+                "حبيبات للتربة تستهدف يرقات ذباب التربة في النباتات المزروعة بالأصص.",
+                "pest insect gnat larvae soil granules organic potted", 7.75m, "/assets/protection/gnat-control-granules.svg", 16),
+            ("Diatomaceous Earth Powder", "مسحوق الأرض الدياتومية",
+                "Natural powder barrier for ants, slugs and crawling insects.",
+                "حاجز طبيعي بالمسحوق ضد النمل والقواقع والحشرات الزاحفة.",
+                "pest insect ant slug snail crawling powder organic barrier", 8.00m, "/assets/protection/diatomaceous-earth.svg", 14),
+            ("Pruning Tool Disinfectant", "معقّم أدوات التقليم",
+                "Cleans blades between plants to help stop diseases spreading.",
+                "ينظّف الشفرات بين نبتة وأخرى للمساعدة في منع انتشار الأمراض.",
+                "disease spread clean tools pruning shears disinfectant spray", 6.75m, "/assets/protection/tool-disinfectant.svg", 25),
+        };
+
+        foreach (var item in protectionCatalog)
+        {
+            if (context.Products.Any(p => p.ProductName == item.Name)) continue;
+
+            var product = new ProductEntity
+            {
+                StoreId = defaultStore.StoreId,
+                CategoryId = protectionCat.CategoryId,
+                ProductName = item.Name,
+                ProductNameAr = item.NameAr,
+                Description = item.Description,
+                DescriptionAr = item.DescriptionAr,
+                Traits = item.Traits,
+                RetailPrice = item.Price,
+                WholesalePrice = Math.Round(item.Price * 0.65m, 2),
+                ImageUrl = item.Image,
+                ProductStatus = "ACTIVE"
+            };
+            context.Products.Add(product);
+            context.SaveChanges();
+
+            context.Inventories.Add(new InventoryEntity
+            {
+                ProductId = product.ProductId,
+                QuantityOnHand = item.Stock,
+                LowStockThreshold = 5,
+                UpdatedAt = DateTime.UtcNow
+            });
+            context.SaveChanges();
+        }
+
         // 6. Seed Coupons
         if (!context.Coupons.Any())
         {

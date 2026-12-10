@@ -1,0 +1,293 @@
+/* AI assistant page — chat-first layout (loads after ai-assistant.css) */
+.ai-page {
+  --aiA-pale: #eff9f2;
+  --aiA-on-pale: #0a5a28;
+  --aiA-shadow: #16391d14;
+}
+html[data-theme="dark"] .ai-page {
+  --aiA-pale: #1f3a28;
+  --aiA-on-pale: #bfe9cf;
+  --aiA-shadow: #00000040;
+}
+
+.aiA {
+  padding: 22px 0 8px;
+}
+.aiA-stage {
+  width: min(1100px, calc(100% - 48px));
+}
+.aiA-top,
+.aiA-chat {
+  max-width: 820px;
+  margin-inline: auto;
+}
+.aiA-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.aiA-top .ai-breadcrumb {
+  margin: 0;
+}
+
+/* The conversation card */
+.aiA-chat {
+  overflow: hidden;
+  border: 1px solid var(--ai-line);
+  border-radius: 24px;
+  background: var(--ai-card);
+  box-shadow: 0 18px 54px var(--aiA-shadow);
+  padding-bottom: 4px;
+}
+.aiA-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--ai-line);
+}
+.aiA-chat.is-empty .aiA-bar {
+  display: none;
+}
+.aiA-hello {
+  display: none;
+  padding: 46px 24px 4px;
+  text-align: center;
+}
+.aiA-chat.is-empty .aiA-hello {
+  display: block;
+}
+.aiA-spark {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--aiA-pale);
+  color: var(--ai-green);
+  font-size: 1.45rem;
+}
+.aiA-hello h1,
+.aiA-hello h2 {
+  margin: 0 0 8px;
+  color: var(--ai-ink);
+  font-size: clamp(1.55rem, 3.6vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+.aiA-hello p {
+  margin: 0;
+  color: var(--ai-muted);
+  font-size: 0.92rem;
+}
+.aiA-chat.is-empty .ai-chat-messages {
+  display: none;
+}
+.aiA-chat .ai-chat-messages {
+  min-height: 260px;
+  max-height: min(58vh, 560px);
+}
+
+/* Composer */
+.aiA-chat .ai-chat-composer {
+  align-items: center;
+  margin: 16px clamp(14px, 4vw, 40px) 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ai-line);
+  border-radius: 20px;
+  background: var(--ai-card);
+}
+.aiA-chat.is-empty .ai-chat-composer {
+  margin-top: 26px;
+  padding: 14px 14px;
+  box-shadow: 0 8px 28px var(--aiA-shadow);
+}
+.aiA-chat .ai-chat-composer:focus-within {
+  border-color: #3fae68;
+  box-shadow: 0 0 0 4px #18a44920;
+}
+.aiA-chat .ai-chat-composer textarea {
+  min-height: 44px;
+  padding: 11px 4px;
+  color: var(--ai-ink);
+  font-size: 0.9rem;
+}
+.aiA-chat.is-empty .ai-chat-composer textarea {
+  font-size: 0.98rem;
+}
+.aiA-chat .ai-chat-attach {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ai-muted);
+}
+.aiA-chat .ai-chat-attach:hover {
+  background: var(--aiA-pale);
+  color: var(--ai-green);
+}
+.aiA-chat .ai-chat-attach svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aiA-chat .ai-chat-send {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+html[dir="rtl"] .aiA-chat .ai-chat-send svg {
+  transform: scaleX(-1);
+}
+
+/* Suggestion chips */
+.aiA-chat .ai-chat-suggestions {
+  justify-content: center;
+  margin: 16px clamp(14px, 4vw, 40px) 4px;
+}
+.aiA-chat:not(.is-empty) .ai-chat-suggestions {
+  display: none;
+}
+.aiA-chat .ai-chat-suggestions button {
+  padding: 8px 14px;
+  border-color: var(--ai-line);
+  background: var(--ai-card);
+  color: var(--ai-ink);
+  font-size: 0.76rem;
+}
+.aiA-chat .ai-chat-suggestions button:hover {
+  border-color: var(--ai-green);
+  background: var(--aiA-pale);
+  color: var(--aiA-on-pale);
+}
+.aiA-chat .ai-chat-footnote {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 12px 24px 14px;
+  text-align: center;
+}
+.aiA-chat:not(.is-empty) .ai-chat-footnote span:first-child {
+  display: none;
+}
+.aiA-chat .ai-chat-new {
+  border-color: var(--ai-line);
+  background: var(--ai-card);
+  color: var(--ai-muted);
+}
+
+/* Tool pills */
+.aiA-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 18px 0 4px;
+}
+.ai-page .aiA-tools .ai-tab {
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ai-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.ai-page .aiA-tools .ai-tab:hover {
+  background: var(--aiA-pale);
+  color: var(--aiA-on-pale);
+}
+.ai-page .aiA-tools .ai-tab.is-active {
+  border-color: var(--ai-green);
+  background: var(--aiA-pale);
+  color: var(--aiA-on-pale);
+  box-shadow: none;
+}
+html[data-theme="dark"] .ai-page .aiA-tools .ai-tab {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ai-muted);
+}
+html[data-theme="dark"] .ai-page .aiA-tools .ai-tab:hover {
+  background: var(--aiA-pale);
+  color: var(--aiA-on-pale);
+}
+html[data-theme="dark"] .ai-page .aiA-tools .ai-tab.is-active {
+  border-color: #31a95f;
+  background: var(--aiA-pale);
+  color: var(--aiA-on-pale);
+}
+
+/* Panels opened from the tool pills */
+.aiA-panels {
+  margin-top: 10px;
+  padding-bottom: 8px;
+}
+.aiA-panels .ai-panel.is-active {
+  margin-top: 8px;
+}
+.aiA-panels .ai-lookup-card {
+  max-width: 820px;
+  margin-inline: auto;
+}
+.aiA-panelhead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 16px;
+}
+.aiA-panelhead h2 {
+  margin: 0;
+  color: var(--ai-ink);
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+.aiA-panelhead p {
+  margin: 4px 0 0;
+  color: var(--ai-muted);
+  font-size: 0.8rem;
+}
+.aiA-panels .ai-disclaimer {
+  max-width: 820px;
+  margin: 18px auto 0;
+}
+
+@media (max-width: 620px) {
+  .aiA-stage {
+    width: calc(100% - 28px);
+  }
+  .aiA-top {
+    flex-wrap: wrap;
+  }
+  .aiA-hello {
+    padding-top: 32px;
+  }
+  .aiA-chat {
+    border-radius: 20px;
+  }
+  .aiA-panelhead {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aiA-chat * {
+    scroll-behavior: auto;
+  }
+}

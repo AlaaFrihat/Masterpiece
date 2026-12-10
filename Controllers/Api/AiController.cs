@@ -1,6 +1,8 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace AgrismartMVC.Controllers.Api;
 
@@ -51,6 +53,8 @@ public sealed class AiController : ControllerBase
     }
 
     [HttpPost("chat")]
+    [Authorize]
+    [EnableRateLimiting("ai-chat")]
     [RequestSizeLimit(2_000_000)]
     public async Task<IActionResult> Chat(
         [FromBody] AiChatRequest request,
@@ -118,6 +122,7 @@ public sealed class AiController : ControllerBase
                     messages = ollamaMessages,
                     stream = false,
                     think = false,
+                    keep_alive = "30m",
                     options = new { num_ctx = 2048, num_predict = 512 }
                 },
                 cancellationToken);

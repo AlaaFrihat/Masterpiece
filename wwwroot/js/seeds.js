@@ -116,11 +116,106 @@
     },
   ];
 
-  fertilizerProducts.forEach((product) => {
+  // Pest & disease control items (category "protection").
+  const protectionProducts = [
+    {
+      id: "protection-neem-oil-spray",
+      name: "Neem Oil Spray",
+      price: 9.5,
+      pack: "250 ML",
+      quality: "organic beginner",
+      description: "Plant-based spray for aphids, mites and whiteflies on leaves.",
+      image: "assets/protection/neem-oil-spray.svg",
+      rank: 23,
+      newest: 23,
+    },
+    {
+      id: "protection-insecticidal-soap",
+      name: "Insecticidal Soap Spray",
+      price: 8.25,
+      pack: "500 ML",
+      quality: "beginner",
+      description: "Gentle contact spray for aphids, mealybugs and spider mites.",
+      image: "assets/protection/insecticidal-soap.svg",
+      rank: 24,
+      newest: 24,
+    },
+    {
+      id: "protection-copper-fungicide",
+      name: "Copper Fungicide Spray",
+      price: 11,
+      pack: "250 ML",
+      quality: "",
+      description: "Helps control leaf spot, rust and blight on garden plants.",
+      image: "assets/protection/copper-fungicide.svg",
+      rank: 25,
+      newest: 25,
+    },
+    {
+      id: "protection-powdery-mildew-treatment",
+      name: "Powdery Mildew Treatment",
+      price: 10,
+      pack: "500 ML",
+      quality: "",
+      description: "Ready-to-use spray for the white powdery coating on leaves.",
+      image: "assets/protection/powdery-mildew-treatment.svg",
+      rank: 26,
+      newest: 26,
+    },
+    {
+      id: "protection-yellow-sticky-traps",
+      name: "Yellow Sticky Traps",
+      price: 5.5,
+      pack: "10 PACK",
+      quality: "beginner",
+      description: "Catches fungus gnats, whiteflies and other flying pests.",
+      image: "assets/protection/yellow-sticky-traps.svg",
+      rank: 27,
+      newest: 27,
+    },
+    {
+      id: "protection-gnat-control-granules",
+      name: "Fungus Gnat Control Granules",
+      price: 7.75,
+      pack: "200 G",
+      quality: "organic",
+      description: "Soil granules that target fungus gnat larvae in potted plants.",
+      image: "assets/protection/gnat-control-granules.svg",
+      rank: 28,
+      newest: 28,
+    },
+    {
+      id: "protection-diatomaceous-earth",
+      name: "Diatomaceous Earth Powder",
+      price: 8,
+      pack: "400 G",
+      quality: "organic",
+      description: "Natural powder barrier for ants, slugs and crawling insects.",
+      image: "assets/protection/diatomaceous-earth.svg",
+      rank: 29,
+      newest: 29,
+    },
+    {
+      id: "protection-tool-disinfectant",
+      name: "Pruning Tool Disinfectant",
+      price: 6.75,
+      pack: "250 ML",
+      quality: "beginner",
+      description: "Cleans blades between plants to help stop diseases spreading.",
+      image: "assets/protection/tool-disinfectant.svg",
+      rank: 30,
+      newest: 30,
+    },
+  ];
+
+  [
+    ...fertilizerProducts.map((product) => ({ ...product, image: "/" + product.image.replace(/^\//, ""), type: "fertilizers", label: "Fertilizers", badge: "Plant care" })),
+    ...protectionProducts.map((product) => ({ ...product, image: "/" + product.image.replace(/^\//, ""), type: "protection", label: "Plant Protection", badge: "Protection" })),
+  ].forEach((product) => {
     const column = document.createElement("div");
     column.className = "col product-column";
     Object.assign(column.dataset, {
-      category: "fertilizers",
+      category: product.type,
       quality: product.quality,
       price: String(product.price),
       productImage: product.image,
@@ -128,7 +223,7 @@
       newest: String(product.newest),
       productId: product.id,
     });
-    column.innerHTML = `<article class="product-card h-100"><div class="product-image-wrap fertilizer-image-wrap"><span class="product-badge">Plant care</span><button class="wishlist-button" type="button" aria-label="Add ${product.name} to wishlist" aria-pressed="false">♡</button><img class="fertilizer-product-image" src="${product.image}" alt="${product.name}, ${product.pack}" loading="lazy"></div><div class="product-info"><p class="product-category">Fertilizers</p><h3>${product.name}</h3><p class="fertilizer-description">${product.description}</p><div class="product-price"><span>$${product.price.toFixed(2)}</span></div><button class="btn add-cart-button" type="button" data-product-name="${product.name}">Add to Cart</button></div></article>`;
+    column.innerHTML = `<article class="product-card h-100"><div class="product-image-wrap fertilizer-image-wrap"><span class="product-badge">${product.badge}</span><button class="wishlist-button" type="button" aria-label="Add ${product.name} to wishlist" aria-pressed="false">♡</button><img class="fertilizer-product-image" src="${product.image}" alt="${product.name}, ${product.pack}" loading="lazy"></div><div class="product-info"><p class="product-category">${product.label}</p><h3>${product.name}</h3><p class="fertilizer-description">${product.description}</p><div class="product-price"><span>$${product.price.toFixed(2)}</span></div><button class="btn add-cart-button" type="button" data-product-name="${product.name}">Add to Cart</button></div></article>`;
     grid.append(column);
   });
 
@@ -153,7 +248,7 @@
     cards.forEach((card) => {
       const cardQualities = (card.dataset.quality || "").split(" ");
       const cardCategory = card.dataset.category || "";
-      const isFertilizer = cardCategory === "fertilizers";
+      const isFertilizer = cardCategory === "fertilizers" || cardCategory === "protection";
 
       let categoryMatch = false;
       if (!categories.length) {
@@ -162,11 +257,11 @@
         const hasSeeds = categories.includes("seeds");
         const hasFertilizers = categories.includes("fertilizers");
         const specificSeedCats = categories.filter(
-          (c) => c !== "seeds" && c !== "fertilizers",
+          (c) => c !== "seeds" && c !== "fertilizers" && c !== "protection",
         );
 
         if (isFertilizer) {
-          categoryMatch = hasFertilizers;
+          categoryMatch = categories.includes(cardCategory);
         } else {
           // Card is a seed product (vegetables, herbs, flowers, fruits)
           if (specificSeedCats.length > 0) {
@@ -238,7 +333,7 @@
       const id =
         card.dataset.productId ||
         `seed-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-      const isFertilizer = card.dataset.category === "fertilizers";
+      const isFertilizer = ["fertilizers", "protection"].includes(card.dataset.category);
       const image = isFertilizer
         ? card.dataset.productImage
         : typeof window.createSeedThumbnail === "function"
@@ -251,7 +346,7 @@
           price,
           image,
           1,
-          isFertilizer ? "Fertilizers" : "Seeds",
+          card.dataset.category === "protection" ? "Plant Protection" : isFertilizer ? "Fertilizers" : "Seeds",
         );
       const original = button.textContent;
       button.textContent = "Added ✓";
