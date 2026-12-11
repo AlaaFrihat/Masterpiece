@@ -480,3 +480,40 @@ public class CartItemEntity
     public int Quantity { get; set; } = 1;
 }
 
+
+[Table("Payments")]
+public class PaymentEntity
+{
+    [Key]
+    [Column("payment_id")]
+    public long PaymentId { get; set; }
+
+    [Column("order_id")]
+    public long OrderId { get; set; }
+
+    // CARD, PAYPAL or GOOGLEPAY (check constraint ck_payments_method)
+    [Required]
+    [MaxLength(40)]
+    [Column("payment_method")]
+    public string PaymentMethod { get; set; } = "CARD";
+
+    // PENDING, AUTHORIZED, PAID, FAILED or REFUNDED (check constraint ck_payments_status)
+    [Required]
+    [MaxLength(40)]
+    [Column("payment_status")]
+    public string PaymentStatus { get; set; } = "PENDING";
+
+    [MaxLength(400)]
+    [Column("provider_reference")]
+    public string? ProviderReference { get; set; }
+
+    [MaxLength(4)]
+    [Column("card_last_four")]
+    public string? CardLastFour { get; set; }
+
+    [Column("amount", TypeName = "decimal(12,2)")]
+    public decimal Amount { get; set; }
+
+    [Column("created_at")]
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}

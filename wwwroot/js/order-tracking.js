@@ -125,7 +125,13 @@
             deliveryEnd: mOrder.deliveryEnd || new Date(Date.now() + 86400000 * 3).toISOString(),
             deliveredAt: mOrder.deliveredAt || (mOrder.status === "delivered" ? new Date().toISOString() : null),
             status: mOrder.status,
-            paymentMethod: String(mOrder.payment || "").toLowerCase().includes("paypal") ? "paypal" : String(mOrder.payment || "").toLowerCase().includes("cash") ? "cod" : "card",
+            paymentMethod: (() => {
+              const p = String(mOrder.payment || "").toLowerCase();
+              if (p.includes("paypal")) return "paypal";
+              if (p.includes("google")) return "googlepay";
+              if (p.includes("cash")) return "cod";
+              return "card";
+            })(),
             paymentReference: mOrder.paymentReference || "TXN-" + mOrder.id,
             total: mOrder.amount || mOrder.total || 0,
             items: Array.isArray(mOrder.lineItems) ? mOrder.lineItems : []

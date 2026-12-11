@@ -21,6 +21,7 @@ public class AgrismartDbContext : DbContext
     public DbSet<OrderEntity> Orders => Set<OrderEntity>();
     public DbSet<StoreOrderEntity> StoreOrders => Set<StoreOrderEntity>();
     public DbSet<OrderItemEntity> OrderItems => Set<OrderItemEntity>();
+    public DbSet<PaymentEntity> Payments => Set<PaymentEntity>();
     public DbSet<CouponEntity> Coupons => Set<CouponEntity>();
     public DbSet<CartEntity> Carts => Set<CartEntity>();
     public DbSet<CartItemEntity> CartItems => Set<CartItemEntity>();

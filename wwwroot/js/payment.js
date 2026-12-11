@@ -11,6 +11,20 @@
   const cardStatus = document.getElementById("paymentCardStatus");
   let cardReady = false;
   let cardLastFour = "";
+  let stripeEnabled = false;
+  let paypalEnabled = false;
+  const PENDING_PREFIX = "agrismartPendingStripe:";
+  const PAYMENT_NAMES = {
+    card: "Credit / Debit Card",
+    paypal: "PayPal",
+    googlepay: "Google Pay",
+    cod: "Cash on Delivery",
+  };
+  const MERCHANT_PAYMENT_NAMES = {
+    card: "Card",
+    paypal: "PayPal",
+    googlepay: "Google Pay",
+  };
 
   function renderCardStatus() {
     const isArabic = document.documentElement.lang === "ar";
@@ -46,7 +60,8 @@
       }));
   }
 
-  async function createOrder(method) {
+  async function createOrder(method, { provider = "" } = {}) {
+    const online = Boolean(provider);
     placeOrderButton.disabled = true; // prevent double submission while the order is being saved
     const aborted = (message) => {
       placeOrderButton.disabled = getItems().length === 0;
@@ -112,6 +127,7 @@
 
     // Persist order directly into SQL Server database
     let serverTotals = null;
+    let savedToDb = false;
     try {
       if (window.location.protocol !== "file:") {
         // The server identifies the customer from the auth cookie and computes prices, discount and total.
@@ -122,7 +138,7 @@
           shippingAddress: shippingAddress,
           city: city,
           country: country,
-          paymentMethod: method === "card" ? "Credit / Debit Card" : "Cash on Delivery",
+          paymentMethod: provider === "stripe" ? "Stripe" : provider === "paypal" ? "PayPalOnline" : PAYMENT_NAMES[method] || "Cash on Delivery",
           couponCode: discount > 0 ? String(appliedCoupon?.code || "").trim().toUpperCase() : "",
           items: items.map((i) => ({
             productId: Number(String(i.id || "").replace(/[^\d]/g, "")) || 0,
@@ -140,6 +156,7 @@
         });
 
         if (response.ok) {
+          savedToDb = true;
           const resData = await response.json();
           if (resData && resData.orderNumber) {
             id = resData.orderNumber;
@@ -169,12 +186,44 @@
       console.warn("Failed to persist order to database, falling back to local session:", dbErr);
     }
 
+    // A real card payment must never fall back to a locally recorded "paid" order.
+    if (online && !savedToDb) {
+      return aborted("We couldn't start the payment right now. Please try again in a moment.");
+    }
+
+    const ctx = {
+      id,
+      customerEmail,
+      customerName,
+      reference,
+      method,
+      cardLastFour: method === "card" ? cardLastFour : "",
+      items,
+      serverTotals,
+      subtotal,
+      discount,
+      couponCode: discount > 0 ? String(appliedCoupon?.code || "").trim().toUpperCase() : "",
+      billingDetails,
+      createdAt: today.toISOString(),
+      deliveryStart: deliveryStart.toISOString(),
+      deliveryEnd: deliveryEnd.toISOString(),
+    };
+    if (online) return startOnlineCheckout(ctx, aborted, provider);
+    finishOrder(ctx);
+  }
+
+  // Records the finished order in this browser (history, merchant list, stock, cart) and opens the thank-you page.
+  function finishOrder(ctx) {
+    const { id, customerEmail, customerName, reference, method, cardLastFour, items, serverTotals, subtotal, discount, billingDetails } = ctx;
+    const today = new Date(ctx.createdAt);
+    const deliveryStart = new Date(ctx.deliveryStart);
+    const deliveryEnd = new Date(ctx.deliveryEnd);
     const order = {
       id,
       customerEmail: customerEmail,
       paymentReference: reference,
       paymentMethod: method,
-      cardLastFour: method === "card" ? cardLastFour : "",
+      cardLastFour,
       createdAt: today.toISOString(),
       deliveryStart: deliveryStart.toISOString(),
       deliveryEnd: deliveryEnd.toISOString(),
@@ -183,10 +232,11 @@
       shipping: 0,
       taxes: 0,
       discount: serverTotals ? serverTotals.discount : discount,
-      couponCode: discount > 0 ? String(appliedCoupon?.code || "").trim().toUpperCase() : "",
+      couponCode: ctx.couponCode,
       total: serverTotals ? serverTotals.total : Math.max(0, subtotal - discount),
       status: "demo-recorded",
     };
+    if (ctx.paidOnline) order.paidOnline = true;
     if (window.AgrismartAuth)
       window.AgrismartAuth.writeUserData(ORDER_KEY, order);
     else localStorage.setItem(ORDER_KEY, JSON.stringify(order));
@@ -219,7 +269,7 @@
         total: order.total,
         couponCode: order.couponCode,
         couponDiscount: order.couponCode ? discount : 0,
-        payment: method === "card" ? "Paid via Card" : "Cash on Delivery",
+        payment: method === "cod" ? "Cash on Delivery" : `Paid via ${MERCHANT_PAYMENT_NAMES[method] || "Card"}`,
         createdAt: today.toISOString(),
         date: today.toISOString(),
         status: "new",
@@ -277,6 +327,130 @@
     window.location.href = window.location.protocol === "file:" ? "order-complete.html" : "/Cart/OrderComplete";
   }
 
+  async function startOnlineCheckout(ctx, aborted, provider) {
+    const pendingKey = PENDING_PREFIX + ctx.id;
+    const abandon = async (message) => {
+      localStorage.removeItem(pendingKey);
+      try {
+        await fetch("/api/payments/stripe/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderNumber: ctx.id }),
+        });
+      } catch {}
+      return aborted(message);
+    };
+    showNotice(provider === "paypal" ? "Redirecting to PayPal…" : "Redirecting to secure payment…");
+    try {
+      localStorage.setItem(pendingKey, JSON.stringify(ctx));
+      const response = await fetch(`/api/payments/${provider}/checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderNumber: ctx.id }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.url)
+        return abandon(data.message || "We couldn't start the payment. Please try again.");
+      window.location.href = data.url;
+      return true;
+    } catch {
+      return abandon("We couldn't reach the payment service. Please try again.");
+    }
+  }
+
+  async function handlePayPalReturn(params) {
+    const result = params.get("paypal_return");
+    const orderNumber = params.get("order") || "";
+    history.replaceState(null, "", window.location.pathname);
+    placeOrderButton.disabled = true;
+
+    if (result === "cancel") {
+      try {
+        await fetch("/api/payments/stripe/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderNumber }),
+        });
+      } catch {}
+      localStorage.removeItem(PENDING_PREFIX + orderNumber);
+      placeOrderButton.disabled = getItems().length === 0;
+      showNotice("Payment cancelled. Your cart is still here whenever you're ready.");
+      return;
+    }
+
+    showNotice("Confirming your payment…");
+    try {
+      const response = await fetch("/api/payments/paypal/capture", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderNumber }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.paid) {
+        const ctx = safeJson(localStorage.getItem(PENDING_PREFIX + orderNumber));
+        localStorage.removeItem(PENDING_PREFIX + orderNumber);
+        if (ctx) {
+          ctx.paidOnline = true;
+          finishOrder(ctx);
+          return;
+        }
+        showNotice("Your payment was received. You can follow order " + orderNumber + " from My Orders.");
+        return;
+      }
+    } catch {}
+    placeOrderButton.disabled = getItems().length === 0;
+    showNotice("We couldn't confirm your payment yet. If you were charged, your order will appear in My Orders shortly.");
+  }
+
+  async function handleStripeReturn() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("paypal_return")) return handlePayPalReturn(params);
+    const result = params.get("stripe_return");
+    if (!result) return;
+    history.replaceState(null, "", window.location.pathname);
+    placeOrderButton.disabled = true;
+
+    if (result === "cancel") {
+      const orderNumber = params.get("order") || "";
+      try {
+        await fetch("/api/payments/stripe/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderNumber }),
+        });
+      } catch {}
+      localStorage.removeItem(PENDING_PREFIX + orderNumber);
+      placeOrderButton.disabled = getItems().length === 0;
+      showNotice("Payment cancelled. Your cart is still here whenever you're ready.");
+      return;
+    }
+
+    const sessionId = params.get("session_id") || "";
+    showNotice("Confirming your payment…");
+    for (let attempt = 0; attempt < 6; attempt++) {
+      try {
+        const response = await fetch("/api/payments/stripe/confirm?session_id=" + encodeURIComponent(sessionId));
+        const data = await response.json().catch(() => ({}));
+        if (response.ok && data.paid) {
+          const raw = localStorage.getItem(PENDING_PREFIX + data.orderNumber);
+          localStorage.removeItem(PENDING_PREFIX + data.orderNumber);
+          const ctx = safeJson(raw);
+          if (ctx) {
+            ctx.paidOnline = true;
+            finishOrder(ctx);
+            return;
+          }
+          showNotice("Your payment was received. You can follow order " + data.orderNumber + " from My Orders.");
+          return;
+        }
+        if (response.status === 401) break;
+      } catch {}
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+    placeOrderButton.disabled = getItems().length === 0;
+    showNotice("We couldn't confirm your payment yet. If you were charged, your order will appear in My Orders shortly.");
+  }
+
   function safeJson(value) {
     try {
       return JSON.parse(value || "null");
@@ -324,6 +498,8 @@
   function showNotice(message) {
     notice.textContent = message;
     notice.hidden = false;
+    // The notice sits under the Place Order button; bring it into view so it isn't missed after a redirect.
+    notice.scrollIntoView?.({ block: "center", behavior: "smooth" });
   }
 
   function updateMethodSelection() {
@@ -332,7 +508,8 @@
       const radio = card.querySelector('input[type="radio"]');
       card.classList.toggle("is-selected", Boolean(radio?.checked));
     });
-    const cardSelected = selected?.value === "card";
+    // With Stripe switched on the card details are typed on Stripe's own page, never here.
+    const cardSelected = selected?.value === "card" && !stripeEnabled;
     cardEntry.hidden = !cardSelected || cardReady;
     cardStatus.hidden = !cardSelected || !cardReady;
     cardEntry.querySelectorAll("input").forEach((input) => {
@@ -386,11 +563,12 @@
     const method = form.querySelector(
       'input[name="paymentMethod"]:checked',
     )?.value;
-    if (method === "card" && !cardReady) {
+    if (method === "card" && !stripeEnabled && !cardReady) {
       showNotice("Add your card details to continue.");
       return;
     }
-    createOrder(method);
+    const provider = method === "card" && stripeEnabled ? "stripe" : method === "paypal" && paypalEnabled ? "paypal" : "";
+    createOrder(method, { provider });
   });
 
   document
@@ -410,4 +588,22 @@
 
   renderSummary();
   updateMethodSelection();
+
+  fetch("/api/payments/config")
+    .then((response) => (response.ok ? response.json() : null))
+    .then((config) => {
+      stripeEnabled = Boolean(config?.stripe);
+      paypalEnabled = Boolean(config?.paypal);
+      if (stripeEnabled) {
+        const hint = form.querySelector('input[value="card"]')?.closest("label")?.querySelector(".payment-method-card__hint");
+        if (hint) hint.textContent = "Visa, Mastercard and Google Pay. Secure payment by Stripe.";
+        updateMethodSelection();
+      }
+      if (paypalEnabled) {
+        const ppHint = form.querySelector('input[value="paypal"]')?.closest("label")?.querySelector(".payment-method-card__hint");
+        if (ppHint) ppHint.textContent = "You'll approve the payment on PayPal's secure page.";
+      }
+    })
+    .catch(() => {})
+    .finally(handleStripeReturn);
 })();

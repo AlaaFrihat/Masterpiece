@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using AgrismartMVC.Data;
+using AgrismartMVC.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -70,6 +71,10 @@ builder.Services.AddRateLimiter(options =>
 // Register SQL Server Entity Framework Core Database Context
 builder.Services.AddDbContext<AgrismartDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<StripePaymentService>();
+builder.Services.AddHttpClient<PayPalPaymentService>();
+builder.Services.AddHostedService<PendingPaymentCleanupService>();
 
 var app = builder.Build();
 

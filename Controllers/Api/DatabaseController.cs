@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using AgrismartMVC.Data;
 using AgrismartMVC.Models;
+using AgrismartMVC.Services;
 
 namespace AgrismartMVC.Controllers.Api;
 
@@ -17,10 +18,14 @@ public class DatabaseController : ControllerBase
     private static readonly Regex OrderNumberPattern = new("^[A-Za-z0-9\\-]{6,40}$", RegexOptions.Compiled);
 
     private readonly AgrismartDbContext _context;
+    private readonly StripePaymentService _stripe;
+    private readonly PayPalPaymentService _paypal;
 
-    public DatabaseController(AgrismartDbContext context)
+    public DatabaseController(AgrismartDbContext context, StripePaymentService stripe, PayPalPaymentService paypal)
     {
         _context = context;
+        _stripe = stripe;
+        _paypal = paypal;
     }
 
     // ───────────────────────── helpers ─────────────────────────
@@ -346,6 +351,13 @@ public class DatabaseController : ControllerBase
         if (user == null)
             return Unauthorized(new { success = false, message = "Please sign in again to place an order." });
 
+        // Online card payments: the order waits as PENDING_PAYMENT until Stripe confirms the money.
+        var viaStripe = string.Equals(request.PaymentMethod, "Stripe", StringComparison.OrdinalIgnoreCase);
+        var viaPayPal = string.Equals(request.PaymentMethod, "PayPalOnline", StringComparison.OrdinalIgnoreCase);
+        var payOnline = viaStripe || viaPayPal;
+        if ((viaStripe && !_stripe.IsConfigured) || (viaPayPal && !_paypal.IsConfigured))
+            return StatusCode(503, new { success = false, message = "This payment method is not set up yet." });
+
         var catalog = await _context.Products.AsNoTracking().ToListAsync();
         var defaultStoreId = (await _context.Stores.OrderBy(s => s.StoreId).Select(s => (long?)s.StoreId).FirstOrDefaultAsync());
         if (defaultStoreId == null)
@@ -444,7 +456,7 @@ public class DatabaseController : ControllerBase
             {
                 OrderNumber = orderNumber,
                 UserId = user.UserId,
-                OrderStatus = "PAID",
+                OrderStatus = payOnline ? StripePaymentService.PendingStatus : "PAID",
                 Subtotal = subtotal,
                 DiscountAmount = discount,
                 ShippingAmount = 0m,
