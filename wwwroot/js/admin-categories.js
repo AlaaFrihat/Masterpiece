@@ -611,28 +611,31 @@ document.addEventListener("DOMContentLoaded", () => {
   const roomPositionInput = document.getElementById("roomPositionInput");
   const roomTopSkuInput = document.getElementById("roomTopSkuInput");
 
+  // icons from the design file, one per room
+  const roomIcons = {
+    indoor: '<path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',
+    bedroom: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/>',
+    bathroom: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+    workspace: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+    outdoor: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+  };
+
   const renderRooms = () => {
     if (!roomGridEl) return;
     roomGridEl.innerHTML = rooms
       .map(
         (room, idx) => `
       <article data-room-id="${room.id}">
-        <div class="room-image ${room.imgClass || `room-${(idx % 5) + 1}`}">
-          <span>${room.position || `Position #${idx + 1}`}</span>
-          <button class="room-edit-btn" data-room-id="${room.id}" title="Edit Room" aria-label="Edit Room"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"/></svg></button>
+        <div class="room-head">
+          <span class="room-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${roomIcons[room.id] || roomIcons.indoor}</svg></span>
+          <em class="room-state ${room.active ? "on" : ""}">${room.active ? "Active" : "Hidden"}</em>
         </div>
         <h3>${room.title}</h3>
-        <small>${room.subtitle || ""}</small>
-        <div class="room-stats">
-          <span>Catalog Size <b>${room.catalog}</b></span>
-          <span>Conv. Rate <b>${room.conv}</b></span>
-          <span>Monthly Sales <b>${room.sales}</b></span>
-          <span>Top SKU <b>${room.topSku}</b></span>
+        <small class="room-meta"><span>${room.catalog}</span> · <span>${room.conv}</span> <span>conversion</span></small>
+        <div class="room-foot">
+          <button type="button" class="room-edit-btn" data-room-id="${room.id}" aria-label="Edit Room">Edit</button>
+          <i class="toggle ${room.active ? "on" : ""}" data-room-id="${room.id}" title="Home Feed Status"></i>
         </div>
-        <label>
-          Home Feed Status
-          <i class="toggle ${room.active ? "on" : ""}" data-room-id="${room.id}"></i>
-        </label>
       </article>
     `,
       )
@@ -712,6 +715,9 @@ document.addEventListener("DOMContentLoaded", () => {
           room.active = !room.active;
           saveStoredList(ROOMS_KEY, rooms);
           toggle.classList.toggle("on", room.active);
+          const state = toggle.closest("article").querySelector(".room-state");
+          state.textContent = room.active ? "Active" : "Hidden";
+          state.classList.toggle("on", room.active);
           updateMetrics();
           toast(
             room.active
@@ -748,7 +754,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const saveCampaignBtn = document.getElementById("saveCampaignBtn");
   const newBannerBtn = document.getElementById("newBannerBtn");
 
-  const campEditIdInput = document.getElementById("campEditId");
+  const campEditIdInput = document.getElementById("campaignEditId");
   const campTitleInput = document.getElementById("campTitleInput");
   const campBadgeInput = document.getElementById("campBadgeInput");
   const campSubtitleInput = document.getElementById("campSubtitleInput");
@@ -963,13 +969,6 @@ document.addEventListener("DOMContentLoaded", () => {
       renderCategoriesTable();
     });
   });
-
-  // Mobile menu toggle
-  const mobileMenuBtn = document.getElementById("mobileMenu");
-  const adminSidebar = document.getElementById("adminSidebar");
-  if (mobileMenuBtn && adminSidebar) {
-    mobileMenuBtn.addEventListener("click", () => adminSidebar.classList.toggle("open"));
-  }
 
   // Initial renders
   updateMetrics();

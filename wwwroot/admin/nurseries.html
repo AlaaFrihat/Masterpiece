@@ -1,3 +1,7 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Nurseries & Partners - Agrismart Admin";
+}
 <!doctype html>
 <html lang="en">
   <head>
@@ -5,13 +9,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Nurseries &amp; Partner Management | Agrismart Admin</title>
     <link rel="icon" href="../assets/logo.svg" />
-    <link rel="stylesheet" href="../css/admin.css" />
-    <link rel="stylesheet" href="../css/header.css" />
-    <link rel="stylesheet" href="../css/theme.css" />
+    <script>
+      try {
+        const saved = localStorage.getItem("agrismartTheme") || localStorage.getItem("theme");
+        document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../css/agrismart-ds.css" />
+    <link rel="stylesheet" href="../css/agrismart-admin-base.css" />
     <link rel="stylesheet" href="../css/admin-nurseries.css" />
-    <link rel="stylesheet" href="../css/admin-motion.css" />
+    <link rel="stylesheet" href="../css/agrismart-admin-shell.css" />
+    <link rel="stylesheet" href="../css/agrismart-admin-skin.css" />
   </head>
-  <body class="admin-page nurseries-page" data-admin-page="true">
+  <body class="ag-admin admin-page nurseries-page" data-admin-page="true">
     <!-- SVG Sprite from index.html -->
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -82,119 +92,41 @@
       </symbol>
     </svg>
 
-    <aside class="admin-sidebar" id="adminSidebar">
-      <div class="admin-brand">
-        <img src="../assets/logo.svg" alt="Agrismart — Botanical Living &amp; Smart Care" />
-      </div>
-      <a class="live-store" href="../index.html"
-        >▣ <span>View Live Store</span><b>↗</b></a
-      >
-      <p class="side-label">OPERATIONS</p>
-      <nav class="admin-nav">
-        <button data-section="overview">▦ <span>Overview</span></button
-        ><button data-section="orders">
-          ▣ <span>Orders &amp; Fulfillment</span><i>12</i></button
-        ><button data-section="inventory">
-          ♧ <span>Products &amp; Inventory</span></button
-        ><button data-section="categories">
-          ⊞ <span>Categories &amp; Rooms</span></button
-        ><button class="active" data-section="nurseries">
-          🌿 <span>Nurseries &amp; Partners</span><i id="navPendingBadge">5</i></button
-        ><button data-section="customers">
-          ▤ <span>Customers &amp; Reviews</span></button
-        ><button data-section="analytics">
-          ⌁ <span>Analytics &amp; Revenue</span></button
-        ><button data-section="settings">⚙ <span>Settings</span></button>
-      </nav>
-      <div class="wiki-card">
-        <strong>▣ Plant Care Wiki</strong>
-        <p>Nursery manuals, seasonal care logs, and propagation guides.</p>
-        <a href="../ai-assistant.html">Explore docs →</a>
-      </div>
-      <div class="side-footer">Agrismart Suite v2.4 <span>● Sync OK</span></div>
-    </aside>
+<aside class="admin-sidebar" id="adminSidebar">
+  <a class="ag-logo" href="dashboard.html"><img src="../assets/logo.svg" alt="Agrismart" /></a>
+  <p class="side-label">ADMIN</p>
+  <nav class="admin-nav">
+    <button type="button" data-section="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Dashboard</span></button>
+    <button type="button" data-section="analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analytics</span></button>
+    <button type="button" data-section="inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span>Inventory</span></button>
+    <button type="button" data-section="categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><span>Categories</span></button>
+    <button type="button" data-section="customers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-3.5 3.5-5 7-5s6 1.5 7 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .5 3.3 2 4 5"/></svg><span>Customers</span></button>
+    <button type="button" data-section="nurseries"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></svg><span>Nurseries</span></button>
+    <button type="button" data-section="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Live dispatch</span></button>
+    <button type="button" data-section="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Settings</span></button>
+  </nav>
+  <a class="live-store" href="../index.html">View live store ↗</a>
+  <button type="button" class="logout-button" data-admin-logout aria-label="Log out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2M9 12h12M18 9l3 3-3 3"/></svg><span>Log out</span></button>
+</aside>
 
     <div class="admin-main">
-      <header class="admin-topbar">
-        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation menu">☰</button>
-        <div class="admin-search">
-          ⌕<input id="adminSearch" placeholder="Search nurseries, owners, license #, cities…" aria-label="Search nurseries" />
-        </div>
-        <div class="range-switch">
-          <button type="button">Today</button><button type="button" class="selected">Last 7 Days</button
-          ><button type="button">This Month</button>
-        </div>
-        <div class="top-actions">
-          <span class="online"><b></b> Online · Receiving Orders</span
-          ><button type="button" class="lang active">EN</button
-          ><button type="button" class="lang">AR</button>
-
-          <!-- Topbar Theme Toggle (Honeybee & Firefly) -->
-          <label class="agri-toggle theme-bee" id="themeToggle" aria-label="Toggle Theme" title="Toggle Theme" style="margin: 0 4px;">
-            <input class="agri-toggle__checkbox" id="bee-theme-checkbox" type="checkbox" aria-label="Toggle Theme" />
-            <div class="agri-toggle__track">
-              <div class="agri-toggle__night-sky"></div>
-              <div class="agri-clouds">
-                <div class="agri-sun"></div>
-                <div class="agri-cloud agri-cloud--1"></div>
-                <div class="agri-cloud agri-cloud--2"></div>
-              </div>
-              <div class="agri-stars">
-                <div class="agri-star agri-star--1"></div>
-                <div class="agri-star agri-star--2"></div>
-                <div class="agri-star agri-star--3"></div>
-                <div class="agri-star agri-star--4"></div>
-                <div class="agri-firefly agri-firefly--1"></div>
-                <div class="agri-firefly agri-firefly--2"></div>
-                <div class="agri-firefly agri-firefly--3"></div>
-              </div>
-              <div class="agri-hill-back"></div>
-              <div class="agri-hill-front"></div>
-              <div class="agri-toggle__knob">
-                <div class="knob-day">
-                  <svg class="knob-svg" viewBox="0 0 100 100">
-                    <ellipse class="bee-wing-l" cx="42" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(-20 42 30)"/>
-                    <ellipse class="bee-wing-r" cx="58" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(20 58 30)"/>
-                    <ellipse cx="50" cy="56" rx="24" ry="18" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
-                    <path d="M40 39 V73 M52 38 V74 M63 42 V70" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
-                    <circle cx="33" cy="52" r="3.2" fill="#1e293b"/>
-                    <circle cx="32" cy="51" r="1.1" fill="#ffffff"/>
-                    <path d="M29 44 Q24 35 19 37" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="19" cy="37" r="2" fill="#1e293b"/>
-                    <path d="M74 56 L81 56" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-                  </svg>
-                </div>
-                <div class="knob-night">
-                  <svg class="knob-svg" viewBox="0 0 100 100">
-                    <circle class="firefly-glow" cx="50" cy="60" r="25" fill="rgba(190,242,100,0.32)"/>
-                    <ellipse cx="40" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(-28 40 40)"/>
-                    <ellipse cx="60" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(28 60 40)"/>
-                    <ellipse cx="50" cy="48" rx="9" ry="11" fill="#334155"/>
-                    <ellipse class="firefly-glow" cx="50" cy="64" rx="12" ry="13" fill="#bef264" stroke="#84cc16" stroke-width="2"/>
-                    <circle cx="45" cy="44" r="2.2" fill="#fef08a"/>
-                    <circle cx="55" cy="44" r="2.2" fill="#fef08a"/>
-                    <path d="M46 38 Q42 30 37 32 M54 38 Q58 30 63 32" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round"/>
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </label>
-          <button type="button" class="notify" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i></i></button
-          ><button type="button" class="admin-profile" aria-label="Admin Profile">
-            <span class="avatar">SA</span
-            ><span
-              ><strong id="adminName">Sarah Alaa</strong><small>Operations Lead</small></span
-            ><b>⌄</b></button
-          ><button type="button" class="logout-button" data-admin-logout>Log out</button>
-        </div>
-      </header>
+<header class="admin-topbar">
+  <button type="button" class="mobile-menu" id="mobileMenu" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <label class="admin-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="adminSearch" aria-label="Search" placeholder="Search nurseries, owners, license #, cities…" /></label>
+  <div class="top-actions">
+    <div class="ag-lang"><button type="button" class="lang active">EN</button><button type="button" class="lang">AR</button></div>
+    <button type="button" class="ag-round" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false"><svg id="themeIconDark" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg id="themeIconLight" class="hidden-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button type="button" class="notify ag-round" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><i></i></button>
+    <button type="button" class="admin-profile" id="profileButton"><span class="avatar">SA</span><span class="ag-who"><strong id="adminName">Sarah Alaa</strong><small>Operations Lead</small></span></button>
+  </div>
+</header>
 
       <main class="admin-content nurseries-content">
         <!-- Heading -->
         <section class="nurseries-heading">
           <div>
             <p>🌿 NURSERY PARTNER NETWORK <span>/</span> Regulatory Onboarding</p>
-            <h1>Nursery Management &amp; Partner Directory</h1>
+            <h1 class="ag-title"><span data-ar="إدارة">Nursery</span> <em data-ar="المشاتل">management</em></h1>
             <span>
               Review first-time nursery applications, approve or reject agricultural licenses, manage active partner nurseries, and monitor botanical quality standards.
             </span>
@@ -603,3 +535,6 @@
     <script src="../js/admin-number-motion.js"></script>
   </body>
 </html>
+
+
+

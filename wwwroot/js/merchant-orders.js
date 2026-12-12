@@ -193,6 +193,12 @@
     if (elPending) elPending.textContent = pending;
     if (elShipped) elShipped.textContent = shipped;
     if (elDelivered) elDelivered.textContent = delivered;
+
+    const counts = { all: total, new: 0, packing: 0, transit: 0, delivered: 0 };
+    orders.forEach((o) => { if (o.status in counts) counts[o.status] += 1; });
+    document.querySelectorAll("#filterTabs [data-filter]").forEach((tab) => {
+      tab.dataset.count = counts[tab.dataset.filter] ?? 0;
+    });
   }
 
   function renderOrders() {
@@ -250,21 +256,21 @@
         return `
           <tr>
             <td>
-              <strong style="color: #10b951;">${order.id}</strong>
-              <div style="font-size: 0.75rem; color: var(--text-muted, #64748b);">${order.date}</div>
+              <strong>${order.id}</strong>
+              <div class="ag-muted">${order.date}</div>
             </td>
             <td>
               <strong>${order.customerName}</strong>
-              <div style="font-size: 0.8rem; color: var(--text-muted, #64748b);">${order.phone}</div>
+              <div class="ag-muted">${order.phone}</div>
             </td>
             <td>
               <div>${order.items}</div>
-              <small style="color: var(--text-muted, #64748b); font-size: 0.78rem;">${order.payment}</small>
+              <small class="ag-muted">${order.payment}</small>
             </td>
-            <td>📍 ${order.city}</td>
+            <td>${order.city}</td>
             <td><strong>${order.total}</strong></td>
             <td>
-              <span class="badge-status ${statusInfo.cls}">● ${statusInfo.text}</span>
+              <span class="badge-status ${statusInfo.cls}">${statusInfo.text}</span>
             </td>
             <td>
               <div class="action-btns">

@@ -103,12 +103,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const priorityLabel =
           t.priority === "urgent"
             ? isAr
-              ? "🚨 طارئ جداً"
-              : "🚨 Urgent"
+              ? "طارئ جداً"
+              : "Urgent"
             : t.priority === "high"
               ? isAr
-                ? "⚠️ عالي"
-                : "⚠️ High"
+                ? "عالي"
+                : "High"
               : isAr
                 ? "عادي"
                 : "Normal";
@@ -116,11 +116,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const statusLabel =
           t.status === "resolved"
             ? isAr
-              ? "✓ تم الحل"
-              : "✓ Resolved"
+              ? "تم الحل"
+              : "Resolved"
             : isAr
-              ? "⏳ قيد المتابعة"
-              : "⏳ In Progress";
+              ? "قيد المتابعة"
+              : "In Progress";
 
         const statusClass =
           t.status === "resolved"
@@ -142,8 +142,8 @@ document.addEventListener("DOMContentLoaded", () => {
           <h4 class="ticket-item__title">${t.subject}</h4>
           <p class="ticket-item__desc">${t.message}</p>
           <div class="ticket-item__footer">
-            <span>🏷️ ${deptName} ${t.orderId ? `· ${t.orderId}` : ""}</span>
-            <span>🕒 ${dateText}</span>
+            <span>${deptName} ${t.orderId ? `· ${t.orderId}` : ""}</span>
+            <span>${dateText}</span>
           </div>
         </article>
       `;

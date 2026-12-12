@@ -8,6 +8,7 @@ public class MerchantController : Controller
     public IActionResult Dashboard() => View();
     public IActionResult Orders() => View();
     public IActionResult Store() => View();
+    public IActionResult Storefront() => View();
     public IActionResult Profile() => View();
     public IActionResult Wallet() => View();
     public IActionResult Analytics() => View();

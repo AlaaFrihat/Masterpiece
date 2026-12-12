@@ -341,7 +341,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const isPublicStore =
-      /merchant\/store/i.test(location.pathname) ||
+      /merchant\/store\/?$/i.test(location.pathname) ||
       /store\.html/i.test(location.pathname);
     if (!isPublicStore && document.body.dataset.requiresAuth === "true" && !currentUser()) {
       const target = safeReturnPath(
@@ -367,6 +367,7 @@
       event.preventDefault();
       serverPost("logout", {});
       localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem("agrismartAdminSession");
       sessionStorage.removeItem("agrismartCheckoutDetails");
       renderControls();
       document.dispatchEvent(new Event("agrismart:sessionchange"));

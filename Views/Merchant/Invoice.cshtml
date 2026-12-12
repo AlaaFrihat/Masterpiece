@@ -14,251 +14,63 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
-    <style>
-      :root {
-        --primary: #10b951;
-        --primary-dark: #047857;
-        --border: #e2e8e5;
-        --text: #17231c;
-        --text-muted: #627468;
-      }
-      body {
-        margin: 0;
-        padding: 0;
-        background: #f4f7f5;
-        font-family: "Plus Jakarta Sans", Inter, sans-serif;
-        color: var(--text);
-        -webkit-font-smoothing: antialiased;
-      }
-      .action-bar {
-        background: #ffffff;
-        border-bottom: 1px solid var(--border);
-        padding: 0.75rem 1.5rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        position: sticky;
-        top: 0;
-        z-index: 100;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-      }
-      .btn {
-        padding: 0.6rem 1.25rem;
-        border-radius: 8px;
-        font-size: 0.9rem;
-        font-weight: 600;
-        cursor: pointer;
-        border: 1px solid transparent;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        transition: all 0.2s ease;
-      }
-      .btn-primary {
-        background: var(--primary);
-        color: #fff;
-      }
-      .btn-primary:hover {
-        background: var(--primary-dark);
-      }
-      .btn-outline {
-        background: transparent;
-        border-color: var(--border);
-        color: var(--text);
-      }
-      .btn-outline:hover {
-        background: #f0f4f2;
-      }
+    <link rel="stylesheet" href="~/css/style.css" />
+    <link rel="stylesheet" href="~/css/header.css" />
+    <link rel="stylesheet" href="~/css/theme.css" />
+    <link rel="stylesheet" href="~/css/footer.css" />
+    <link rel="stylesheet" href="~/css/footer-v2.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/merchant-dashboard.css" />
+    <link rel="stylesheet" href="~/css/merchant-sidebar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/agrismart-dash.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/agrismart-merchant-ds.css" asp-append-version="true" />
+    </head>
 
-      /* Printable Slip Sheet */
-      .slip-container {
-        max-width: 820px;
-        margin: 2rem auto;
-        background: #ffffff;
-        padding: 3rem 3.5rem;
-        border-radius: 12px;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-        border: 1px solid var(--border);
-        box-sizing: border-box;
-      }
+  <body class="merchant-sidebar-mode">
+    <aside class="merchant-top-strip" aria-label="Merchant Mode Indicator">
+      <div class="merchant-top-strip__inner">
+        <div class="merchant-top-strip__badge">
+          <span class="merchant-pulse-dot"></span>
+          <span
+            >🏪 Agrismart Nursery Portal ·
+            <span id="topStripStoreName"
+              >Al-Rawabi Botanical Nursery</span
+            ></span
+          >
+        </div>
+        <div class="merchant-top-strip__actions">
+          <a href="/Merchant/Store">👁️ Public Storefront</a>
+          <a href="/Shop">🛒 Consumer Shop</a>
+        </div>
+      </div>
+    </aside>
 
-      .slip-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        border-bottom: 2px solid var(--border);
-        padding-bottom: 1.5rem;
-        margin-bottom: 1.75rem;
-      }
-      .slip-title {
-        font-size: 1.8rem;
-        font-weight: 800;
-        margin: 0 0 0.3rem;
-        color: #064e3b;
-      }
-      .slip-subtitle {
-        font-size: 0.88rem;
-        color: var(--text-muted);
-        margin: 0;
-      }
+    <!-- Navigation (Source of truth: index.html with merchant active state) -->
+    <nav class="nav">
+      <div class="container nav__inner">
+        <a
+          href="/Merchant/Dashboard"
+          class="nav__logo logo-container"
+          aria-label="Agrismart Merchant Hub"
+        >
+          <img src="~/assets/logo.svg" alt="Agrismart Logo" class="logo-img" />
+          <span class="nav-merchant-tag">Nursery Hub</span>
+        </a>
 
-      .meta-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 2rem;
-        margin-bottom: 2rem;
-      }
-      .meta-box h4 {
-        margin: 0 0 0.5rem;
-        font-size: 0.82rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--text-muted);
-      }
-      .meta-box p {
-        margin: 0.2rem 0;
-        font-size: 0.95rem;
-        line-height: 1.5;
-      }
+        <ul class="nav__links" id="navLinks">
+          <li><a href="/Merchant/Dashboard">Dashboard</a></li>
+          <li><a href="/Merchant/Profile">Store Profile</a></li>
+          <li>
+            <a href="/Merchant/Wallet" class="active"
+              >Wallet &amp; Payouts</a
+            >
+          </li>
+          <li><a href="/Merchant/Analytics">Analytics</a></li>
+          <li><a href="/Merchant/Store">Public Store</a></li>
+          <li><a href="/Merchant/Contact">Contact</a></li>
+        </ul>
 
-      .items-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-bottom: 2rem;
-      }
-      .items-table th {
-        text-align: left;
-        padding: 0.75rem 1rem;
-        background: #f8faf9;
-        border-bottom: 2px solid var(--border);
-        font-size: 0.82rem;
-        color: var(--text-muted);
-        text-transform: uppercase;
-      }
-      .items-table td {
-        padding: 1rem;
-        border-bottom: 1px solid var(--border);
-        font-size: 0.92rem;
-        vertical-align: middle;
-      }
-
-      .health-pass-card {
-        background: #ecfdf5;
-        border: 1px dashed #10b951;
-        border-radius: 10px;
-        padding: 1.25rem 1.5rem;
-        margin-bottom: 2rem;
-      }
-      .health-pass-title {
-        font-size: 0.95rem;
-        font-weight: 700;
-        color: #065f46;
-        margin: 0 0 0.75rem;
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-      }
-      .checklist-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1.5rem;
-        font-size: 0.85rem;
-        color: #064e3b;
-      }
-
-      .barcode-area {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-top: 2px dashed var(--border);
-        padding-top: 1.5rem;
-        font-size: 0.85rem;
-        color: var(--text-muted);
-      }
-
-      .sim-barcode {
-        font-family: monospace;
-        letter-spacing: 5px;
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: #17231c;
-        background: #f8faf9;
-        padding: 0.5rem 1.25rem;
-        border-radius: 6px;
-        border: 1px solid var(--border);
-      }
-
-      /* Language Switcher in Invoice */
-      .lang-switcher {
-        display: inline-flex;
-        align-items: center;
-        background: #eef2f0;
-        padding: 3px;
-        border-radius: 999px;
-        gap: 2px;
-      }
-      .lang-btn {
-        border: none;
-        background: transparent;
-        padding: 0.35rem 0.75rem;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        font-weight: 700;
-        cursor: pointer;
-        color: #627468;
-        transition: all 0.2s ease;
-      }
-      .lang-btn.active {
-        background: var(--primary);
-        color: #ffffff;
-        box-shadow: 0 2px 6px rgba(16, 185, 81, 0.25);
-      }
-
-      html[dir="rtl"] body {
-        direction: rtl;
-        text-align: right;
-      }
-      html[dir="rtl"] .slip-header,
-      html[dir="rtl"] .meta-grid,
-      html[dir="rtl"] .barcode-area {
-        direction: rtl;
-      }
-      html[dir="rtl"] .items-table th {
-        text-align: right;
-      }
-      html[dir="rtl"] .items-table th:last-child,
-      html[dir="rtl"] .items-table td:last-child,
-      html[dir="rtl"] .items-table tfoot td {
-        text-align: left;
-      }
-
-      @@media print {
-        body {
-          background: #fff;
-        }
-        .action-bar {
-          display: none;
-        }
-        .slip-container {
-          border: none;
-          box-shadow: none;
-          margin: 0;
-          padding: 0;
-          max-width: 100%;
-        }
-      }
-    </style>
-  </head>
-
-  <body>
-    <!-- Action Bar -->
-    <aside class="action-bar" aria-label="Slip Controls">
-      <a href="/Merchant/Dashboard" class="btn btn-outline">
-        ← Back to Merchant Orders
-      </a>
-      <div style="display: flex; align-items: center; gap: 0.6rem">
-                            <!-- Language Switcher (Liquid Botanical Glider) -->
+        <div class="nav__actions">
+          <!-- Language Switcher (Liquid Botanical Glider) -->
           <div class="lang-switcher lang-glider" data-lang="en">
             <div class="lang-glider__thumb"></div>
             <button class="lang-btn lang-glider__btn active" id="lang-en" type="button" data-lang="en" aria-label="Switch to English">
@@ -268,161 +80,168 @@
               العربية <span class="lang-glider__icon">🌿</span>
             </button>
           </div>
-
-        <button class="btn btn-outline" onclick="window.print()">
-          🖨️ Print Dispatch Slip
-        </button>
-        <button class="btn btn-primary" onclick="window.print()">
-          📄 Save as PDF
-        </button>
+          <!-- Theme Toggle (Honeybee & Firefly) -->
+          <label class="agri-toggle theme-bee" id="themeToggle" aria-label="Toggle Theme" title="Toggle Theme">
+            <input class="agri-toggle__checkbox" id="bee-theme-checkbox" type="checkbox" aria-label="Toggle Theme" />
+            <div class="agri-toggle__track">
+              <div class="agri-toggle__night-sky"></div>
+              <div class="agri-clouds">
+                <div class="agri-sun"></div>
+                <div class="agri-cloud agri-cloud--1"></div>
+                <div class="agri-cloud agri-cloud--2"></div>
+              </div>
+              <div class="agri-stars">
+                <div class="agri-star agri-star--1"></div>
+                <div class="agri-star agri-star--2"></div>
+                <div class="agri-star agri-star--3"></div>
+                <div class="agri-star agri-star--4"></div>
+                <div class="agri-firefly agri-firefly--1"></div>
+                <div class="agri-firefly agri-firefly--2"></div>
+                <div class="agri-firefly agri-firefly--3"></div>
+              </div>
+              <div class="agri-hill-back"></div>
+              <div class="agri-hill-front"></div>
+              <div class="agri-toggle__knob">
+                <div class="knob-day">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <ellipse class="bee-wing-l" cx="42" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(-20 42 30)"/>
+                    <ellipse class="bee-wing-r" cx="58" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(20 58 30)"/>
+                    <ellipse cx="50" cy="56" rx="24" ry="18" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M40 39 V73 M52 38 V74 M63 42 V70" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="33" cy="52" r="3.2" fill="#1e293b"/>
+                    <circle cx="32" cy="51" r="1.1" fill="#ffffff"/>
+                    <path d="M29 44 Q24 35 19 37" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="19" cy="37" r="2" fill="#1e293b"/>
+                    <path d="M74 56 L81 56" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="knob-night">
+                  <svg class="knob-svg" viewBox="0 0 100 100">
+                    <circle class="firefly-glow" cx="50" cy="60" r="25" fill="rgba(190,242,100,0.32)"/>
+                    <ellipse cx="40" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(-28 40 40)"/>
+                    <ellipse cx="60" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(28 60 40)"/>
+                    <ellipse cx="50" cy="48" rx="9" ry="11" fill="#334155"/>
+                    <ellipse class="firefly-glow" cx="50" cy="64" rx="12" ry="13" fill="#bef264" stroke="#84cc16" stroke-width="2"/>
+                    <circle cx="45" cy="44" r="2.2" fill="#fef08a"/>
+                    <circle cx="55" cy="44" r="2.2" fill="#fef08a"/>
+                    <path d="M46 38 Q42 30 37 32 M54 38 Q58 30 63 32" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </label>
+          <a
+            href="/Merchant/Account"
+            id="loginPageButton"
+            class="btn-icon"
+            aria-label="Merchant Profile"
+            title="Merchant Profile"
+            data-auth-control
+          >
+            <svg><use href="#icon-user"></use></svg>
+          </a>
+          <button
+            class="hamburger"
+            id="hamburger"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            onclick="toggleMenu()"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
       </div>
-    </aside>
+    </nav>
 
-    <!-- Slip Sheet -->
-    <main class="slip-container">
-      <header class="slip-header">
-        <div>
-          <h1 class="slip-title">BOTANICAL DISPATCH SLIP</h1>
-          <p class="slip-subtitle">
-            Agrismart Verified Nursery Fulfillment · Order #AG-M801
-          </p>
-        </div>
-        <div style="text-align: right">
-          <strong style="display: block; font-size: 1.15rem; color: #064e3b"
-            >Al-Rawabi Botanical Nursery</strong
-          >
-          <span style="font-size: 0.85rem; color: var(--text-muted)"
-            >Wasfi Al-Tal St, Gardens, Amman</span
-          >
-          <br /><span style="font-size: 0.85rem; color: var(--text-muted)"
-            >📞 +962 7 9811 2233</span
-          >
-        </div>
-      </header>
+    <main class="merchant-main">
+      <div class="merchant-container">
+        <section class="ag-page-head">
+          <div>
+            <h1><span class="ag-en">Dispatch <em>slip</em></span><span class="ag-ar" lang="ar">وثيقة <em>الشحن</em></span></h1>
+            <p>Print and attach to the package.</p>
+          </div>
+          <div class="ag-actions">
+            <a class="ag-btn ag-btn--secondary" href="/Merchant/Orders">Back to orders</a>
+            <button class="ag-btn ag-btn--secondary" type="button" onclick="window.print()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Save as PDF</span></button>
+            <button class="ag-btn ag-btn--primary" type="button" onclick="window.print()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span>Print dispatch slip</span></button>
+          </div>
+        </section>
 
-      <section class="meta-grid">
-        <div class="meta-box">
-          <h4>Ship To / Customer</h4>
-          <p><strong>Rania Qasim</strong></p>
-          <p>📞 +962 79 554 1120</p>
-          <p>Villa 14, Zahran Quarter, Abdoun, Amman</p>
-          <p>Jordan</p>
-        </div>
+        <article class="ag-box ag-slip">
+          <header class="ag-slip-top">
+            <img src="~/assets/logo.png" alt="Agrismart" />
+            <div>
+              <span class="ag-eyebrow">Botanical dispatch slip</span>
+              <strong dir="ltr">#AG-M801</strong>
+              <span class="ag-muted">Today, 11:20 AM</span>
+            </div>
+          </header>
 
-        <div class="meta-box" style="text-align: right">
-          <h4>Logistics &amp; Courier</h4>
-          <p><strong>Courier:</strong> Agrismart Climate Van-01</p>
-          <p><strong>Dispatch Date:</strong> Today, 11:20 AM</p>
-          <p><strong>Service:</strong> Fragile Foliage Express</p>
-          <p><strong>Payment:</strong> Visa · $220.00 (Prepaid)</p>
-        </div>
-      </section>
+          <div class="ag-slip-boxes">
+            <section>
+              <h2 class="ag-eyebrow">Ship To / Customer</h2>
+              <strong>Rania Qasim</strong>
+              <p>Villa 14, Zahran Quarter, Abdoun, Amman</p>
+              <p dir="ltr">+962 79 554 1120</p>
+            </section>
+            <section>
+              <h2 class="ag-eyebrow">Logistics &amp; Courier</h2>
+              <strong>Agrismart Climate Van-01</strong>
+              <p>Al-Rawabi Botanical Nursery · Wasfi Al-Tal St, Gardens, Amman</p>
+              <p>Fragile Foliage Express · Visa · $220.00 (Prepaid)</p>
+            </section>
+          </div>
 
-      <!-- Botanical Health Inspection Pass -->
-      <section class="health-pass-card">
-        <div class="health-pass-title">
-          <span>✓</span> Certified Nursery Botanical Inspection Pass
-        </div>
-        <div class="checklist-row">
-          <span>☑ Root Ball Moisturized with Organic Sphagnum</span>
-          <span>☑ Foliage Cushion Foam Applied</span>
-          <span>☑ Soil Moisture Sensor Read: 72% (Optimal)</span>
-          <span>☑ Pest &amp; Fungal Free Certified</span>
-        </div>
-      </section>
-
-      <!-- Ordered Items Table -->
-      <table class="items-table">
+          <div class="table-responsive">
+            <table class="merchant-table">
         <thead>
           <tr>
             <th>Botanical Specimen &amp; SKU</th>
             <th>Pot / Root Spec</th>
             <th>Qty</th>
             <th>Unit Price</th>
-            <th style="text-align: right">Total</th>
+            <th>Total</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>
               <strong>Variegated Monstera Albo (Medium)</strong>
-              <br /><small style="color: var(--text-muted)"
+              <br /><small class="ag-muted"
                 >SKU-VMA-80CM · Indoor Aroid</small
               >
             </td>
             <td>Hydrated Root Ball + Plant Stake</td>
             <td><strong>2</strong></td>
             <td>$110.00</td>
-            <td style="text-align: right"><strong>$220.00</strong></td>
+            <td><strong>$220.00</strong></td>
           </tr>
         </tbody>
-        <tfoot>
-          <tr>
-            <td
-              colspan="4"
-              style="text-align: right; font-weight: 700; padding: 1rem"
-            >
-              Total Order Value:
-            </td>
-            <td
-              style="
-                text-align: right;
-                font-weight: 800;
-                font-size: 1.15rem;
-                color: #047857;
-                padding: 1rem;
-              "
-            >
-              $220.00
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+            </table>
+          </div>
 
-      <!-- Barcode & Courier Signature -->
-      <footer class="barcode-area">
-        <div>
-          <span
-            style="
-              display: block;
-              font-size: 0.75rem;
-              text-transform: uppercase;
-              margin-bottom: 0.25rem;
-            "
-            >COURIER DISPATCH TRACKING CODE</span
-          >
-          <div class="sim-barcode">||| | ||||| | || |||||</div>
-          <small
-            style="letter-spacing: 1px; display: block; margin-top: 0.25rem"
-            >AG-M801-JO-2026</small
-          >
-        </div>
-
-        <div style="text-align: right">
-          <span
-            style="
-              display: block;
-              font-size: 0.75rem;
-              text-transform: uppercase;
-              margin-bottom: 0.25rem;
-            "
-            >HORTICULTURIST SIGN-OFF</span
-          >
-          <strong
-            style="
-              display: block;
-              font-size: 1.1rem;
-              color: #064e3b;
-              font-family: serif;
-            "
-            >Eng. Tariq Al-Rawabi</strong
-          >
-          <small>Lead Nurseryman &amp; Quality Inspector</small>
-        </div>
-      </footer>
+          <footer class="ag-slip-foot">
+            <div>
+              <span class="ag-eyebrow">Courier dispatch tracking code</span>
+              <strong dir="ltr">AG-M801-JO-2026</strong>
+              <span class="ag-eyebrow">Horticulturist sign-off</span>
+              <strong>Eng. Tariq Al-Rawabi</strong>
+            </div>
+            <dl>
+              <dt>Total Order Value</dt>
+              <dd dir="ltr">$220.00</dd>
+            </dl>
+          </footer>
+        </article>
+      </div>
     </main>
 
+    <script src="~/js/auth.js"></script>
+    <script src="~/js/theme.js"></script>
     <script src="~/js/language.js"></script>
+    <script src="~/js/header.js"></script>
+    <script src="~/js/merchant-sidebar.js"></script>
   </body>
 </html>
 

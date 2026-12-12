@@ -22,10 +22,10 @@ document.addEventListener("DOMContentLoaded", () => {
     { city: "Salt & Madaba", cityAr: "السلط ومادبا", share: 10 },
   ];
   const opportunities = [
-    { badge: "⚠️ Market Shortage", badgeAr: "⚠️ نقص في السوق", trend: "+42% Surge", name: "Monstera Thai Constellation", detail: "High search volume among Jordan plant collectors with only 2 nurseries stocking stock.", detailAr: "يزداد البحث عنها بين هواة النباتات في الأردن، ولا تتوفر إلا لدى مشتلين.", price: 95 },
-    { badge: "🔥 Top Seller", badgeAr: "🔥 الأكثر مبيعًا", trend: "+28% Demand", name: "Ficus Lyrata (Fiddle Leaf Fig)", detail: "Standard 1.5m indoor trees sought for interior design and bright living rooms.", detailAr: "أشجار داخلية بارتفاع 1.5 متر مطلوبة للتصميم الداخلي وغرف المعيشة المضيئة.", price: 45 },
-    { badge: "⚡ Spring Season", badgeAr: "⚡ موسم الربيع", trend: "+64% Demand", name: "Liquid Seaweed Kelp Booster (1L)", detail: "Spring fertilization routine surge with fast inventory turnaround.", detailAr: "يزداد الطلب عليه ضمن روتين تسميد الربيع مع حركة مخزون سريعة.", price: 14.5 },
-    { badge: "💎 Rare Specimen", badgeAr: "💎 نبتة نادرة", trend: "+35% Demand", name: "Philodendron Pink Princess", detail: "Acclimated specimens sought by verified plant collectors.", detailAr: "إقبال من هواة جمع النباتات على الشتلات المتأقلمة ذات الأوراق الوردية.", price: 75 },
+    { badge: "Market Shortage", badgeAr: "نقص في السوق", trend: "+42% Surge", name: "Monstera Thai Constellation", detail: "High search volume among Jordan plant collectors with only 2 nurseries stocking stock.", detailAr: "يزداد البحث عنها بين هواة النباتات في الأردن، ولا تتوفر إلا لدى مشتلين.", price: 95 },
+    { badge: "Top Seller", badgeAr: "الأكثر مبيعًا", trend: "+28% Demand", name: "Ficus Lyrata (Fiddle Leaf Fig)", detail: "Standard 1.5m indoor trees sought for interior design and bright living rooms.", detailAr: "أشجار داخلية بارتفاع 1.5 متر مطلوبة للتصميم الداخلي وغرف المعيشة المضيئة.", price: 45 },
+    { badge: "Spring Season", badgeAr: "موسم الربيع", trend: "+64% Demand", name: "Liquid Seaweed Kelp Booster (1L)", detail: "Spring fertilization routine surge with fast inventory turnaround.", detailAr: "يزداد الطلب عليه ضمن روتين تسميد الربيع مع حركة مخزون سريعة.", price: 14.5 },
+    { badge: "Rare Specimen", badgeAr: "نبتة نادرة", trend: "+35% Demand", name: "Philodendron Pink Princess", detail: "Acclimated specimens sought by verified plant collectors.", detailAr: "إقبال من هواة جمع النباتات على الشتلات المتأقلمة ذات الأوراق الوردية.", price: 75 },
   ];
   const reviews = [
     { name: "Dr. Layla Haddad", product: "Variegated Monstera Albo", rating: "★★★★★ 5.0", text: "The plant arrived in excellent condition, with careful packaging and helpful care instructions.", textAr: "وصلت النبتة بحالة ممتازة وتغليف مرتب، وكانت إرشادات العناية مفيدة جدًا." },
@@ -41,9 +41,16 @@ document.addEventListener("DOMContentLoaded", () => {
     set("analyticsAverageOrder", "$58.40");
     set("analyticsDeliveryRate", "99.2%");
     const monthly = document.getElementById("analyticsMonthlySales");
-    if (monthly) monthly.innerHTML = months.map((row, index) => `<div class="analytics-month-row"><div><span>${escapeHtml(ar ? row.labelAr : row.label)}</span><strong>${money(row.revenue)} (${row.orders} ${ar ? "طلبًا" : "Orders"})</strong></div><div class="seasonal-progress-track"><div class="seasonal-progress-fill" style="--progress-target:${[92, 75, 58, 34][index]}%"></div></div></div>`).join("");
+    if (monthly) {
+      const rows = [...months].reverse();
+      const peak = Math.max(...rows.map((row) => row.revenue)) * 1.15;
+      const step = 1000 / rows.length;
+      const points = rows.map((row, i) => [(i + 0.5) * step, 190 - (row.revenue / peak) * 180]);
+      const line = points.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
+      monthly.innerHTML = `<svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path class="ag-grid-line" d="M0 100H1000"/><path class="ag-area" d="${line} L${points.at(-1)[0]} 200 L${points[0][0]} 200 Z"/><path class="ag-line-path" d="${line}"/></svg><div class="ag-line-labels" style="grid-template-columns:repeat(${rows.length},minmax(0,1fr))">${rows.map((row) => `<div dir="auto"><strong>${money(row.revenue)}</strong><span>${escapeHtml(ar ? row.labelAr : row.label)}</span><small>${row.orders} ${ar ? "طلبًا" : "Orders"}</small></div>`).join("")}</div>`;
+    }
     const top = document.getElementById("analyticsTopProducts");
-    if (top) top.innerHTML = products.map((row) => `<tr><td><strong>${escapeHtml(row.name)}</strong></td><td>${row.units}</td><td><strong style="color:var(--m-primary-dark)">${money(row.revenue)}</strong></td></tr>`).join("");
+    if (top) top.innerHTML = products.map((row) => `<tr><td><span class="ag-item"><span class="ag-item-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg></span><strong>${escapeHtml(row.name)}</strong></span></td><td>${row.units}</td><td>${money(row.revenue)}</td></tr>`).join("");
     const geo = document.getElementById("analyticsDeliveryZones");
     if (geo) geo.innerHTML = zones.map((row) => `<div class="analytics-zone-row"><div><span>${escapeHtml(ar ? row.cityAr : row.city)}</span><strong>${row.share}%</strong></div><div class="analytics-zone-track"><span style="width:${row.share}%"></span></div></div>`).join("");
     const restock = document.getElementById("analyticsRestockItems");

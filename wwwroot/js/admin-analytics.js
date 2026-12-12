@@ -115,11 +115,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.setTimeout(() => el.classList.remove("show"), 2300);
   };
   document
-    .getElementById("mobileMenu")
-    ?.addEventListener("click", () =>
-      document.getElementById("adminSidebar")?.classList.toggle("open"),
-    );
-  document
     .querySelectorAll(".analytics-period [data-period]")
     .forEach((button) =>
       button.addEventListener("click", () => {

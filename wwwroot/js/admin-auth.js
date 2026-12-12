@@ -35,6 +35,9 @@
       localStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem("agrismartAdminSession");
+      // the server sign-out ends the storefront session too
+      localStorage.removeItem("agrismartSession");
+      sessionStorage.removeItem("agrismartCheckoutDetails");
     } catch {}
     const isLocal = window.location.protocol === "file:";
     if (isLocal) {

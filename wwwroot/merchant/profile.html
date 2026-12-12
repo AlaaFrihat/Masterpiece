@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="../css/header.css" />
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/footer.css" />
+    <link rel="stylesheet" href="../css/footer-v2.css" />
     <link
       rel="stylesheet"
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -23,6 +24,8 @@
     <link rel="stylesheet" href="../css/merchant-dashboard.css" />
     <link rel="stylesheet" href="../css/merchant-profile.css" />
     <link rel="stylesheet" href="../css/merchant-sidebar.css" />
+    <link rel="stylesheet" href="../css/agrismart-dash.css" />
+    <link rel="stylesheet" href="../css/agrismart-merchant-ds.css" />
   </head>
 
   <body class="merchant-sidebar-mode" data-requires-auth="true">
@@ -153,7 +156,7 @@
         </div>
         <div class="merchant-top-strip__actions">
           <a href="store.html">👁️ Public Storefront</a>
-          <a href="../shop.html">🛒 Consumer Shop</a>
+          <a href="/Shop">🛒 Consumer Shop</a>
         </div>
       </div>
     </aside>
@@ -273,51 +276,14 @@
     <!-- Main Profile & Storefront Customizer Content -->
     <main class="merchant-main">
       <div class="merchant-container">
-        <!-- ── Hero Identity Banner ── -->
-        <section class="merchant-hero">
-          <div class="merchant-identity">
-            <div class="merchant-avatar" id="storeHeroInitial">R</div>
-            <div class="merchant-meta">
-              <div class="merchant-title-row">
-                <h1 class="merchant-title" id="storeHeroName">
-                  Al-Rawabi Botanical Nursery
-                </h1>
-                <span class="merchant-badge">✓ Verified Nursery</span>
-              </div>
-              <div class="merchant-chips">
-                <span class="merchant-chip"
-                  >⚙️ Nursery Profile &amp; Storefront Editor</span
-                >
-                <span class="merchant-chip"
-                  >📍 <span id="storeHeroCityPreview">Amman, Jordan</span></span
-                >
-                <span class="merchant-chip">🌿 Direct Customer Visibility</span>
-              </div>
-            </div>
+        <section class="ag-page-head">
+          <div>
+            <h1><span class="ag-en">Nursery <em>profile</em></span><span class="ag-ar" lang="ar">ملف <em>المشتل</em></span></h1>
+            <p>How your nursery appears to customers.</p>
           </div>
-
-          <div class="merchant-actions">
-            <a
-              class="btn-merchant btn-merchant--primary"
-              href="store.html"
-              title="Preview Live Public Store"
-            >
-              👁️ View Public Storefront
-            </a>
-            <a
-              class="btn-merchant btn-merchant--outline"
-              href="dashboard.html"
-              title="Back to Dashboard"
-            >
-              📊 Dashboard
-            </a>
-            <button
-              class="btn-merchant btn-merchant--primary"
-              type="button"
-              onclick="document.getElementById('saveProfileBtn').click()"
-            >
-              💾 Save Profile
-            </button>
+          <div class="ag-actions">
+            <a class="ag-btn ag-btn--secondary" href="store.html">View public storefront</a>
+            <button class="ag-btn ag-btn--primary" type="button" onclick="document.getElementById('saveProfileBtn').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Save profile</span></button>
           </div>
         </section>
 
@@ -336,55 +302,39 @@
                     type="button"
                     class="profile-subtab-btn is-active"
                     data-tab="general"
-                  >
-                    🌿 Basic Information
-                  </button>
+                  ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg><span>Basic Information</span></button>
                   <button
                     type="button"
                     class="profile-subtab-btn"
                     data-tab="branding"
-                  >
-                    🎨 Visuals &amp; Branding
-                  </button>
+                  ><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Visuals &amp; Branding</span></button>
                   <button
                     type="button"
                     class="profile-subtab-btn"
                     data-tab="location"
-                  >
-                    📍 Location &amp; Delivery
-                  </button>
+                  ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Location &amp; Delivery</span></button>
                   <button
                     type="button"
                     class="profile-subtab-btn"
                     data-tab="finance"
-                  >
-                    🏛️ Legal &amp; CliQ Payouts
-                  </button>
+                  ><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span>Legal &amp; CliQ Payouts</span></button>
                   <button
                     type="button"
                     class="profile-subtab-btn"
                     data-tab="hours"
-                  >
-                    🕒 Working Hours &amp; Social
-                  </button>
+                  ><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Working Hours &amp; Social</span></button>
                   <button
                     type="button"
                     class="profile-subtab-btn"
                     data-tab="announcements"
-                  >
-                    📢 Store Status &amp; QR Stand
-                  </button>
+                  ><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg><span>Store Status &amp; QR Stand</span></button>
                 </nav>
 
                 <!-- ── SUBTAB 1: GENERAL INFORMATION ── -->
                 <div class="profile-section-panel is-active" id="panel-general">
                   <div class="profile-card__header">
                     <div class="profile-card__title-group">
-                      <h3>🌿 Nursery Details &amp; Directory Bio</h3>
-                      <p>
-                        Customize your registered store name, contact manager,
-                        and customer bio.
-                      </p>
+                      <h3>Nursery Details &amp; Directory Bio</h3>
                     </div>
                   </div>
 
@@ -563,11 +513,7 @@
                 <div class="profile-section-panel" id="panel-branding">
                   <div class="profile-card__header">
                     <div class="profile-card__title-group">
-                      <h3>🎨 Store Cover Photo &amp; Visual Identity</h3>
-                      <p>
-                        Select a verified high-resolution greenhouse photo or
-                        provide a custom image URL.
-                      </p>
+                      <h3>Store Cover Photo &amp; Visual Identity</h3>
                     </div>
                   </div>
 
@@ -731,11 +677,7 @@
                 <div class="profile-section-panel" id="panel-location">
                   <div class="profile-card__header">
                     <div class="profile-card__title-group">
-                      <h3>📍 Greenhouse Location &amp; Fulfillment Options</h3>
-                      <p>
-                        Customers will see this pickup address and delivery
-                        dispatch timeframe.
-                      </p>
+                      <h3>Greenhouse Location &amp; Fulfillment Options</h3>
                     </div>
                   </div>
 
@@ -1058,11 +1000,7 @@
                 <div class="profile-section-panel" id="panel-finance">
                   <div class="profile-card__header">
                     <div class="profile-card__title-group">
-                      <h3>🏛️ Commercial Verification &amp; Payout Settings</h3>
-                      <p>
-                        Automated CliQ instant payouts and commercial
-                        registration details.
-                      </p>
+                      <h3>Commercial Verification &amp; Payout Settings</h3>
                     </div>
                   </div>
 
@@ -1145,11 +1083,7 @@
                 <div class="profile-section-panel" id="panel-hours">
                   <div class="profile-card__header">
                     <div class="profile-card__title-group">
-                      <h3>🕒 Operating Schedule &amp; Social Channels</h3>
-                      <p>
-                        Connect your business working hours and official social
-                        accounts.
-                      </p>
+                      <h3>Operating Schedule &amp; Social Channels</h3>
                     </div>
                   </div>
 
@@ -1191,13 +1125,8 @@
                 <div class="profile-section-panel" id="panel-announcements">
                   <div class="profile-card__header">
                     <div class="profile-card__title-group">
-                      <h3>
-                        📢 Store Status, Announcements &amp; Counter QR Stand
+                      <h3>Store Status, Announcements &amp; Counter QR Stand
                       </h3>
-                      <p>
-                        Manage vacation closures, promotional notices, and
-                        download printable in-store QR displays.
-                      </p>
                     </div>
                   </div>
 
@@ -1464,14 +1393,14 @@
                   href="store.html"
                   class="btn-merchant btn-merchant--outline"
                 >
-                  👁️ View Live Storefront
+                  View Live Storefront
                 </a>
                 <button
                   type="submit"
                   class="btn-merchant btn-merchant--primary"
                   id="saveProfileBtn"
                 >
-                  💾 Save Changes &amp; Publish
+              Save Changes &amp; Publish
                 </button>
               </div>
             </form>
@@ -1650,7 +1579,7 @@
     </main>
 
     <!-- Shared Footer (Compliant with AGENTS.md) -->
-    <footer class="footer" id="contact">
+    <footer class="footer fx fx--plain" id="contact">
       <div class="container">
         <div class="footer__grid">
           <div>
@@ -1693,15 +1622,15 @@
               <li>
                 <a href="store.html">Public Marketplace Store</a>
               </li>
-              <li><a href="../nearby-stores.html">Nearby Greenhouses Map</a></li>
+              <li><a href="/Home/NearbyStores">Nearby Greenhouses Map</a></li>
             </ul>
           </div>
           <div>
             <div class="footer__heading">Support &amp; Logistics</div>
             <ul class="footer__links">
-              <li><a href="../customer/track-order.html">Track Shipments</a></li>
+              <li><a href="/Account/OrderTracking">Track Shipments</a></li>
               <li><a href="contact.html">Merchant Support Desk</a></li>
-              <li><a href="../about.html">About Agrismart</a></li>
+              <li><a href="/Home/About">About Agrismart</a></li>
             </ul>
           </div>
           <div>
@@ -1842,3 +1771,5 @@
     <script src="../js/merchant-sidebar.js"></script>
   </body>
 </html>
+
+

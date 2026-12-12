@@ -141,14 +141,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }),
   );
 
-  const mobileMenuEl = document.getElementById("mobileMenu");
-  const adminSidebarEl = document.getElementById("adminSidebar");
-  if (mobileMenuEl && adminSidebarEl) {
-    mobileMenuEl.addEventListener("click", () =>
-      adminSidebarEl.classList.toggle("open"),
-    );
-  }
-
   const notify = (text) => {
     const toast = document.getElementById("customerToast");
     if (!toast) return;

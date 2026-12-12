@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="~/css/merchant-dashboard.css" />
     <link rel="stylesheet" href="~/css/merchant-sidebar.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-dash.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/agrismart-merchant-ds.css" asp-append-version="true" />
   </head>
 
   <body class="merchant-sidebar-mode" data-requires-auth="true">
@@ -272,61 +273,14 @@
     <!-- Main Merchant Layout -->
     <main class="merchant-main">
       <div class="merchant-container">
-        <!-- ── Top Hero / Store Identity Bar ── -->
-        <section class="merchant-hero">
-          <div class="merchant-identity">
-            <div class="merchant-avatar" id="storeHeroInitial">R</div>
-            <div class="merchant-meta">
-              <span class="merchant-cycle-label">● NURSERY HUB · ACTIVE GROWTH CYCLE</span>
-              <div class="merchant-title-row">
-                <h1 class="merchant-title">
-                  Welcome back, <span id="storeHeroName">Al-Rawabi Botanical Nursery</span> <span aria-hidden="true">👋</span>
-                </h1>
-                <span class="merchant-badge">✓ Verified Nursery</span>
-              </div>
-              <p class="merchant-welcome-copy">Here is what is blooming with your plant store today.</p>
-              <div class="merchant-chips">
-                <span class="merchant-chip"
-                  >📍 <span id="storeHeroCity">Amman, Jordan</span></span
-                >
-                <span class="merchant-chip"
-                  >📞 <span id="storeHeroPhone">+962 7 9811 2233</span></span
-                >
-                <span class="merchant-chip">🌿 Retail &amp; Wholesale</span>
-              </div>
-            </div>
+        <section class="ag-page-head">
+          <div>
+            <h1><span>Welcome back,</span> <em id="storeHeroName">Al-Rawabi Botanical Nursery</em></h1>
+            <p>Here's what's happening at your nursery today.</p>
           </div>
-
-          <div class="merchant-actions">
-            <button
-              class="btn-merchant btn-merchant--primary"
-              id="openAddProductBtn"
-              type="button"
-            >
-              + Add Plant / Product
-            </button>
-            <button
-              class="btn-merchant btn-merchant--secondary"
-              id="openMerchantCouponTopBtn"
-              type="button"
-            >
-              <svg class="merchant-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3.4 13.4a2 2 0 0 1 0-2.8l7.2-7.2a2 2 0 0 1 2.8 0l7.2 7.2a2 2 0 0 1 0 2.8Z"/><circle cx="8.5" cy="8.5" r="1.2"/></svg>
-              Create Coupon
-            </button>
-            <a
-              class="btn-merchant btn-merchant--outline"
-              href="/Merchant/Profile"
-              title="Edit Store Profile &amp; Map Location"
-            >
-              🗺️ Store &amp; Map
-            </a>
-            <a
-              class="btn-merchant btn-merchant--outline"
-              href="/Merchant/Account"
-              title="Switch to Customer Profile"
-            >
-              👤 Customer View
-            </a>
+          <div class="ag-actions">
+            <button class="ag-btn ag-btn--secondary" id="openMerchantCouponTopBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><span>Create coupon</span></button>
+            <button class="ag-btn ag-btn--primary" id="openAddProductBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add plant / product</span></button>
           </div>
         </section>
 
@@ -334,155 +288,67 @@
         <section class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-info">
-              <span class="kpi-title">Listed Plants &amp; Items</span>
-              <span class="kpi-value" id="kpiTotalProducts">4</span>
-              <span class="kpi-sub">Active in Agrismart Store</span>
-            </div>
-            <div class="kpi-icon-wrap">🪴</div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-info">
-              <span class="kpi-title">Active Orders</span>
-              <span class="kpi-value" id="kpiActiveOrders">3</span>
-              <span class="kpi-sub">In preparation &amp; transit</span>
-            </div>
-            <div class="kpi-icon-wrap">📦</div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-info">
-              <span class="kpi-title">Total Sales Volume</span>
-              <span class="kpi-value" id="kpiTotalRevenue">$368.50</span>
+              <span class="kpi-title">Total sales</span>
+              <span class="kpi-value" id="kpiTotalRevenue">$0.00</span>
               <span class="kpi-sub">This month fulfillment</span>
             </div>
-            <div class="kpi-icon-wrap">💵</div>
+            <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></div>
           </div>
-
           <div class="kpi-card">
             <div class="kpi-info">
-              <span class="kpi-title">Quality &amp; Vitality</span>
+              <span class="kpi-title">Active orders</span>
+              <span class="kpi-value" id="kpiActiveOrders">0</span>
+              <span class="kpi-sub">In preparation &amp; transit</span>
+            </div>
+            <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-info">
+              <span class="kpi-title">Plants listed</span>
+              <span class="kpi-value" id="kpiTotalProducts">0</span>
+              <span class="kpi-sub"><span id="kpiRestockNote">Active in Agrismart Store</span></span>
+            </div>
+            <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-info">
+              <span class="kpi-title">Store rating</span>
               <span class="kpi-value">4.9 ★</span>
               <span class="kpi-sub">98% customer satisfaction</span>
             </div>
-            <div class="kpi-icon-wrap">🌟</div>
+            <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/></svg></div>
           </div>
         </section>
 
         <!-- ── Dashboard Navigation Tabs ── -->
         <nav class="merchant-tabs-bar" aria-label="Merchant Dashboard Tabs">
-          <button
-            class="merchant-tab-btn is-active"
-            data-tab="inventory"
-            type="button"
-          >
-            🌿 Inventory &amp; Plants
-            <span class="merchant-tab-badge" id="badgeInventoryCount">4</span>
+          <button class="merchant-tab-btn is-active" data-tab="inventory" type="button">
+            Orders &amp; inventory
+            <span class="ag-sr" id="badgeInventoryCount">0</span><span class="ag-sr" id="badgeOrdersCount">0</span>
           </button>
-          <button class="merchant-tab-btn" data-tab="orders" type="button">
-            📦 Incoming Customer Orders
-            <span class="merchant-tab-badge" id="badgeOrdersCount">3</span>
-          </button>
-          <button class="merchant-tab-btn" data-tab="wholesale" type="button">
-            <svg class="merchant-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
-            B2B Wholesale Sourcing
-          </button>
+          <button class="merchant-tab-btn" data-tab="wholesale" type="button">Wholesale sourcing</button>
           <button class="merchant-tab-btn" data-tab="coupons" type="button">
-            &#127991; Customer Coupons
-            <span class="merchant-tab-badge" id="badgeCouponsCount">1</span>
+            Customer coupons
+            <span class="merchant-tab-badge" id="badgeCouponsCount">0</span>
           </button>
         </nav>
 
-        <!-- ══════════════ TAB 1: INVENTORY & PRODUCTS ══════════════ -->
-        <section class="merchant-panel is-active" id="panel-inventory">
-          <!-- Toolbar Filters -->
-          <div class="panel-toolbar">
-            <div class="panel-toolbar-start">
-              <div class="toolbar-search">
-                <span class="toolbar-search-icon">🔍</span>
-                <input
-                  type="text"
-                  id="productSearchInput"
-                  placeholder="Search plants by name or botanical spec..."
-                />
-              </div>
-
-              <select
-                class="toolbar-filter-select"
-                id="productCategoryFilter"
-                aria-label="Filter by category"
-              >
-                <option value="all">All Categories</option>
-                <option value="indoor">Indoor Plants</option>
-                <option value="outdoor">Outdoor Plants</option>
-                <option value="pots">Pots &amp; Accessories</option>
-                <option value="seeds">Seeds &amp; Nutrition</option>
-              </select>
-
-              <select
-                class="toolbar-filter-select"
-                id="productStockFilter"
-                aria-label="Filter by stock status"
-              >
-                <option value="all">All Stock Statuses</option>
-                <option value="in-stock">In Stock</option>
-                <option value="out-of-stock">Out of Stock</option>
-              </select>
-            </div>
-
-            <button
-              class="btn-merchant btn-merchant--primary"
-              onclick="document.getElementById('openAddProductBtn').click()"
-              type="button"
-            >
-              + Add Plant
-            </button>
-          </div>
-
-          <!-- Products Table Card -->
-          <div class="table-card">
-            <div class="table-responsive">
-              <table class="merchant-table">
-                <thead>
-                  <tr>
-                    <th>Specimen &amp; Name</th>
-                    <th>Category</th>
-                    <th>Retail Price</th>
-                    <th>Wholesale Price</th>
-                    <th>Stock Count</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="productsTableBody">
-                  <!-- Dynamically rendered by merchant-dashboard.js -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
         <!-- ══════════════ TAB 2: INCOMING ORDERS ══════════════ -->
         <section class="merchant-panel" id="panel-orders">
-          <!-- Orders Toolbar -->
-          <div class="panel-toolbar">
-            <div class="panel-toolbar-start">
-              <select
-                class="toolbar-filter-select"
-                id="orderStatusFilter"
-                aria-label="Filter orders"
-              >
-                <option value="all">All Orders</option>
-                <option value="new">New / Unprocessed</option>
-                <option value="packing">In Preparation (Packing)</option>
-                <option value="transit">With Courier (In Transit)</option>
-                <option value="delivered">Delivered</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Orders Table Card -->
           <div class="table-card">
+            <div class="ag-card-head">
+              <h2>Incoming customer orders</h2>
+              <div class="ag-tools">
+                <div class="ag-chips" data-chips-for="orderStatusFilter" role="group" aria-label="Filter orders"></div>
+                <select class="toolbar-filter-select ag-sr" id="orderStatusFilter" aria-label="Filter orders" tabindex="-1">
+                  <option value="all">All</option>
+                  <option value="new">New</option>
+                  <option value="packing">Packing</option>
+                  <option value="transit">In transit</option>
+                  <option value="delivered">Delivered</option>
+                </select>
+              </div>
+            </div>
             <div class="table-responsive">
               <table class="merchant-table">
                 <thead>
@@ -504,7 +370,49 @@
           </div>
         </section>
 
-        <!-- ══════════════ TAB 3: B2B WHOLESALE SOURCING ══════════════ -->
+        <!-- ══════════════ TAB 1: INVENTORY & PRODUCTS ══════════════ -->
+        <section class="merchant-panel is-active" id="panel-inventory">
+          <div class="table-card">
+            <div class="ag-card-head">
+              <h2>Inventory &amp; plants</h2>
+              <div class="ag-tools">
+                <input type="text" id="productSearchInput" placeholder="Search plants by name or botanical spec..." aria-label="Search plants" />
+                <select class="toolbar-filter-select" id="productCategoryFilter" aria-label="Filter by category">
+                  <option value="all">All Categories</option>
+                  <option value="indoor">Indoor Plants</option>
+                  <option value="outdoor">Outdoor Plants</option>
+                  <option value="pots">Pots &amp; Accessories</option>
+                  <option value="seeds">Seeds &amp; Nutrition</option>
+                </select>
+                <div class="ag-chips" data-chips-for="productStockFilter" role="group" aria-label="Filter by stock status"></div>
+                <select class="toolbar-filter-select ag-sr" id="productStockFilter" aria-label="Filter by stock status" tabindex="-1">
+                  <option value="all">All stock</option>
+                  <option value="in-stock">In stock</option>
+                  <option value="out-of-stock">Out of stock</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="merchant-table">
+                <thead>
+                  <tr>
+                    <th>Specimen &amp; Name</th>
+                    <th>Category</th>
+                    <th>Retail Price</th>
+                    <th>Wholesale Price</th>
+                    <th>Stock Count</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                  <!-- Dynamically rendered by merchant-dashboard.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <section class="merchant-panel" id="panel-wholesale">
           <div class="panel-toolbar">
             <div>

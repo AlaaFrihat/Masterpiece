@@ -14,8 +14,11 @@
     <link rel="stylesheet" href="../css/header.css" />
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/footer.css" />
+    <link rel="stylesheet" href="../css/footer-v2.css" />
     <link rel="stylesheet" href="../css/merchant-dashboard.css" />
     <link rel="stylesheet" href="../css/merchant-sidebar.css" />
+    <link rel="stylesheet" href="../css/agrismart-dash.css" />
+    <link rel="stylesheet" href="../css/agrismart-merchant-ds.css" />
   </head>
 
   <body class="merchant-sidebar-mode" data-requires-auth="true">
@@ -141,7 +144,7 @@
         </div>
         <div class="merchant-top-strip__actions">
           <a href="store.html">👁️ Public Storefront</a>
-          <a href="../shop.html">🛒 Consumer Shop</a>
+          <a href="/Shop">🛒 Consumer Shop</a>
         </div>
       </div>
     </aside>
@@ -259,393 +262,45 @@
     <!-- Main Wallet Body -->
     <main class="merchant-main">
       <div class="merchant-container">
-        <!-- Breadcrumb Bar -->
-        <div
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-          "
-        >
+        <section class="ag-page-head">
           <div>
-            <h1
-              style="
-                margin: 0 0 0.25rem;
-                font-size: 1.75rem;
-                font-weight: 800;
-                color: var(--m-text);
-              "
-            >
-              💳 Nursery Wallet &amp; Payouts
-            </h1>
-            <p
-              style="margin: 0; font-size: 0.92rem; color: var(--m-text-muted)"
-            >
-              Manage your sales proceeds, CliQ payout transfers, and automated
-              commission invoices.
-            </p>
+            <h1><span class="ag-en">Wallet &amp; <em>payouts</em></span><span class="ag-ar" lang="ar">المحفظة <em>والأرباح</em></span></h1>
+            <p>Track earnings and transfer money to your account.</p>
           </div>
-          <button
-            class="btn-merchant btn-merchant--primary"
-            id="openWithdrawModalBtn"
-            type="button"
-          >
-            💸 Request Payout Transfer
-          </button>
+        </section>
+
+        <div class="ag-wallet-top">
+          <section class="ag-balance">
+            <span>Available balance</span>
+            <strong class="ag-balance-value" id="walletAvailableBalance">$1,240.00</strong>
+            <p>
+              <span>Pending clearance:</span> <b id="walletPendingBalance">$320.00</b>
+              · <span>All-Time Dispatched</span>: <b id="walletLifetimeSales">$6,890.00</b>
+            </p>
+            <div class="ag-actions">
+              <button class="ag-btn ag-btn--primary" id="openWithdrawModalBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M15 13h3M3 10h18"/></svg><span>Request payout</span></button>
+              <button class="ag-btn ag-btn--ghost" id="openTaxStatementModalBtn" type="button">Tax statement</button>
+            </div>
+          </section>
+
+          <section class="ag-box ag-commission">
+            <h2>Commission &amp; net earnings</h2>
+            <div class="ag-row"><span>Gross fulfilled sales</span><strong id="walletGrossFulfilledSales">$1,240.00</strong></div>
+            <div class="ag-row"><span>Agrismart fee (5%)</span><strong class="is-minus" id="walletPlatformFee">-$62.00</strong></div>
+            <div class="ag-row"><span>CliQ transfer fee</span><strong>$0.00</strong></div>
+            <div class="ag-row ag-row--total"><span>Net earnings</span><strong id="walletNetAvailable">$1,178.00</strong></div>
+            <div class="ag-payout">
+              <p><span id="walletPayoutMethod">CliQ Instant Transfer (Jordan)</span> · <strong id="walletCliqAlias">RAWABI-PLANTS</strong></p>
+              <small><span id="walletBankName">Arab Bank · Amman Gardens Branch</span> · <bdi id="walletIban">JO89 ARAB 0000 0000 1234 5678 9012</bdi></small>
+            </div>
+          </section>
         </div>
 
-        <!-- Financial KPI Cards -->
-        <section class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-info">
-              <span class="kpi-title">Available for Payout</span>
-              <span
-                class="kpi-value"
-                id="walletAvailableBalance"
-                style="color: var(--m-primary-dark)"
-                >$1,240.00</span
-              >
-              <span class="kpi-sub">Cleared and ready to withdraw</span>
-            </div>
-            <div class="kpi-icon-wrap">💰</div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-info">
-              <span class="kpi-title">Pending Clearance</span>
-              <span class="kpi-value" id="walletPendingBalance">$320.00</span>
-              <span class="kpi-sub">Releases upon order delivery</span>
-            </div>
-            <div class="kpi-icon-wrap">⏳</div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-info">
-              <span class="kpi-title">Agrismart Fee Rate</span>
-              <span class="kpi-value">5.0%</span>
-              <span class="kpi-sub">Verified Nursery tier benefit</span>
-            </div>
-            <div class="kpi-icon-wrap">🏷️</div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-info">
-              <span class="kpi-title">All-Time Dispatched</span>
-              <span class="kpi-value" id="walletLifetimeSales">$6,890.00</span>
-              <span class="kpi-sub">Total fulfilled orders</span>
-            </div>
-            <div class="kpi-icon-wrap">📈</div>
-          </div>
-        </section>
-
-        <!-- Platform Commission & Net Payout Transparency Card -->
-        <section class="table-card" style="padding: 1.75rem">
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              flex-wrap: wrap;
-              gap: 1rem;
-              border-bottom: 1px solid var(--m-border);
-              padding-bottom: 1.25rem;
-              margin-bottom: 1.25rem;
-            "
-          >
-            <div>
-              <h3
-                style="
-                  margin: 0 0 0.25rem;
-                  font-size: 1.15rem;
-                  font-weight: 700;
-                "
-              >
-                🌱 Commission &amp; Net Earnings Transparency
-              </h3>
-              <p
-                style="
-                  margin: 0;
-                  font-size: 0.88rem;
-                  color: var(--m-text-muted);
-                "
-              >
-                Clear horticultural settlement without hidden deductions. Jordan
-                Central Bank CliQ transfers are 100% subsidized by Agrismart.
-              </p>
-            </div>
-            <button
-              type="button"
-              class="btn-merchant btn-merchant--primary"
-              id="openTaxStatementModalBtn"
-            >
-              📄 Generate Official Tax Statement
-            </button>
-          </div>
-
-          <div
-            style="
-              display: grid;
-              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-              gap: 1rem;
-              text-align: center;
-            "
-          >
-            <div
-              style="
-                background: var(--m-surface-alt);
-                padding: 1.2rem;
-                border-radius: 12px;
-                border: 1px solid var(--m-border);
-              "
-            >
-              <span
-                style="
-                  font-size: 0.82rem;
-                  color: var(--m-text-muted);
-                  font-weight: 600;
-                  display: block;
-                  margin-bottom: 0.25rem;
-                "
-                >GROSS FULFILLED SALES</span
-              >
-              <strong style="font-size: 1.35rem; color: var(--m-text)"
-                id="walletGrossFulfilledSales">$1,240.00</strong
-              >
-              <span
-                style="
-                  font-size: 0.75rem;
-                  color: #10b951;
-                  display: block;
-                  margin-top: 0.2rem;
-                "
-                >100% of order totals</span
-              >
-            </div>
-            <div
-              style="
-                background: var(--m-surface-alt);
-                padding: 1.2rem;
-                border-radius: 12px;
-                border: 1px solid var(--m-border);
-              "
-            >
-              <span
-                style="
-                  font-size: 0.82rem;
-                  color: var(--m-text-muted);
-                  font-weight: 600;
-                  display: block;
-                  margin-bottom: 0.25rem;
-                "
-                >AGRISMART PLATFORM FEE (5%)</span
-              >
-              <strong style="font-size: 1.35rem; color: #ef4444"
-                id="walletPlatformFee">-$62.00</strong
-              >
-              <span
-                style="
-                  font-size: 0.75rem;
-                  color: var(--m-text-muted);
-                  display: block;
-                  margin-top: 0.2rem;
-                "
-                >Verified nursery partner rate</span
-              >
-            </div>
-            <div
-              style="
-                background: var(--m-surface-alt);
-                padding: 1.2rem;
-                border-radius: 12px;
-                border: 1px solid var(--m-border);
-              "
-            >
-              <span
-                style="
-                  font-size: 0.82rem;
-                  color: var(--m-text-muted);
-                  font-weight: 600;
-                  display: block;
-                  margin-bottom: 0.25rem;
-                "
-                >CLIQ BANK TRANSFER FEE (0%)</span
-              >
-              <strong style="font-size: 1.35rem; color: #10b951">$0.00</strong>
-              <span
-                style="
-                  font-size: 0.75rem;
-                  color: #10b951;
-                  display: block;
-                  margin-top: 0.2rem;
-                "
-                >Subsidized instant settlement</span
-              >
-            </div>
-            <div
-              style="
-                background: rgba(16, 185, 81, 0.08);
-                padding: 1.2rem;
-                border-radius: 12px;
-                border: 1px solid #10b951;
-              "
-            >
-              <span
-                style="
-                  font-size: 0.82rem;
-                  color: #047857;
-                  font-weight: 700;
-                  display: block;
-                  margin-bottom: 0.25rem;
-                "
-                >NET AVAILABLE PAYOUT</span
-              >
-              <strong id="walletNetAvailable" style="font-size: 1.35rem; color: #047857"
-                >$1,178.00</strong
-              >
-              <span
-                style="
-                  font-size: 0.75rem;
-                  color: #10b951;
-                  display: block;
-                  margin-top: 0.2rem;
-                "
-                id="walletNetDestination">Direct to RAWABI-PLANTS CliQ</span
-              >
-            </div>
-          </div>
-        </section>
-
-        <!-- Payout Method & Bank Details Card -->
-        <section class="table-card" style="padding: 1.75rem">
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              flex-wrap: wrap;
-              gap: 1rem;
-              border-bottom: 1px solid var(--m-border);
-              padding-bottom: 1.25rem;
-              margin-bottom: 1.25rem;
-            "
-          >
-            <div>
-              <h3
-                style="
-                  margin: 0 0 0.25rem;
-                  font-size: 1.15rem;
-                  font-weight: 700;
-                "
-              >
-                🏦 Receiving Payout Account
-              </h3>
-              <p
-                style="
-                  margin: 0;
-                  font-size: 0.88rem;
-                  color: var(--m-text-muted);
-                "
-              >
-                Instant transfers in Jordan are settled via CliQ or direct RTGS
-                bank deposit.
-              </p>
-            </div>
-            <span class="stock-badge is-instock">✓ Instant CliQ Verified</span>
-          </div>
-
-          <div
-            style="
-              display: grid;
-              grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-              gap: 1.25rem;
-              font-size: 0.92rem;
-            "
-          >
-            <div>
-              <span
-                style="
-                  display: block;
-                  color: var(--m-text-muted);
-                  font-size: 0.8rem;
-                  font-weight: 600;
-                "
-                >PAYOUT METHOD</span
-              >
-              <strong style="font-size: 1rem"
-                id="walletPayoutMethod">CliQ Instant Transfer (Jordan)</strong
-              >
-            </div>
-            <div>
-              <span
-                style="
-                  display: block;
-                  color: var(--m-text-muted);
-                  font-size: 0.8rem;
-                  font-weight: 600;
-                "
-                >CLIQ ALIAS / MOBILE</span
-              >
-              <strong id="walletCliqAlias" style="font-size: 1rem; font-family: monospace"
-                >RAWABI-PLANTS</strong
-              >
-            </div>
-            <div>
-              <span
-                style="
-                  display: block;
-                  color: var(--m-text-muted);
-                  font-size: 0.8rem;
-                  font-weight: 600;
-                "
-                >BENEFICIARY BANK</span
-              >
-              <strong id="walletBankName" style="font-size: 1rem"
-                >Arab Bank · Amman Gardens Branch</strong
-              >
-            </div>
-            <div>
-              <span
-                style="
-                  display: block;
-                  color: var(--m-text-muted);
-                  font-size: 0.8rem;
-                  font-weight: 600;
-                "
-                >IBAN</span
-              >
-              <strong id="walletIban" style="font-size: 0.92rem; font-family: monospace"
-                >JO89 ARAB 0000 0000 1234 5678 9012</strong
-              >
-            </div>
-          </div>
-        </section>
-
-        <!-- Payout & Transaction History -->
         <section class="table-card">
-          <div
-            class="panel-toolbar"
-            style="
-              border: none;
-              border-bottom: 1px solid var(--m-border);
-              border-radius: 0;
-            "
-          >
-            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700">
-              Payout Transactions &amp; Invoices
-            </h3>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
-              <button
-                class="btn-merchant btn-merchant--outline"
-                id="exportWalletCsvBtn"
-                type="button"
-              >
-                📥 Export Statement (CSV)
-              </button>
-            </div>
+          <div class="ag-card-head">
+            <h2>Payout transactions</h2>
+            <button class="ag-btn ag-btn--secondary" id="exportWalletCsvBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Export statement (CSV)</span></button>
           </div>
-
           <div class="table-responsive">
             <table class="merchant-table">
               <thead>
@@ -659,8 +314,7 @@
                   <th>Status</th>
                 </tr>
               </thead>
-              <tbody id="walletTransactionsBody">
-              </tbody>
+              <tbody id="walletTransactionsBody"></tbody>
             </table>
           </div>
         </section>
@@ -1092,7 +746,7 @@
     </div>
 
     <!-- Shared Footer -->
-    <footer class="footer" id="contact">
+    <footer class="footer fx fx--plain" id="contact">
       <div class="container">
         <div class="footer__grid">
           <div>
@@ -1138,7 +792,7 @@
             <div class="footer__heading">Support</div>
             <ul class="footer__links">
               <li><a href="contact.html">Support Desk</a></li>
-              <li><a href="../customer/track-order.html">Courier Tracking</a></li>
+              <li><a href="/Account/OrderTracking">Courier Tracking</a></li>
             </ul>
           </div>
           <div>
@@ -1161,3 +815,5 @@
     <script src="../js/merchant-sidebar.js"></script>
   </body>
 </html>
+
+

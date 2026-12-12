@@ -1,5 +1,6 @@
-﻿.inventory-page {
-  background: #f8f8ff;
+/* Generated from wwwroot/css/admin-inventory.css: same layout and behaviour, colours and radii mapped to the design tokens. */
+.inventory-page {
+  background: var(--ag-bg);
 }
 .inventory-heading {
   max-width: 1280px;
@@ -11,19 +12,19 @@
 }
 .inventory-heading p {
   margin: 0;
-  color: #27783a;
+  color: var(--ag-primary-text);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.07em;
 }
 .inventory-heading h1 {
-  font: 700 28px "Plus Jakarta Sans";
-  color: #075d1d;
+  font: 700 28px var(--ag-font) ;
+  color: var(--ag-ink);
   margin: 8px 0 4px;
 }
 .inventory-heading span {
   font-size: 13px;
-  color: #718078;
+  color: var(--ag-ink-2);
 }
 .inventory-heading > div:last-child {
   display: flex;
@@ -33,15 +34,15 @@
 }
 .inventory-heading button {
   padding: 11px 16px;
-  background: #eff1ff;
+  background: var(--ag-bg);
   border-radius: 8px;
-  color: #1c642b;
+  color: var(--ag-primary-text);
   font-size: 13px;
   font-weight: 700;
 }
 .inventory-heading .inventory-primary {
-  background: #126524;
-  color: #fff;
+  background: var(--ag-primary);
+  color: var(--ag-on-primary);
 }
 .inventory-metrics {
   max-width: 1280px;
@@ -51,8 +52,8 @@
   gap: 14px;
 }
 .inventory-metrics article {
-  background: #fff;
-  border-radius: 13px;
+  background: var(--ag-surface);
+  border-radius: 16px;
   padding: 20px;
   position: relative;
   min-height: 148px;
@@ -67,65 +68,65 @@
   display: grid;
   place-items: center;
   border-radius: 8px;
-  background: #d7f8d8;
-  color: #17802f;
+  background: var(--ag-tint);
+  color: var(--ag-primary-text);
   font-size: 16px;
 }
 .inventory-metrics article:nth-child(2) > span {
-  background: #ffdfb3;
-  color: #8e5e17;
+  background: var(--ag-warn-bg);
+  color: var(--ag-warn-fg);
 }
 .inventory-metrics article:nth-child(3) > span {
-  background: #ffe0e0;
-  color: #c33030;
+  background: var(--ag-danger-bg);
+  color: var(--ag-danger-fg);
 }
 .inventory-metrics small {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #4f5d54;
+  color: var(--ag-ink-2);
 }
 .inventory-metrics strong {
   display: block;
-  font: 700 32px "Plus Jakarta Sans";
+  font: 700 32px var(--ag-font) ;
   margin: 18px 0 5px;
   letter-spacing: -0.05em;
 }
 .inventory-metrics strong em {
-  font: 400 13px Inter;
-  color: #728077;
+  font: 400 13px var(--ag-font) ;
+  color: var(--ag-ink-2);
 }
 .inventory-metrics article > b {
   display: block;
   font-size: 12px;
   font-weight: 600;
-  color: #1b7c34;
+  color: var(--ag-primary-text);
 }
 .inventory-metrics article .promo {
   display: inline-block;
   padding: 6px 11px;
-  background: #ffdfb3;
-  color: #77531d;
+  background: var(--ag-warn-bg);
+  color: var(--ag-warn-fg);
   border-radius: 99px;
   margin: 0;
   font-size: 12px;
   font-weight: 600;
 }
 .inventory-metrics article .danger {
-  color: #c12727;
+  color: var(--ag-danger-fg);
 }
 .inventory-metrics article .danger-text {
-  color: #bf3838;
+  color: var(--ag-danger-fg);
 }
 .inventory-metrics article .healthy {
-  color: #075b19;
+  color: var(--ag-ink);
 }
 .inventory-tools {
   max-width: 1280px;
   margin: auto;
   padding: 16px 14px 12px;
-  background: #fff;
-  border-radius: 12px;
+  background: var(--ag-surface);
+  border-radius: 16px;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -137,10 +138,10 @@
   gap: 8px;
   padding: 0 12px;
   border-radius: 8px;
-  background: #f0f2ff;
+  background: var(--ag-bg);
   flex: 1;
   min-width: 210px;
-  color: #66736b;
+  color: var(--ag-ink-2);
 }
 .inventory-tools input {
   border: 0;
@@ -152,8 +153,8 @@
 .inventory-tools > button {
   padding: 10px 14px;
   border-radius: 8px;
-  background: #f0f2ff;
-  color: #59685e;
+  background: var(--ag-bg);
+  color: var(--ag-ink-2);
   font-size: 13px;
   font-weight: 500;
 }
@@ -167,27 +168,27 @@
 .focus-row small {
   font-size: 12px;
   font-weight: 700;
-  color: #707c74;
+  color: var(--ag-ink-2);
 }
 .focus-row button {
   white-space: nowrap;
   padding: 7px 12px;
   border-radius: 99px;
-  background: #f0f2ff;
-  color: #56645a;
+  background: var(--ag-bg);
+  color: var(--ag-ink-2);
   font-size: 12px;
   font-weight: 600;
 }
 .focus-row button.active {
-  background: #146d26;
-  color: #fff;
+  background: var(--ag-primary);
+  color: var(--ag-on-primary);
 }
 .bulk-bar {
   max-width: 1280px;
   margin: 17px auto 0;
-  background: #202c40;
+  background: var(--ag-side);
   color: #fff;
-  border-radius: 11px;
+  border-radius: 16px;
   padding: 14px 18px;
   display: flex;
   align-items: center;
@@ -205,19 +206,19 @@
 }
 .bulk-bar button {
   padding: 8px 14px;
-  background: #465166;
+  background: var(--ag-ink-3);
   color: #fff;
   border-radius: 7px;
   font-size: 12px;
   font-weight: 600;
 }
 .bulk-bar .archive {
-  background: #dc3032;
+  background: #b42318;
 }
 .inventory-table-wrap {
   max-width: 1280px;
   margin: auto;
-  background: #fff;
+  background: var(--ag-surface);
   overflow: auto;
 }
 .inventory-table {
@@ -229,14 +230,14 @@
 .inventory-table th {
   text-align: left;
   padding: 14px 12px;
-  background: #eff1ff;
-  color: #36473c;
+  background: var(--ag-bg);
+  color: var(--ag-ink);
   font-size: 13px;
   font-weight: 600;
 }
 .inventory-table td {
   padding: 14px 12px;
-  border-bottom: 1px solid #edf0ef;
+  border-bottom: 1px solid var(--ag-border);
   vertical-align: middle;
   font-size: 13px;
 }
@@ -253,7 +254,7 @@
 }
 .inventory-table td > small {
   margin-top: 5px;
-  color: #707c74;
+  color: var(--ag-ink-2);
   font-size: 12px;
 }
 .inventory-specimen {
@@ -267,22 +268,22 @@
   display: grid;
   place-items: center;
   border-radius: 8px;
-  background: linear-gradient(135deg, #d6eedb, #f7f9f7);
+  background: linear-gradient(135deg, var(--ag-tint), var(--ag-bg));
   font-size: 24px;
-  color: #287b39;
+  color: var(--ag-primary-text);
 }
 .inventory-specimen strong {
   display: inline-block;
   font-size: 15px;
   font-weight: 700;
-  color: #0e5c22;
+  color: var(--ag-primary-text);
 }
 .inventory-specimen em {
   font-style: normal;
   font-size: 11px;
   font-weight: 700;
-  background: #a2f39e;
-  color: #207a31;
+  background: var(--ag-primary);
+  color: var(--ag-on-primary);
   padding: 4px 6px;
   margin-left: 5px;
   border-radius: 4px;
@@ -293,7 +294,7 @@
 }
 .soft-tag {
   display: inline-block;
-  background: #f0f2ff;
+  background: var(--ag-bg);
   padding: 5px 9px;
   border-radius: 5px;
   font-size: 12px;
@@ -301,17 +302,17 @@
   margin: 2px;
 }
 .stock {
-  color: #22803a;
+  color: var(--ag-primary-text);
   font-size: 12px;
   font-weight: 600;
 }
 .stock.empty {
-  color: #c52d2d;
+  color: var(--ag-danger-fg);
 }
 .stock-bar {
   display: block;
   height: 6px;
-  background: #e9edfa;
+  background: var(--ag-tint);
   border-radius: 99px;
   margin-top: 7px;
   width: 100px;
@@ -320,17 +321,17 @@
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: #0b8635;
+  background: var(--ag-primary);
 }
 .stock.empty + .stock-bar em {
-  background: #dc3a3a;
+  background: #b42318;
 }
 .inventory-foot {
   display: flex;
   align-items: center;
   gap: 17px;
   padding: 14px 16px;
-  color: #6b7770;
+  color: var(--ag-ink-2);
   font-size: 13px;
 }
 .inventory-foot > div {
@@ -341,13 +342,13 @@
 .inventory-foot button {
   padding: 7px 11px;
   border-radius: 5px;
-  color: #5b6861;
+  color: var(--ag-ink-2);
   font-size: 12px;
   font-weight: 600;
 }
 .inventory-foot button.active {
-  background: #126824;
-  color: #fff;
+  background: var(--ag-primary);
+  color: var(--ag-on-primary);
 }
 .inventory-bottom {
   max-width: 1280px;
@@ -358,8 +359,8 @@
 }
 .inventory-bottom article {
   padding: 20px;
-  background: #fff;
-  border-radius: 13px;
+  background: var(--ag-surface);
+  border-radius: 16px;
   box-shadow: 0 1px 3px #0001;
 }
 .inventory-bottom article > div {
@@ -369,64 +370,64 @@
 }
 .inventory-bottom h2 {
   margin: 0;
-  font: 600 18px "Plus Jakarta Sans";
-  color: #155b28;
+  font: 600 18px var(--ag-font) ;
+  color: var(--ag-primary-text);
 }
 .inventory-bottom p {
   font-size: 13px;
-  color: #6b7770;
+  color: var(--ag-ink-2);
   line-height: 1.55;
 }
 .inventory-bottom span {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: #49594d;
+  color: var(--ag-ink-2);
   margin-top: 14px;
   font-weight: 500;
 }
 .inventory-bottom span b {
-  color: #187933;
+  color: var(--ag-primary-text);
   font-weight: 700;
 }
 .inventory-bottom i {
   display: block;
   height: 6px;
-  background: #edf0fa;
+  background: var(--ag-tint);
   border-radius: 99px;
   margin-top: 6px;
 }
 .inventory-bottom i em {
   display: block;
   height: 100%;
-  background: #11833a;
+  background: var(--ag-primary);
   border-radius: 99px;
 }
 .inventory-bottom i em.orange {
-  background: #ffb557;
+  background: var(--ag-gold);
 }
 .cycle,
 .campaign {
   padding: 7px 12px;
   border-radius: 99px;
-  background: #91f18f;
-  color: #1a762e;
+  background: var(--ag-primary);
+  color: var(--ag-on-primary);
   font-size: 12px;
   font-weight: 600;
 }
 .campaign {
-  background: #ffdfb3;
-  color: #77521a;
+  background: var(--ag-warn-bg);
+  color: var(--ag-warn-fg);
 }
 .campaign-box {
   margin-top: 17px;
   padding: 14px;
-  background: #f0f2ff;
+  background: var(--ag-bg);
   border-radius: 8px;
 }
 .campaign-box small {
   font-size: 12px;
-  color: #6a766f;
+  color: var(--ag-ink-2);
 }
 .campaign-box small + small {
   margin-left: auto;
@@ -434,19 +435,19 @@
 }
 .campaign-box strong {
   display: block;
-  color: #1c3c25;
+  color: var(--ag-ink);
   font-size: 13px;
   font-weight: 700;
   margin-top: 4px;
 }
 .inventory-bottom a {
   float: right;
-  color: #19803a;
+  color: var(--ag-primary-text);
   font-size: 13px;
   font-weight: 600;
 }
 .print-card {
-  background: #08651f !important;
+  background: var(--ag-side) !important;
   color: #fff;
 }
 .print-card small {
@@ -466,8 +467,8 @@
 }
 .print-card button {
   width: 100%;
-  background: #fff;
-  color: #1e6b2c;
+  background: var(--ag-surface);
+  color: var(--ag-primary-text);
   border-radius: 8px;
   padding: 12px;
   font-size: 13px;
@@ -478,7 +479,7 @@
   position: fixed;
   bottom: 20px;
   right: 20px;
-  background: #153f1d;
+  background: var(--ag-side);
   color: #fff;
   padding: 12px 18px;
   border-radius: 8px;
@@ -494,8 +495,8 @@
 .inventory-select {
   padding: 10px 14px;
   border-radius: 8px;
-  background: #f0f2ff;
-  color: #4f5e55;
+  background: var(--ag-bg);
+  color: var(--ag-ink-2);
   font-size: 13px;
   font-weight: 500;
   border: 0;
@@ -515,345 +516,77 @@
   padding-left: 30px;
 }
 @media (max-width: 1200px) {
-  .inventory-metrics {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .inventory-bottom {
-    grid-template-columns: 1fr 1fr;
-  }
-  .print-card {
-    grid-column: 1/-1;
-  }
+.inventory-metrics {
+  grid-template-columns: repeat(2, 1fr);
+}
+.inventory-bottom {
+  grid-template-columns: 1fr 1fr;
+}
+.print-card {
+  grid-column: 1/-1;
+}
 }
 @media (max-width: 800px) {
-  .inventory-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .inventory-heading > div:last-child {
-    justify-content: flex-start;
-  }
-  .bulk-bar {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-  .bulk-bar > small {
-    width: 100%;
-    order: 2;
-  }
-  .inventory-bottom {
-    grid-template-columns: 1fr;
-  }
+.inventory-heading {
+  align-items: flex-start;
+  flex-direction: column;
+}
+.inventory-heading > div:last-child {
+  justify-content: flex-start;
+}
+.bulk-bar {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.bulk-bar > small {
+  width: 100%;
+  order: 2;
+}
+.inventory-bottom {
+  grid-template-columns: 1fr;
+}
 }
 @media (max-width: 620px) {
-  .inventory-metrics {
-    grid-template-columns: 1fr;
-  }
-  .inventory-heading h1 {
-    font-size: 24px;
-  }
-  .inventory-foot {
-    flex-wrap: wrap;
-  }
-  .inventory-foot > div {
-    margin-left: 0;
-  }
+.inventory-metrics {
+  grid-template-columns: 1fr;
 }
-
-
-/* ==========================================================================
-   Admin Inventory - Botanical Dark Mode
-   ========================================================================== */
-html[data-theme="dark"] .inventory-heading h1 {
-  color: #ecfdf5;
+.inventory-heading h1 {
+  font-size: 24px;
 }
-
-html[data-theme="dark"] .inventory-heading p {
-  color: #8fa797;
+.inventory-foot {
+  flex-wrap: wrap;
 }
-
-html[data-theme="dark"] .inventory-metrics article {
-  background: #0e2215;
-  border: 1.5px solid #193e27;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  color: #ecfdf5;
+.inventory-foot > div {
+  margin-left: 0;
 }
-
-html[data-theme="dark"] .inventory-metrics small {
-  color: #8fa797;
 }
-
-html[data-theme="dark"] .inventory-metrics strong {
-  color: #ecfdf5;
-}
-
-html[data-theme="dark"] .inventory-metrics footer {
-  color: #8fa797;
-}
-
-html[data-theme="dark"] .inventory-metrics footer b {
-  color: #4ade80;
-}
-
-html[data-theme="dark"] .inventory-tools {
-  background: #0e2215;
-  border: 1.5px solid #193e27;
-}
-
-html[data-theme="dark"] .inventory-tools select,
-html[data-theme="dark"] .inventory-tools input {
-  background: #112618;
-  border: 1px solid #1a3e26;
-  color: #ecfdf5;
-}
-
-html[data-theme="dark"] .inventory-table-wrap {
-  background: #0e2215;
-  border: 1.5px solid #193e27;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-}
-
-html[data-theme="dark"] .inventory-table {
-  background: #0e2215;
-  color: #ecfdf5;
-}
-
-html[data-theme="dark"] .inventory-table th {
-  background: #112618;
-  color: #8fa797;
-  border-bottom: 1px solid #163622;
-}
-
-html[data-theme="dark"] .inventory-table td {
-  color: #ecfdf5;
-  border-bottom: 1px solid #163622;
-}
-
-html[data-theme="dark"] .inventory-table td strong {
-  color: #ecfdf5;
-}
-
-html[data-theme="dark"] .inventory-table td small {
-  color: #8fa797;
-}
-
-html[data-theme="dark"] .inventory-table tr:hover td {
-  background: #122b1b;
-}
-
-html[data-theme="dark"] .inventory-foot {
-  background: #0e2215;
-  color: #8fa797;
-  border-top: 1px solid #163622;
-}
-
-html[data-theme="dark"] .bulk-bar {
-  background: #112618;
-  border: 1px solid #1a3e26;
-  color: #ecfdf5;
-}
-
-html[data-theme="dark"] .campaign-box,
-html[data-theme="dark"] .print-card {
-  background: #0e2215;
-  border: 1.5px solid #193e27;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  color: #ecfdf5;
-}
-
-html[data-theme="dark"] .campaign-box h2,
-html[data-theme="dark"] .print-card h2 {
-  color: #ecfdf5;
-}
-
-html[data-theme="dark"] .campaign-box p,
-html[data-theme="dark"] .print-card p {
-  color: #8fa797;
-}
-
-html[data-theme="dark"] .cycle {
-  background: #112618;
-  border: 1px solid #1a3e26;
-  color: #ecfdf5;
-}
-
-html[data-theme="dark"] .cycle strong {
-  color: #ecfdf5;
-}
-
-html[data-theme="dark"] .cycle small {
-  color: #8fa797;
-}
-
-html[data-theme="dark"] .inventory-page {
-  background: #07130b !important;
-  color: #ecfdf5;
-}
-
-html[data-theme="dark"] .inventory-heading button:not(.inventory-primary) {
-  background: #112618 !important;
-  border: 1px solid #1a3e26 !important;
-  color: #8fa797 !important;
-}
-
-html[data-theme="dark"] .inventory-heading button:not(.inventory-primary):hover {
-  background: #173822 !important;
-  color: #ecfdf5 !important;
-}
-
-html[data-theme="dark"] .inventory-tools {
-  background: #0e2215 !important;
-  border: 1.5px solid #193e27 !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
-}
-
-html[data-theme="dark"] .inventory-tools > label {
-  background: #112618 !important;
-  border: 1px solid #1a3e26 !important;
-  color: #ecfdf5 !important;
-}
-
-html[data-theme="dark"] .inventory-tools > button {
-  background: #112618 !important;
-  border: 1px solid #1a3e26 !important;
-  color: #8fa797 !important;
-}
-
-html[data-theme="dark"] .inventory-tools > button:hover {
-  background: #173822 !important;
-  color: #ecfdf5 !important;
-}
-
-html[data-theme="dark"] .focus-row button:not(.active) {
-  background: #112618 !important;
-  border: 1px solid #1a3e26 !important;
-  color: #8fa797 !important;
-}
-
-html[data-theme="dark"] .focus-row button:not(.active):hover {
-  background: #173822 !important;
-  color: #ecfdf5 !important;
-}
-
-html[data-theme="dark"] .inventory-metrics article > span {
-  background: #113820 !important;
-  border: 1px solid #1a3e26 !important;
-  color: #4ade80 !important;
-}
-
-html[data-theme="dark"] .inventory-metrics article:nth-child(2) > span {
-  background: #382c0e !important;
-  border-color: #543912 !important;
-  color: #facc15 !important;
-}
-
-html[data-theme="dark"] .inventory-metrics article:nth-child(3) > span {
-  background: #3a1417 !important;
-  border-color: #5c1e23 !important;
-  color: #f87171 !important;
-}
-
-html[data-theme="dark"] .inventory-metrics article .promo {
-  background: #382c0e !important;
-  color: #fde047 !important;
-}
-
-html[data-theme="dark"] .inventory-table-wrap {
-  background: #0e2215 !important;
-  border: 1.5px solid #193e27 !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
-}
-
-html[data-theme="dark"] .inventory-table th {
-  background: #112618 !important;
-  color: #8fa797 !important;
-  border-bottom: 1px solid #163622 !important;
-}
-
-html[data-theme="dark"] .inventory-thumb {
-  background: #112618 !important;
-  border: 1px solid #1a3e26 !important;
-  color: #4ade80 !important;
-}
-
-html[data-theme="dark"] .soft-tag {
-  background: #112618 !important;
-  border: 1px solid #1a3e26 !important;
-  color: #8fa797 !important;
-}
-
-html[data-theme="dark"] .inventory-specimen strong {
-  color: #ecfdf5 !important;
-}
-
-html[data-theme="dark"] .inventory-specimen em {
-  background: #113820 !important;
-  color: #4ade80 !important;
-}
-
-/* Custom Discount Modal Styling */
 .preset-btn {
   padding: 8px 14px;
-  background: #f1f5f9;
-  border: 1.5px solid #cbd5e1;
+  background: var(--ag-tint);
+  border: 1.5px solid var(--ag-border);
   border-radius: 8px;
   font-size: 13px;
   font-weight: 700;
-  color: #334155;
+  color: var(--ag-ink);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .preset-btn:hover {
-  background: #e2e8f0;
-  border-color: #94a3b8;
+  background: var(--ag-tint);
+  border-color: var(--ag-border-strong);
 }
 .preset-btn.is-active {
-  background: #15803d !important;
-  color: #ffffff !important;
-  border-color: #15803d !important;
+  background: var(--ag-primary) !important;
+  color: var(--ag-on-primary) !important;
+  border-color: var(--ag-primary-text) !important;
   box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
 }
 .preset-btn--remove:hover {
-  background: #fee2e2 !important;
-  border-color: #f87171 !important;
+  background: var(--ag-danger-bg) !important;
+  border-color: var(--ag-danger-bg) !important;
 }
 .preset-btn--remove.is-active {
-  background: #dc2626 !important;
+  background: #b42318 !important;
   color: #fff !important;
-  border-color: #dc2626 !important;
+  border-color: var(--ag-danger-fg) !important;
 }
-
-html[data-theme="dark"] #discountModal .modal-card {
-  background: #0f172a;
-  color: #f8fafc;
-  border: 1px solid #334155;
-}
-html[data-theme="dark"] #discountPreviewBox {
-  background: #1e293b !important;
-  border-color: #334155 !important;
-}
-html[data-theme="dark"] #discountPreviewBox div[data-preview-row] {
-  background: #0f172a !important;
-  border-color: #334155 !important;
-  color: #f8fafc !important;
-}
-html[data-theme="dark"] .preset-btn {
-  background: #1e293b;
-  border-color: #334155;
-  color: #e2e8f0;
-}
-html[data-theme="dark"] .preset-btn:hover {
-  background: #334155;
-}
-html[data-theme="dark"] .preset-btn.is-active {
-  background: #16a34a !important;
-  border-color: #16a34a !important;
-  color: #ffffff !important;
-}
-html[data-theme="dark"] #cancelDiscountBtn {
-  background: #1e293b !important;
-  color: #cbd5e1 !important;
-  border-color: #334155 !important;
-}
-
-

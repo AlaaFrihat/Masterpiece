@@ -255,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </td>
         <td>
           <strong class="climate">♧ ${order.climate}</strong>
-          <small style="color:#1b7430;font-weight:600;">● ${stateLabels[order.state] || order.state}</small>
+          <small style="color:var(--ag-primary-text);font-weight:600;">● ${stateLabels[order.state] || order.state}</small>
           <small class="eta">${order.state === "complete" ? (isAr ? "تم بنجاح" : "Fulfilled") : "ETA: 45m"}</small>
         </td>
         <td>

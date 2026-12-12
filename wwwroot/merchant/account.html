@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -14,9 +14,12 @@
     <link rel="stylesheet" href="../css/header.css" />
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/footer.css" />
+    <link rel="stylesheet" href="../css/footer-v2.css" />
     <link rel="stylesheet" href="../css/merchant-dashboard.css" />
     <link rel="stylesheet" href="../css/merchant-account.css" />
     <link rel="stylesheet" href="../css/merchant-sidebar.css" />
+    <link rel="stylesheet" href="../css/agrismart-dash.css" />
+    <link rel="stylesheet" href="../css/agrismart-merchant-ds.css" />
   </head>
 
   <body class="merchant-sidebar-mode" data-requires-auth="true">
@@ -142,7 +145,7 @@
         </div>
         <div class="merchant-top-strip__actions">
           <a href="store.html">👁️ Public Storefront</a>
-          <a href="../shop.html">🛒 Consumer Shop</a>
+          <a href="/Shop">🛒 Consumer Shop</a>
         </div>
       </div>
     </aside>
@@ -233,14 +236,10 @@
           <a
             href="account.html"
             id="loginPageButton"
-            class="btn-icon is-active active"
+            class="btn-icon"
             aria-label="Merchant Profile"
             title="Merchant Profile"
             data-auth-control
-            style="
-              border-color: var(--m-primary);
-              background: var(--m-primary-light);
-            "
           >
             <svg><use href="#icon-user"></use></svg>
           </a>
@@ -262,166 +261,18 @@
     <!-- Main Merchant Account Layout -->
     <main class="merchant-main">
       <div class="merchant-container">
-        <!-- Breadcrumbs -->
-        <nav
-          aria-label="Breadcrumb"
-          style="
-            font-size: 0.88rem;
-            color: var(--m-text-muted);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.25rem;
-          "
-        >
-          <a
-            href="dashboard.html"
-            style="color: inherit; text-decoration: none"
-            >Nursery Hub</a
-          >
-          <span>/</span>
-          <span style="color: var(--m-text); font-weight: 600"
-            >Merchant Profile &amp; Account Settings</span
-          >
-        </nav>
-
-        <!-- ── Hero Banner ── -->
-        <section class="merchant-hero">
-          <div class="merchant-identity">
-            <div class="merchant-avatar" id="heroInitial">T</div>
-            <div class="merchant-meta">
-              <div class="merchant-title-row">
-                <h1 class="merchant-title">
-                  Merchant Profile &amp; Account Settings
-                </h1>
-                <span class="merchant-badge">✓ Verified Partner Account</span>
-              </div>
-              <div class="merchant-chips">
-                <span class="merchant-chip">👤 Nursery Principal Account</span>
-                <span class="merchant-chip"
-                  >🔒 Encrypted Business Credentials</span
-                >
-                <span class="merchant-chip">📍 Amman, Jordan</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="merchant-actions">
-            <a
-              class="btn-merchant btn-merchant--outline"
-              href="profile.html"
-              title="Customize Nursery Public Store"
-            >
-              🎨 Edit Storefront View
-            </a>
-            <a
-              class="btn-merchant btn-merchant--primary"
-              href="dashboard.html"
-              title="Back to Dashboard"
-            >
-              📊 Nursery Dashboard
-            </a>
+        <section class="ag-page-head">
+          <div>
+            <h1><span class="ag-en">Account &amp; <em>security</em></span><span class="ag-ar" lang="ar">الحساب <em>والأمان</em></span></h1>
+            <p>Manage your login, payouts and alerts.</p>
           </div>
         </section>
 
-        <!-- ── 2-Column Account Settings Layout ── -->
-        <div class="merchant-account-layout">
-          <!-- ════════ COLUMN 1: SIDEBAR PROFILE CARD ════════ -->
-          <aside class="account-sidebar-card">
-            <div class="account-avatar-wrapper">
-              <span id="sidebarAvatarInitial">T</span>
-              <button
-                class="account-avatar-upload-btn"
-                type="button"
-                onclick="
-                  alert(
-                    'Photo upload connected! In production, choose a JPG/PNG avatar.',
-                  )
-                "
-              >
-                📷 Change
-              </button>
-            </div>
-
-            <div class="account-sidebar-meta">
-              <h3 id="sidebarManagerName">Eng. Tariq Al-Rawabi</h3>
-              <p id="sidebarStoreName">Al-Rawabi Botanical Nursery</p>
-              <span class="account-role-badge"
-                >🌿 Lead Horticulturist &amp; Owner</span
-              >
-            </div>
-
-            <nav
-              class="account-nav-tabs"
-              aria-label="Account Settings Sections"
-            >
-              <button
-                type="button"
-                class="account-nav-btn is-active"
-                data-tab="personal"
-              >
-                <span class="tab-icon">👤</span>
-                <span>Personal Details</span>
-              </button>
-              <button type="button" class="account-nav-btn" data-tab="business">
-                <span class="tab-icon">🏪</span>
-                <span>Nursery Credentials</span>
-              </button>
-              <button type="button" class="account-nav-btn" data-tab="security">
-                <span class="tab-icon">🔒</span>
-                <span>Security &amp; Password</span>
-              </button>
-              <button type="button" class="account-nav-btn" data-tab="payout">
-                <span class="tab-icon">💳</span>
-                <span>Payout &amp; CliQ</span>
-              </button>
-              <button
-                type="button"
-                class="account-nav-btn"
-                data-tab="notifications"
-              >
-                <span class="tab-icon">🔔</span>
-                <span>Notifications &amp; Dispatch</span>
-              </button>
-            </nav>
-
-            <div
-              style="
-                width: 100%;
-                border-top: 1px solid var(--m-border);
-                padding-top: 1rem;
-                margin-top: 0.5rem;
-                text-align: start;
-              "
-            >
-              <a
-                href="profile.html"
-                style="
-                  font-size: 0.85rem;
-                  color: var(--m-primary);
-                  text-decoration: none;
-                  font-weight: 600;
-                  display: flex;
-                  align-items: center;
-                  gap: 0.4rem;
-                "
-              >
-                <span>🏪 Edit Public Store Page</span>
-                <span>→</span>
-              </a>
-            </div>
-          </aside>
-
-          <!-- ════════ COLUMN 2: ACTIVE CONTENT PANELS ════════ -->
-          <div class="account-content-card">
-            <!-- ── PANEL 1: PERSONAL INFORMATION ── -->
-            <section class="account-panel is-active" id="panel-personal">
+        <div class="ag-account">
+          <div class="ag-account-col">
+          <section class="table-card account-panel" id="panel-personal">
               <div class="panel-title-group">
-                <h2>👤 Personal &amp; Manager Information</h2>
-                <p>
-                  Update your personal identity, contact manager phone, and
-                  Agrismart account name.
-                </p>
+                <h2>Personal &amp; Manager Information</h2>
               </div>
 
               <form id="merchantPersonalForm">
@@ -498,20 +349,14 @@
                     type="submit"
                     class="btn-merchant btn-merchant--primary"
                   >
-                    💾 Save Personal Details
+                    Save Personal Details
                   </button>
                 </div>
               </form>
             </section>
-
-            <!-- ── PANEL 2: NURSERY CREDENTIALS ── -->
-            <section class="account-panel" id="panel-business">
+          <section class="table-card account-panel" id="panel-business">
               <div class="panel-title-group">
-                <h2>🏪 Nursery Business Credentials</h2>
-                <p>
-                  Registered agricultural company name, Ministry of Agriculture
-                  accreditation, and facility scale.
-                </p>
+                <h2>Nursery Business Credentials</h2>
               </div>
 
               <form id="merchantBusinessForm">
@@ -564,36 +409,7 @@
                     />
                   </div>
 
-                  <div class="form-field span-full">
-                    <div
-                      style="
-                        background: var(--m-surface-alt);
-                        border: 1px dashed var(--m-primary);
-                        padding: 1rem 1.25rem;
-                        border-radius: 12px;
-                        display: flex;
-                        align-items: center;
-                        gap: 0.75rem;
-                      "
-                    >
-                      <span style="font-size: 1.5rem">📜</span>
-                      <div>
-                        <strong
-                          style="
-                            color: var(--m-text);
-                            font-size: 0.92rem;
-                            display: block;
-                          "
-                          >Ministry of Agriculture Partner License</strong
-                        >
-                        <span
-                          style="font-size: 0.82rem; color: var(--m-text-muted)"
-                          >Verified Agrismart Tier-1 Horticultural Supplier
-                          status active through 2026.</span
-                        >
-                      </div>
-                    </div>
-                  </div>
+                  
                 </div>
 
                 <div class="account-actions-bar">
@@ -601,101 +417,14 @@
                     type="submit"
                     class="btn-merchant btn-merchant--primary"
                   >
-                    💾 Save Business Credentials
+                    Save Business Credentials
                   </button>
                 </div>
               </form>
             </section>
-
-            <!-- ── PANEL 3: SECURITY & PASSWORD ── -->
-            <section class="account-panel" id="panel-security">
+          <section class="table-card account-panel" id="panel-payout">
               <div class="panel-title-group">
-                <h2>🔒 Account Security &amp; Password</h2>
-                <p>
-                  Manage your login credentials, two-factor authentication, and
-                  portal session security.
-                </p>
-              </div>
-
-              <form id="merchantSecurityForm">
-                <div class="form-grid-2">
-                  <div class="form-field span-full">
-                    <label for="currentPassword">Current Password</label>
-                    <input
-                      type="password"
-                      id="currentPassword"
-                      placeholder="••••••••••••"
-                    />
-                  </div>
-
-                  <div class="form-field">
-                    <label for="newPassword">New Password</label>
-                    <input
-                      type="password"
-                      id="newPassword"
-                      placeholder="At least 8 characters"
-                    />
-                  </div>
-
-                  <div class="form-field">
-                    <label for="confirmPassword">Confirm New Password</label>
-                    <input
-                      type="password"
-                      id="confirmPassword"
-                      placeholder="Re-type new password"
-                    />
-                  </div>
-                </div>
-
-                <!-- 2FA Box -->
-                <div class="security-card" style="margin-top: 1.5rem">
-                  <div class="security-card__info">
-                    <h4>🔐 Two-Factor Authentication (2FA)</h4>
-                    <p>
-                      Require a one-time verification SMS to your registered
-                      phone when logging in from new devices.
-                    </p>
-                  </div>
-                  <label class="switch-toggle" aria-label="Toggle 2FA">
-                    <input type="checkbox" checked id="twoFactorToggle" />
-                    <span class="switch-slider"></span>
-                  </label>
-                </div>
-
-                <!-- Active Sessions Card -->
-                <div class="security-card" style="margin-top: 1rem">
-                  <div class="security-card__info">
-                    <h4>💻 Active Portal Session</h4>
-                    <p>
-                      Current device: Windows PC · Chrome Browser · Amman,
-                      Jordan (Active Now)
-                    </p>
-                  </div>
-                  <span
-                    style="font-size: 0.8rem; color: #10b951; font-weight: 700"
-                    >● Online</span
-                  >
-                </div>
-
-                <div class="account-actions-bar">
-                  <button
-                    type="submit"
-                    class="btn-merchant btn-merchant--primary"
-                  >
-                    🔒 Update Password &amp; Security
-                  </button>
-                </div>
-              </form>
-            </section>
-
-            <!-- ── PANEL 4: PAYOUT & CLIQ ── -->
-            <section class="account-panel" id="panel-payout">
-              <div class="panel-title-group">
-                <h2>💳 Payout &amp; CliQ Preferences</h2>
-                <p>
-                  Set up your bank account and CliQ settlement alias for direct
-                  horticultural payouts.
-                </p>
+                <h2>Payout &amp; CliQ Preferences</h2>
               </div>
 
               <form id="merchantPayoutForm">
@@ -735,71 +464,92 @@
                   </div>
                 </div>
 
-                <div
-                  style="
-                    background: rgba(16, 185, 81, 0.06);
-                    border: 1px solid #10b951;
-                    padding: 1.25rem;
-                    border-radius: 12px;
-                    margin-top: 1.5rem;
-                  "
-                >
-                  <strong
-                    style="
-                      color: #047857;
-                      display: block;
-                      margin-bottom: 0.25rem;
-                    "
-                    >⚡ Instant Subsidized CliQ Settlement</strong
-                  >
-                  <p
-                    style="
-                      margin: 0;
-                      font-size: 0.86rem;
-                      color: var(--m-text-muted);
-                    "
-                  >
-                    Agrismart covers all Central Bank of Jordan CliQ transaction
-                    fees for verified nursery partners. Withdrawals requested on
-                    your
-                    <a
-                      href="wallet.html"
-                      style="color: var(--m-primary); font-weight: 700"
-                      >Wallet page</a
-                    >
-                    are settled instantly.
-                  </p>
-                </div>
+                
 
                 <div class="account-actions-bar">
                   <button
                     type="submit"
                     class="btn-merchant btn-merchant--primary"
                   >
-                    💳 Save Payout Settings
+                    Save Payout Settings
                   </button>
                 </div>
               </form>
             </section>
-
-            <!-- ── PANEL 5: NOTIFICATIONS & DISPATCH ── -->
-            <section class="account-panel" id="panel-notifications">
+          </div>
+          <div class="ag-account-col">
+          <section class="table-card account-panel" id="panel-security">
               <div class="panel-title-group">
-                <h2>🔔 Notification &amp; Dispatch Alerts</h2>
-                <p>
-                  Choose how and when you receive order alerts, driver updates,
-                  and payout summaries.
-                </p>
+                <h2>Account Security &amp; Password</h2>
+              </div>
+
+              <form id="merchantSecurityForm">
+                <div class="form-grid-2">
+                  <div class="form-field span-full">
+                    <label for="currentPassword">Current Password</label>
+                    <input
+                      type="password"
+                      id="currentPassword"
+                      placeholder="••••••••••••"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label for="newPassword">New Password</label>
+                    <input
+                      type="password"
+                      id="newPassword"
+                      placeholder="At least 8 characters"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <input
+                      type="password"
+                      id="confirmPassword"
+                      placeholder="Re-type new password"
+                    />
+                  </div>
+                </div>
+
+                <!-- 2FA Box -->
+                <div class="security-card" style="margin-top: 1.5rem">
+                  <div class="security-card__info">
+                    <h4>Two-Factor Authentication (2FA)</h4>
+                    <p>
+                      Require a one-time verification SMS to your registered
+                      phone when logging in from new devices.
+                    </p>
+                  </div>
+                  <label class="switch-toggle" aria-label="Toggle 2FA">
+                    <input type="checkbox" checked id="twoFactorToggle" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                
+                
+
+                <div class="account-actions-bar">
+                  <button
+                    type="submit"
+                    class="btn-merchant btn-merchant--primary"
+                  >
+                    Update Password &amp; Security
+                  </button>
+                </div>
+              </form>
+            </section>
+          <section class="table-card account-panel" id="panel-notifications">
+              <div class="panel-title-group">
+                <h2>Notification &amp; Dispatch Alerts</h2>
               </div>
 
               <div class="notification-settings-list">
                 <div class="notification-item">
                   <div class="notification-item__text">
-                    <h4>📦 Instant Customer Order Notifications</h4>
-                    <p>
-                      Sound alarm in nursery portal and immediate SMS when a
-                      customer places an order.
-                    </p>
+                    <h4>Instant Customer Order Notifications</h4>
                   </div>
                   <label
                     class="switch-toggle"
@@ -812,11 +562,7 @@
 
                 <div class="notification-item">
                   <div class="notification-item__text">
-                    <h4>🚚 Courier Driver Proximity Alerts</h4>
-                    <p>
-                      Receive a WhatsApp ping when an Agrismart delivery driver
-                      is 10 minutes from your greenhouse.
-                    </p>
+                    <h4>Courier Driver Proximity Alerts</h4>
                   </div>
                   <label
                     class="switch-toggle"
@@ -829,11 +575,7 @@
 
                 <div class="notification-item">
                   <div class="notification-item__text">
-                    <h4>🌿 Low Botanical Inventory Warnings</h4>
-                    <p>
-                      Daily report when specimen stock levels fall below 3 units
-                      in your catalog.
-                    </p>
+                    <h4>Low Botanical Inventory Warnings</h4>
                   </div>
                   <label
                     class="switch-toggle"
@@ -846,11 +588,7 @@
 
                 <div class="notification-item">
                   <div class="notification-item__text">
-                    <h4>📄 Monthly Official Tax &amp; Commission Statements</h4>
-                    <p>
-                      Receive an automated PDF tax declaration directly to your
-                      official email on the 1st of every month.
-                    </p>
+                    <h4>Monthly Official Tax &amp; Commission Statements</h4>
                   </div>
                   <label
                     class="switch-toggle"
@@ -868,7 +606,7 @@
                   class="btn-merchant btn-merchant--primary"
                   onclick="alert('Notification preferences saved!')"
                 >
-                  🔔 Save Preferences
+                  Save Preferences
                 </button>
               </div>
             </section>
@@ -878,7 +616,7 @@
     </main>
 
     <!-- Shared Footer (Source of Truth: index.html - Merchant Cycle) -->
-    <footer class="footer" id="contact">
+    <footer class="footer fx fx--plain" id="contact">
       <div class="container">
         <div class="footer__grid">
           <div>
@@ -931,9 +669,9 @@
           <div>
             <div class="footer__heading">Support &amp; Logistics</div>
             <ul class="footer__links">
-              <li><a href="../customer/track-order.html">Track Shipments</a></li>
+              <li><a href="/Account/OrderTracking">Track Shipments</a></li>
               <li><a href="contact.html">Merchant Support Desk</a></li>
-              <li><a href="../about.html">About Agrismart</a></li>
+              <li><a href="/Home/About">About Agrismart</a></li>
             </ul>
           </div>
           <div>
@@ -965,3 +703,5 @@
     <script src="../js/merchant-sidebar.js"></script>
   </body>
 </html>
+
+

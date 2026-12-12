@@ -1,0 +1,94 @@
+/* Design look for the admin pages that keep their own layout. Loaded last. */
+.ag-admin .admin-content { max-width: none; margin: 0; padding: 0; }
+
+/* page title with the design's accent word */
+.ag-admin h1.ag-title { margin: 0; color: var(--ag-ink); font-size: 36px; line-height: 1.15; font-weight: 800; letter-spacing: -0.03em; }
+.ag-admin h1.ag-title em { color: var(--ag-accent-text); font-family: var(--ag-font-accent); font-style: italic; font-weight: 700; }
+html[lang="ar"] .ag-admin h1.ag-title { letter-spacing: 0; }
+html[lang="ar"] .ag-admin h1.ag-title > * { font-size: 0; }
+html[lang="ar"] .ag-admin h1.ag-title > *::before { content: attr(data-ar); font-family: Cairo, sans-serif; font-size: 34px; font-style: normal; }
+html[lang="ar"] .ag-admin h1.ag-title em::before { content: " " attr(data-ar); }
+
+/* pills, fields, cards */
+.ag-admin :is(.admin-content, .modal, [class*="modal"]) button { border-radius: 999px; }
+.ag-admin :is(.admin-content, [class*="modal"], [class*="drawer"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+  border-radius: 16px;
+  border-color: var(--ag-border-strong);
+  background-color: var(--ag-surface);
+  color: var(--ag-ink);
+}
+.ag-admin :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--ag-primary); }
+.ag-admin .admin-content :is(.panel, [class$="-panel"], [class$="-card"]:not(button)) { border-radius: 24px; }
+
+/* headline numbers, drawn like the design's KPI cards */
+.ag-admin .admin-content [class$="-metrics"] > article {
+  border: 1px solid var(--ag-border);
+  border-radius: 28px;
+  background: var(--ag-surface);
+  box-shadow: none;
+}
+.ag-admin .admin-content [class$="-metrics"] > article::before,
+.ag-admin .admin-content [class$="-metrics"] > article::after { display: none; }
+.ag-admin .admin-content [class$="-metrics"] > article strong { color: var(--ag-ink); font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+
+.ag-admin .admin-content th { color: var(--ag-ink-3); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+html[lang="ar"] .ag-admin .admin-content th { letter-spacing: 0; }
+
+.ag-admin .range-switch.ag-range { align-self: flex-end; width: fit-content; margin-inline-start: auto; margin-bottom: 12px; border: 0; background: transparent; padding: 0; gap: 8px; }
+.ag-admin .range-switch.ag-range button { min-height: 38px; padding: 0 16px; border: 1px solid var(--ag-border); background: var(--ag-surface); }
+.ag-admin .range-switch.ag-range button.selected { border-color: var(--ag-fill); background: var(--ag-fill); color: var(--ag-on-fill); }
+
+.ag-admin h1.ag-title > span { display: inline; margin: 0; color: inherit; font-size: inherit; font-weight: inherit; }
+html[lang="ar"] .ag-admin h1.ag-title > * { font-size: 0; }
+.ag-admin .admin-topbar .admin-profile .ag-who strong { color: #fff; }
+.ag-admin .admin-topbar .admin-profile .ag-who small { color: #8fa898; }
+
+/* room cards, as in the design file: icon and state on top, no picture */
+.ag-admin .room-grid article { display: flex; flex-direction: column; gap: 4px; padding: 18px; border: 1px solid var(--ag-border); border-radius: 24px; }
+.ag-admin .room-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.ag-admin .room-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--ag-tint); color: var(--ag-primary-text); }
+.ag-admin .room-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ag-admin .room-state { padding: 4px 12px; border-radius: 999px; background: var(--ag-tint-2); color: var(--ag-ink-3); font-size: 12px; font-style: normal; font-weight: 700; white-space: nowrap; }
+.ag-admin .room-state.on { background: var(--ag-tint); color: var(--ag-primary-text); }
+.ag-admin .room-grid h3 { margin: 0; color: var(--ag-ink); font-size: 17px; }
+.ag-admin .room-grid article > small.room-meta { color: var(--ag-ink-2); font-size: 13px; }
+.ag-admin .room-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; }
+.ag-admin .room-foot .toggle { flex-shrink: 0; cursor: pointer; }
+.ag-admin .room-edit-btn { min-height: 36px; padding: 0 18px; border: 0; background: var(--ag-tint); color: var(--ag-primary-text); font-size: 13px; font-weight: 700; }
+.ag-admin .room-edit-btn:hover { background: var(--ag-tint-2); }
+
+/* buttons without a colour of their own follow the text colour, not the browser default */
+:where(.ag-admin) button { color: inherit; }
+.ag-admin .bulk-bar button:not(.archive) { background: rgba(255, 255, 255, 0.16); color: #fff; }
+html[data-theme="dark"] .ag-admin :is(.admin-primary, .category-primary, .save-policy, .inventory-primary, .nursery-primary, .manual-order, .btn-create-coupon-head, .btn-modal-submit, .btn-submit) {
+  background: var(--ag-fill);
+  color: var(--ag-on-fill);
+}
+
+/* card labels stay clear of the corner icon; long tab rows wrap instead of scrolling */
+.ag-admin .admin-content [class$="-metrics"] > article > :is(small, span:first-child + small) { padding-inline-end: 40px; }
+.ag-admin .admin-content :is(.status-tabs, .nursery-nav-tabs, .settings-tabs, .profile-tabs, .ticket-filter-tabs) { flex-wrap: wrap; overflow: visible; }
+
+/* narrow screens: wide tables scroll inside their own box instead of widening the page */
+@media (max-width: 900px) {
+  .ag-admin .admin-content :is(.live-layout, .customer-columns, .customer-primary-column) { grid-template-columns: minmax(0, 1fr); }
+  .ag-admin .admin-content :is(.live-layout, .customer-columns, .customer-primary-column) > * { min-width: 0; }
+}
+.ag-admin .live-metric-icon { right: auto; inset-inline-end: 18px; }
+
+.ag-admin .invite-dialog { background: var(--ag-surface); color: var(--ag-ink); }
+
+/* customers: profiles get the full width (as in the design), the side cards sit underneath */
+.ag-admin .customer-columns,
+.ag-admin .customer-primary-column { grid-template-columns: minmax(0, 1fr); }
+.ag-admin .customer-primary-column > * { min-width: 0; }
+.ag-admin .customer-aside { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); align-items: start; }
+
+/* loyalty badges and row buttons stay on one line */
+.ag-admin .tier-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.ag-admin :is(.btn-customer-coupon, .btn-create-coupon-head) { white-space: nowrap; }
+
+/* small badges never wrap into circles; the row wraps instead */
+.ag-admin .admin-content [class$="-metrics"] footer { flex-wrap: wrap; }
+.ag-admin .admin-content :is([class$="-metrics"] footer b, .cycle) { white-space: nowrap; }
+.ag-admin .aside-title > span { border-radius: 12px; }

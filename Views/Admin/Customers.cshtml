@@ -9,14 +9,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Customers &amp; Reviews | Agrismart Admin</title>
     <link rel="icon" href="~/assets/logo.svg" />
-    <link rel="stylesheet" href="~/css/admin.css" />
-    <link rel="stylesheet" href="~/css/header.css" />
-    <link rel="stylesheet" href="~/css/theme.css" />
-    <link rel="stylesheet" href="~/css/admin-customers.css" />
-    <link rel="stylesheet" href="~/css/admin-motion.css" />
-    <link rel="stylesheet" href="~/css/agrismart-dash.css" asp-append-version="true" />
+    <script>
+      try {
+        const saved = localStorage.getItem("agrismartTheme") || localStorage.getItem("theme");
+        document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="~/css/agrismart-ds.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/agrismart-admin-base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-customers.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/agrismart-admin-shell.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/agrismart-admin-skin.css" asp-append-version="true" />
   </head>
-  <body class="admin-page customers-page" data-admin-page="true">
+  <body class="ag-admin admin-page customers-page" data-admin-page="true">
     <!-- SVG Sprite from index.html -->
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -89,129 +94,17 @@
 
     
 
-    <aside class="admin-sidebar" id="adminSidebar">
-      <div class="admin-brand">
-        <img src="~/assets/logo.svg" alt="Agrismart — Botanical Living &amp; Smart Care" />
-      </div>
-      <a class="live-store" href="/"
-        >▣ <span>View Live Store</span><b>↗</b></a
-      >
-      <p class="side-label">OPERATIONS</p>
-      <nav class="admin-nav">
-        <button data-section="overview">▦ <span>Overview</span></button>
-        <button data-section="orders">
-          ▣ <span>Orders &amp; Fulfillment</span><i>12</i>
-        </button>
-        <button data-section="inventory">
-          ♧ <span>Products &amp; Inventory</span>
-        </button>
-        <button data-section="categories">
-          ⊞ <span>Categories &amp; Rooms</span>
-        </button>
-        <button data-section="nurseries">
-          🌿 <span>Nurseries &amp; Partners</span><i>5</i>
-        </button>
-        <button class="active" data-section="customers">
-          ▤ <span>Customers &amp; Reviews</span><i id="navInquiryBadge" style="display: none;">0</i>
-        </button>
-        <button data-section="analytics">
-          ⌁ <span>Analytics &amp; Revenue</span>
-        </button>
-        <button data-section="settings">⚙ <span>Settings</span></button>
-      </nav>
-      <div class="wiki-card">
-        <strong>▣ Plant Care Wiki</strong>
-        <p>Nursery manuals, seasonal care logs, and propagation guides.</p>
-        <a href="/Home/AiAssistant">Explore docs →</a>
-      </div>
-      <div class="side-footer">Agrismart Suite v2.4 <span>● Sync OK</span></div>
-    </aside>
+    @await Html.PartialAsync("_AdminSidebar")
     <div class="admin-main">
-      <header class="admin-topbar">
-        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">
-          ☰
-        </button>
-        <div class="admin-search">
-          ⌕<input
-            id="globalCustomerSearch"
-            placeholder="Search orders, plants, SKU, customers…"
-          />
-        </div>
-        <div class="range-switch">
-          <button>Today</button><button class="selected">Last 7 Days</button
-          ><button>This Month</button>
-        </div>
-        <div class="top-actions">
-          <span class="online"><b></b> Online · Receiving Orders</span
-          ><button class="lang active">EN</button
-          ><button class="lang">AR</button
-          >
-          <!-- Topbar Theme Toggle (Honeybee & Firefly) -->
-          <label class="agri-toggle theme-bee" aria-label="Toggle Theme" title="Toggle Theme" style="margin: 0 4px;">
-            <input class="agri-toggle__checkbox" type="checkbox" aria-label="Toggle Theme" />
-            <div class="agri-toggle__track">
-              <div class="agri-toggle__night-sky"></div>
-              <div class="agri-clouds">
-                <div class="agri-sun"></div>
-                <div class="agri-cloud agri-cloud--1"></div>
-                <div class="agri-cloud agri-cloud--2"></div>
-              </div>
-              <div class="agri-stars">
-                <div class="agri-star agri-star--1"></div>
-                <div class="agri-star agri-star--2"></div>
-                <div class="agri-star agri-star--3"></div>
-                <div class="agri-star agri-star--4"></div>
-                <div class="agri-firefly agri-firefly--1"></div>
-                <div class="agri-firefly agri-firefly--2"></div>
-                <div class="agri-firefly agri-firefly--3"></div>
-              </div>
-              <div class="agri-hill-back"></div>
-              <div class="agri-hill-front"></div>
-              <div class="agri-toggle__knob">
-                <div class="knob-day">
-                  <svg class="knob-svg" viewBox="0 0 100 100">
-                    <ellipse class="bee-wing-l" cx="42" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(-20 42 30)"/>
-                    <ellipse class="bee-wing-r" cx="58" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(20 58 30)"/>
-                    <ellipse cx="50" cy="56" rx="24" ry="18" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
-                    <path d="M40 39 V73 M52 38 V74 M63 42 V70" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
-                    <circle cx="33" cy="52" r="3.2" fill="#1e293b"/>
-                    <circle cx="32" cy="51" r="1.1" fill="#ffffff"/>
-                    <path d="M29 44 Q24 35 19 37" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="19" cy="37" r="2" fill="#1e293b"/>
-                    <path d="M74 56 L81 56" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-                  </svg>
-                </div>
-                <div class="knob-night">
-                  <svg class="knob-svg" viewBox="0 0 100 100">
-                    <circle class="firefly-glow" cx="50" cy="60" r="25" fill="rgba(190,242,100,0.32)"/>
-                    <ellipse cx="40" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(-28 40 40)"/>
-                    <ellipse cx="60" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(28 60 40)"/>
-                    <ellipse cx="50" cy="48" rx="9" ry="11" fill="#334155"/>
-                    <ellipse class="firefly-glow" cx="50" cy="64" rx="12" ry="13" fill="#bef264" stroke="#84cc16" stroke-width="2"/>
-                    <circle cx="45" cy="44" r="2.2" fill="#fef08a"/>
-                    <circle cx="55" cy="44" r="2.2" fill="#fef08a"/>
-                    <path d="M46 38 Q42 30 37 32 M54 38 Q58 30 63 32" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round"/>
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </label>
-          <button type="button" class="notify" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i></i></button
-          ><button class="admin-profile">
-            <span class="avatar">AF</span
-            ><span
-              ><strong>Alaa Frihat</strong><small>Operations Lead</small></span
-            ><b>⌄</b></button
-          ><button class="logout-button" data-admin-logout>Log out</button>
-        </div>
-      </header>
+      @{ ViewData["SearchId"] = "globalCustomerSearch"; ViewData["SearchPlaceholder"] = "Search orders, plants, SKU, customers…"; }
+      @await Html.PartialAsync("_AdminTopbar")
       <main class="admin-content">
         <section class="customers-heading">
           <div>
             <p>
               COMMUNITY &amp; CARE OPS <span>●</span> Real-time sync: Active
             </p>
-            <h1>Customers &amp; Reviews Moderation</h1>
+            <h1 class="ag-title"><span data-ar="العملاء">Customers &amp;</span> <em data-ar="والتقييمات">reviews</em></h1>
             <span
               >Manage nursery patrons, track household plant survival rates,
               triage botanical diagnosis queries, and curate live storefront

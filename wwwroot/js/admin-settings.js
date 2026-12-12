@@ -75,11 +75,6 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const initialValues = snapshot();
   applySnapshot(savedSettings());
-  document
-    .getElementById("mobileMenu")
-    ?.addEventListener("click", () =>
-      document.getElementById("adminSidebar")?.classList.toggle("open"),
-    );
   const tabButtons = [...document.querySelectorAll("[data-settings-tab]")],
     panels = [...document.querySelectorAll("[data-settings-panel]")];
   tabButtons.forEach((button) =>

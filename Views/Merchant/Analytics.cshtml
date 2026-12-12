@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="~/css/merchant-dashboard.css" />
     <link rel="stylesheet" href="~/css/merchant-sidebar.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-dash.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/agrismart-merchant-ds.css" asp-append-version="true" />
   </head>
 
   <body class="merchant-sidebar-mode" data-requires-auth="true">
@@ -263,43 +264,19 @@
     <!-- Main Analytics Body -->
     <main class="merchant-main">
       <div class="merchant-container">
-        <!-- Header & Date Range -->
-        <div
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-          "
-        >
+        <section class="ag-page-head">
           <div>
-            <h1
-              style="
-                margin: 0 0 0.25rem;
-                font-size: 1.75rem;
-                font-weight: 800;
-                color: var(--m-text);
-              "
-            >
-              📊 Nursery Analytics &amp; Crop Demand
-            </h1>
-            <p
-              style="margin: 0; font-size: 0.92rem; color: var(--m-text-muted)"
-            >
-              Real-time telemetry, visitor discovery patterns, and seasonal
-              botanical revenue.
-            </p>
+            <h1><span class="ag-en">Nursery <em>analytics</em></span><span class="ag-ar" lang="ar">تحليلات <em>المشتل</em></span></h1>
+            <p>Sales, demand and customer insights.</p>
           </div>
-
-          <select class="toolbar-filter-select" id="analyticsRange" aria-label="Select Date Range">
+          <div class="ag-chips" data-chips-for="analyticsRange" role="group" aria-label="Select Date Range"></div>
+          <select class="toolbar-filter-select ag-sr" id="analyticsRange" aria-label="Select Date Range" tabindex="-1">
             <option>Last 30 Days</option>
             <option>Year to Date</option>
             <option>Spring Peak 2026</option>
           </select>
-        </div>
+        </section>
 
-        <!-- KPI Summary -->
         <section class="kpi-grid">
           <div class="kpi-card analytics-kpi-card analytics-kpi-card--views">
             <div class="kpi-info">
@@ -307,73 +284,42 @@
               <span class="kpi-value" id="analyticsViews">4,850</span>
               <span class="kpi-sub">↑ 18.4% from last month</span>
             </div>
-            <div class="kpi-icon-wrap">👁️</div>
+            <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
           </div>
-
           <div class="kpi-card analytics-kpi-card analytics-kpi-card--conversion">
             <div class="kpi-info">
               <span class="kpi-title">Conversion Rate</span>
               <span class="kpi-value" id="analyticsConversion">4.6%</span>
               <span class="kpi-sub">Above market average (3.1%)</span>
             </div>
-            <div class="kpi-icon-wrap">🎯</div>
+            <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div>
           </div>
-
           <div class="kpi-card analytics-kpi-card analytics-kpi-card--average">
             <div class="kpi-info">
               <span class="kpi-title">Average Order Value</span>
               <span class="kpi-value" id="analyticsAverageOrder">$58.40</span>
               <span class="kpi-sub">Per completed customer cart</span>
             </div>
-            <div class="kpi-icon-wrap">🛒</div>
+            <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.5 11h10L20 7H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></div>
           </div>
-
           <div class="kpi-card analytics-kpi-card analytics-kpi-card--arrival">
             <div class="kpi-info">
               <span class="kpi-title">Healthy Arrival Rate</span>
               <span class="kpi-value" id="analyticsDeliveryRate">99.2%</span>
               <span class="kpi-sub">Safe botanical delivery</span>
             </div>
-            <div class="kpi-icon-wrap">🌿</div>
+            <div class="kpi-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg></div>
           </div>
         </section>
 
-        <!-- Monthly Trend & Botanical Seasonality Chart (CSS Styled Data Visualization) -->
-        <section class="table-card" style="padding: 1.75rem">
-          <h3 style="margin: 0 0 0.35rem; font-size: 1.2rem; font-weight: 700">
-            Seasonal Sales Progression (USD)
-          </h3>
-          <p
-            style="
-              margin: 0 0 1.5rem;
-              font-size: 0.88rem;
-              color: var(--m-text-muted);
-            "
-          >
-            Reflects rising plant procurement during spring balcony &amp; interior renovations.
-          </p>
-
-          <div id="analyticsMonthlySales" style="display: flex; flex-direction: column; gap: 1rem"></div>
-
+        <section class="table-card">
+          <div class="ag-card-head"><h2>Seasonal Sales Progression (USD)</h2></div>
+          <div id="analyticsMonthlySales" class="ag-line-chart" dir="ltr"></div>
         </section>
 
-        <!-- Two Columns: Top Plants & Geo Distribution -->
-        <div
-          style="
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-            gap: 1.5rem;
-          "
-        >
-          <!-- Top Specimens -->
+        <div class="ag-split">
           <section class="table-card">
-            <div
-              style="padding: 1.25rem; border-bottom: 1px solid var(--m-border)"
-            >
-              <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700">
-                🏆 Top Selling Nursery Items
-              </h3>
-            </div>
+            <div class="ag-card-head"><h2>Top Selling Nursery Items</h2></div>
             <div class="table-responsive">
               <table class="merchant-table">
                 <thead>
@@ -388,37 +334,18 @@
             </div>
           </section>
 
-          <!-- Customer Delivery Geo Distribution -->
-          <section class="table-card" style="padding: 1.5rem">
-            <h3 style="margin: 0 0 1rem; font-size: 1.1rem; font-weight: 700">
-              📍 Customer Delivery Geographic Zones
-            </h3>
-
-            <div id="analyticsDeliveryZones"
-              style="
-                display: flex;
-                flex-direction: column;
-                gap: 1.1rem;
-                font-size: 0.92rem;
-              "
-            ></div>
+          <section class="table-card">
+            <div class="ag-card-head"><h2>Customer Delivery Geographic Zones</h2></div>
+            <div id="analyticsDeliveryZones" class="ag-zones"></div>
           </section>
         </div>
 
-        <!-- Presentation data: demand and restock opportunities -->
-        <section class="table-card analytics-restock-section" style="padding: 1.75rem; margin-top: 2rem">
-          <div class="analytics-section-heading">
-            <div>
-              <h3>📈 Trending Botanical Demands &amp; Restock Opportunities</h3>
-              <p>High-growth plant searches and local greenhouse inventory shortages across Amman, Irbid, and Zarqa.</p>
-            </div>
-            <span class="stock-badge is-instock">🌿 Live Jordan Market Insights</span>
-          </div>
+        <section class="table-card analytics-restock-section">
+          <div class="ag-card-head"><h2>Trending Botanical Demands &amp; Restock Opportunities</h2></div>
           <div id="analyticsRestockItems" class="analytics-restock-grid"></div>
         </section>
-        <section class="table-card analytics-review-empty" style="padding: 1.75rem; margin-top: 2rem">
-          <h3>⭐ Customer Reviews &amp; Botanical Care Feedback</h3>
-          <p>Manage your nursery reputation, answer buyer horticultural queries, and publicly reply to plant reviews.</p>
+        <section class="table-card analytics-review-empty">
+          <div class="ag-card-head"><h2>Customer Reviews &amp; Botanical Care Feedback</h2></div>
           <div id="analyticsReviews" class="analytics-demo-reviews"></div>
         </section>
       </div>

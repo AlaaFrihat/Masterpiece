@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const user = window.AgrismartAuth?.currentUser?.();
   const isMerchant = user && (user.role === "merchant" || user.role === "trader" || user.accountType === "merchant" || user.accountType === "trader");
-  const isStorefront = /merchant\/store/i.test(location.pathname) || /store\.html/i.test(location.pathname);
+  const isStorefront = /merchant\/store\/?$/i.test(location.pathname) || /store\.html/i.test(location.pathname);
 
   if (isStorefront && !isMerchant) {
     body.classList.remove("merchant-sidebar-mode");
@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="merchant-topbar-search-wrap">
     <div class="merchant-topbar-search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
-      <input type="search" id="merchantGlobalSearch" placeholder="Search plants, orders, SKUs, customers..." aria-label="Search merchant workspace" aria-controls="merchantGlobalSearchResults" aria-autocomplete="list" autocomplete="off">
+      <input type="search" id="merchantGlobalSearch" placeholder="Search orders, plants, customers…" aria-label="Search merchant workspace" aria-controls="merchantGlobalSearchResults" aria-autocomplete="list" autocomplete="off">
     </div><div class="merchant-search-results" id="merchantGlobalSearchResults" role="listbox" aria-label="Search results" hidden></div></div>
     <div class="merchant-topbar-actions"></div>`;
   if (main) main.before(topbar);
@@ -72,38 +72,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const authAccountIcon = authControl?.previousElementSibling?.matches("[data-account-icon]")
     ? authControl.previousElementSibling
     : null;
-  [langSwitcher, themeToggle, authAccountIcon, authControl].forEach((control) => {
+  [langSwitcher, themeToggle].forEach((control) => {
     if (control) topbarActions.append(control);
   });
   authAccountIcon?.remove();
 
   const authUser = user || {};
-  const storeName = document.getElementById("storeHeroName")?.textContent.trim()
-    || document.getElementById("topStripStoreName")?.textContent.trim()
-    || "Agrismart Nursery";
-  const displayName = authUser.name || storeName;
-  const initials = displayName.split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
-  const profileCard = document.createElement("a");
-  profileCard.className = "merchant-profile-card";
-  profileCard.href = "account.html";
-  profileCard.setAttribute("aria-label", `Merchant account: ${displayName}`);
-  const profileAvatar = document.createElement("span");
-  profileAvatar.className = "merchant-profile-avatar";
-  profileAvatar.textContent = initials;
-  const profileCopy = document.createElement("span");
-  profileCopy.className = "merchant-profile-copy";
-  const profileName = document.createElement("strong");
-  profileName.textContent = displayName;
-  const profileRole = document.createElement("small");
-  profileRole.textContent = "Nursery Manager";
-  profileCopy.append(profileName, profileRole);
-  const profileChevron = document.createElement("span");
-  profileChevron.className = "merchant-profile-chevron";
-  profileChevron.setAttribute("aria-hidden", "true");
-  profileChevron.textContent = "⌄";
-  profileCard.append(profileAvatar, profileCopy, profileChevron);
-  if (authControl) topbarActions.insertBefore(profileCard, authControl);
-  else topbarActions.append(profileCard);
 
   const notificationWrap = document.createElement("div");
   notificationWrap.className = "merchant-notification-wrap";
@@ -121,76 +95,75 @@ document.addEventListener("DOMContentLoaded", () => {
   notificationPanel.setAttribute("aria-label", "Notifications");
   notificationPanel.innerHTML = '<div class="merchant-notification-heading"><span class="merchant-notification-title"><strong data-i18n="Notifications">Notifications</strong><span class="merchant-notification-pill" id="merchantNotificationPill" hidden></span></span><button type="button" id="merchantMarkNotificationsRead" data-i18n="Mark all as read">Mark all as read</button></div><div class="notif-filters" role="group" aria-label="Filter notifications"><button type="button" class="is-active" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="order" aria-pressed="false">Orders</button><button type="button" data-filter="product" aria-pressed="false">Stock</button></div><div class="merchant-notification-list" id="merchantNotificationList"></div>';
   notificationWrap.append(notification, notificationPanel);
-  if (profileCard.parentElement === topbarActions) topbarActions.insertBefore(notificationWrap, profileCard);
-  else topbarActions.append(notificationWrap);
+  topbarActions.append(notificationWrap);
 
-  const known = new Set([...list.querySelectorAll("a")].map((a) => a.getAttribute("href")));
-  const appendLink = (href, label, key) => {
-    if (known.has(href)) return;
-    const item = document.createElement("li");
-    const anchor = document.createElement("a");
-    anchor.href = href;
-    anchor.textContent = label;
-    if (key) anchor.dataset.i18n = key;
-    item.append(anchor);
-    list.append(item);
-    known.add(href);
-  };
-
+  // one menu for every merchant page, in the order of the approved design
   const isMvc = !location.pathname.toLowerCase().endsWith(".html");
-  appendLink(isMvc ? "/Merchant/Orders" : "orders.html", "Orders", "navOrders");
-  appendLink(location.protocol !== "file:" ? "/Shop" : "../shop.html", "Consumer Shop", "consumerShop");
-  list.querySelectorAll('a[href="account.html"]').forEach((anchor) => anchor.closest("li")?.remove());
+  const NAV = [
+    ["Dashboard", "Dashboard", '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
+    ["Orders", "Orders", '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'],
+    ["My storefront", "Storefront", '<path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>'],
+    ["Analytics", "Analytics", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+    ["Wallet & payouts", "Wallet", '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/>'],
+    ["Invoices", "Invoice", '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'],
+    ["Nursery profile", "Profile", '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/>'],
+    ["Account & security", "Account", '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'],
+    ["Support", "Contact", '<path d="M4 5h16v11H9l-5 4z"/>'],
+  ];
+  const currentPath = location.pathname.toLowerCase().replace(/\/+$/, "");
+  const escapeText = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+  list.innerHTML = NAV.map(([label, page, icon]) => {
+    const key = page.toLowerCase();
+    const href = isMvc ? `/Merchant/${page}` : `${key}.html`;
+    const active = currentPath.endsWith(`/merchant/${key}`) || currentPath.endsWith(`/merchant/${key}.html`) || (key === "dashboard" && currentPath.endsWith("/merchant"));
+    return `<li><a href="${href}"${active ? ' class="active" aria-current="page"' : ""}><span class="merchant-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${icon}</svg></span><span>${escapeText(label)}</span></a></li>`;
+  }).join("");
 
-  const sidebarFooter = document.createElement("div");
-  sidebarFooter.className = "merchant-sidebar-footer";
-  sidebarFooter.innerHTML = '<span>Agrismart Suite v2.4</span><span><i aria-hidden="true"></i> Sync OK</span>';
-  list.after(sidebarFooter);
+  const sideLabel = document.createElement("p");
+  sideLabel.className = "merchant-side-label";
+  sideLabel.textContent = "MERCHANT HUB";
+  list.before(sideLabel);
 
-  const iconPaths = {
-    "dashboard.html": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
-    "orders.html": '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
-    "profile.html": '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>',
-    "wallet.html": '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 15h2"/>',
-    "analytics.html": '<path d="M4 19V5M4 19h17"/><path d="m7 15 4-5 3 2 5-7"/>',
-    "store.html": '<path d="M3 10h18l-1.2-6H4.2L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6"/>',
-    "contact.html": '<path d="M4 5h16v12H8l-4 3V5Z"/><path d="M8 9h8M8 13h5"/>',
-    "account.html": '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>',
-    "../shop.html": '<path d="M3 4h2l2.2 11h11.5L21 8H6"/><circle cx="9" cy="19" r="1"/><circle cx="18" cy="19" r="1"/>',
+  const liveStore = document.createElement("a");
+  liveStore.className = "merchant-side-live";
+  liveStore.href = location.protocol !== "file:" ? "/Shop" : "../shop.html";
+  liveStore.textContent = "View live store ↗";
+
+  let storeProfile = {};
+  try { storeProfile = JSON.parse(localStorage.getItem("agrismartMerchantStoreProfile") || "{}") || {}; } catch { /* ignore */ }
+  const userBlock = document.createElement("a");
+  userBlock.className = "merchant-side-user";
+  userBlock.href = isMvc ? "/Merchant/Account" : "account.html";
+  const userAvatar = document.createElement("span");
+  userAvatar.className = "merchant-side-avatar";
+  const userCopy = document.createElement("span");
+  userCopy.className = "merchant-side-copy";
+  const userName = document.createElement("strong");
+  const userRole = document.createElement("small");
+  userRole.textContent = "Merchant Hub";
+  userCopy.append(userName, userRole);
+  userBlock.append(userAvatar, userCopy);
+  const renderUserBlock = () => {
+    const isAr = document.documentElement.lang === "ar";
+    const displayName = (isAr && storeProfile.nameAr) || storeProfile.name || authUser.businessName || authUser.name || "Agrismart Nursery";
+    userName.textContent = displayName;
+    userAvatar.textContent = displayName.trim().charAt(0).toUpperCase();
+    userBlock.setAttribute("aria-label", `${isAr ? "حساب التاجر" : "Merchant account"}: ${displayName}`);
   };
+  renderUserBlock();
+  window.addEventListener("agrismart:languagechange", renderUserBlock);
 
-  const getIconSvg = (href) => {
-    const h = (href || "").toLowerCase();
-    if (h.includes("contact")) return iconPaths["contact.html"];
-    if (h.includes("orders")) return iconPaths["orders.html"];
-    if (h.includes("profile")) return iconPaths["profile.html"];
-    if (h.includes("wallet")) return iconPaths["wallet.html"];
-    if (h.includes("analytics")) return iconPaths["analytics.html"];
-    if (h.includes("store")) return iconPaths["store.html"];
-    if (h.includes("shop")) return iconPaths["../shop.html"];
-    if (h.includes("account")) return iconPaths["account.html"];
-    return iconPaths["dashboard.html"];
-  };
+  list.after(liveStore);
+  if (authControl) {
+    authControl.classList.add("merchant-logout");
+    liveStore.after(authControl);
+    authControl.after(userBlock);
+  } else {
+    liveStore.after(userBlock);
+  }
 
-  list.querySelectorAll("a").forEach((anchor) => {
-    const href = anchor.getAttribute("href") || "";
-    const icon = document.createElement("span");
-    icon.className = "merchant-side-icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.innerHTML = `<svg viewBox="0 0 24 24">${getIconSvg(href)}</svg>`;
-    anchor.prepend(icon);
-    const currentPath = location.pathname.toLowerCase();
-    const hrefPath = href.toLowerCase();
-    if (
-      hrefPath &&
-      (currentPath.endsWith(hrefPath) ||
-       (hrefPath.includes("/merchant/contact") && currentPath.includes("/merchant/contact")) ||
-       (hrefPath.includes("/merchant/dashboard") && (currentPath === "/merchant" || currentPath === "/merchant/dashboard")))
-    ) {
-      anchor.classList.add("active");
-      anchor.setAttribute("aria-current", "page");
-    }
-  });
+  const arabicButton = topbarActions.querySelector("#lang-ar");
+  if (arabicButton) arabicButton.textContent = "AR";
 
   nav.querySelectorAll(".hamburger").forEach((button) => button.remove());
   const toggle = document.createElement("button");
@@ -201,14 +174,27 @@ document.addEventListener("DOMContentLoaded", () => {
   toggle.innerHTML = "<span></span><span></span><span></span>";
   topbar.prepend(toggle);
 
-  const kpiIcons = [
-    '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/>',
-    '<path d="M8 5h12M8 10h12M8 15h12M8 20h12"/><path d="M3 5h.01M3 10h.01M3 15h.01M3 20h.01"/>',
-    '<path d="M12 21V11"/><path d="M12 13c-5 0-7-2.5-7-6 4.5 0 7 2.5 7 6ZM12 10c0-4 2.5-6 6-6 0 3.5-2 6-6 6Z"/>',
-    '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',
-  ];
-  document.querySelectorAll(".kpi-icon-wrap").forEach((icon, index) => {
-    icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${kpiIcons[index % kpiIcons.length]}</svg>`;
+  document.querySelectorAll("[data-chips-for]").forEach((box) => {
+    const select = document.getElementById(box.dataset.chipsFor);
+    if (!select) return;
+    const chips = [...select.options].map((option) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.textContent = option.textContent.trim();
+      chip.addEventListener("click", () => {
+        select.value = option.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      box.append(chip);
+      return { chip, value: option.value };
+    });
+    const paint = () => chips.forEach(({ chip, value }) => {
+      const on = value === select.value;
+      chip.classList.toggle("is-active", on);
+      chip.setAttribute("aria-pressed", String(on));
+    });
+    select.addEventListener("change", paint);
+    paint();
   });
 
   const setOpen = (open) => {
@@ -407,16 +393,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const overview = document.createElement("section");
     overview.className = "merchant-overview-grid";
     overview.setAttribute("aria-label", "Nursery sales and stock overview");
+    const todo = (key, label, icon) => `<button type="button" data-todo="${key}"><span class="merchant-todo-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></span><span>${label}</span><b id="merchantTodo-${key}">0</b></button>`;
     overview.innerHTML = `
-      <article class="merchant-overview-card merchant-sales-card">
-        <div class="merchant-overview-heading"><div><h2>Recent order sales</h2><p>Value of your latest recorded orders</p></div><span class="merchant-overview-tag">LIVE ORDERS</span></div>
-        <div class="merchant-sales-summary"><strong id="merchantRecentSalesTotal">$0.00</strong><span>Across recent orders</span></div>
+      <article class="merchant-sales-card">
+        <div class="ag-card-head"><h2>Recent order sales</h2><strong class="merchant-sales-total" id="merchantRecentSalesTotal">$0.00</strong></div>
         <div class="merchant-sales-chart" id="merchantSalesChart"></div>
       </article>
-      <article class="merchant-overview-card merchant-stock-card">
-        <div class="merchant-overview-heading"><div><h2>Nursery stock alerts</h2><p>Items that may need replenishment</p></div><span class="merchant-alert-count" id="merchantStockAlertCount">0</span></div>
-        <div class="merchant-stock-list" id="merchantStockAlertList"></div>
-        <button class="merchant-review-stock" type="button">Review inventory <span aria-hidden="true">→</span></button>
+      <article class="merchant-todo-card">
+        <h2>To do today</h2>
+        ${todo("new", "Accept new orders", '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>')}
+        ${todo("packing", "Dispatch packed orders", '<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>')}
+        ${todo("stock", "Restock low plants", '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/>')}
+        ${todo("coupons", "Active coupons", '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>')}
       </article>`;
     const kpis = dashboard.querySelector(".kpi-grid");
     if (kpis) kpis.after(overview);
@@ -451,20 +439,37 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const lowStock = products.filter((product) => Number(product.stock) <= 5);
-      const count = document.getElementById("merchantStockAlertCount");
-      const listEl = document.getElementById("merchantStockAlertList");
-      if (count) count.textContent = String(lowStock.length);
-      if (listEl) listEl.innerHTML = lowStock.length
-        ? lowStock.slice(0, 4).map((product) => `<div class="merchant-stock-row"><span class="merchant-stock-indicator" aria-hidden="true">!</span><span class="merchant-stock-name"><strong>${escapeHtml(product.name)}</strong><small>${escapeHtml(product.botanical || "Nursery item")}</small></span><span class="merchant-stock-quantity">${Number(product.stock)} left</span></div>`).join("")
-        : '<p class="merchant-overview-empty">All listed items have healthy stock levels.</p>';
+      const allOrders = readArray("agrismartMerchantOrders");
+      const setTodo = (key, value) => {
+        const node = document.getElementById(`merchantTodo-${key}`);
+        if (node) node.textContent = String(value);
+      };
+      setTodo("new", allOrders.filter((order) => order.status === "new").length);
+      setTodo("packing", allOrders.filter((order) => order.status === "packing").length);
+      setTodo("stock", lowStock.length);
+      setTodo("coupons", Number(document.getElementById("badgeCouponsCount")?.textContent) || 0);
+      const note = document.getElementById("kpiRestockNote");
+      if (note && lowStock.length) note.textContent = document.documentElement.lang === "ar" ? `${lowStock.length} بحاجة تزويد` : `${lowStock.length} need restock`;
     };
     refreshOverview();
     window.addEventListener("storage", refreshOverview);
     window.addEventListener("agrismart:merchant-products-change", refreshOverview);
     const ordersBody = document.getElementById("ordersTableBody");
     if (ordersBody) new MutationObserver(refreshOverview).observe(ordersBody, { childList: true });
-    overview.querySelector(".merchant-review-stock")?.addEventListener("click", () => {
-      document.querySelector('.merchant-tab-btn[data-tab="inventory"]')?.click();
+    const couponBadge = document.getElementById("badgeCouponsCount");
+    if (couponBadge) new MutationObserver(refreshOverview).observe(couponBadge, { childList: true, characterData: true, subtree: true });
+    window.addEventListener("agrismart:languagechange", refreshOverview);
+    overview.querySelectorAll("[data-todo]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.todo;
+        document.querySelector(`.merchant-tab-btn[data-tab="${key === "coupons" ? "coupons" : "inventory"}"]`)?.click();
+        if (key === "new" || key === "packing") {
+          const filter = document.getElementById("orderStatusFilter");
+          if (filter) { filter.value = key; filter.dispatchEvent(new Event("change", { bubbles: true })); }
+        }
+        const target = document.getElementById(key === "coupons" ? "panel-coupons" : key === "stock" ? "panel-inventory" : "panel-orders");
+        target?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     });
   }
 

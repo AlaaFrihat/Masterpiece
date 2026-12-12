@@ -11,7 +11,7 @@
 
 @media (max-width: 1080px) {
   .merchant-profile-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -737,3 +737,5 @@ html[dir="rtl"] .map-coordinates-bar {
   }
 }
 
+/* let the sub-tab row scroll instead of stretching the whole page */
+.merchant-profile-layout > * { min-width: 0; }
