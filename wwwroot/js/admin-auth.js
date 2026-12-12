@@ -404,40 +404,46 @@
             </div>
             <button type="button" class="dropdown-action-btn" id="markAllReadBtn" data-i18n="Mark all as read">Mark all as read</button>
           </div>
+          <div class="notif-filters" role="group" aria-label="Filter notifications">
+            <button type="button" class="is-active" data-filter="all" aria-pressed="true" data-en="All" data-ar="الكل">All</button>
+            <button type="button" data-filter="order" aria-pressed="false" data-en="Orders" data-ar="طلبات">Orders</button>
+            <button type="button" data-filter="stock" aria-pressed="false" data-en="Stock" data-ar="مخزون">Stock</button>
+            <button type="button" data-filter="review" aria-pressed="false" data-en="Reviews" data-ar="تقييمات">Reviews</button>
+          </div>
           <div class="dropdown-list" id="notificationsList">
-            <div class="dropdown-item unread" data-notif-link="admin-dashboard-live.html">
-              <div class="dropdown-item-icon green">🌿</div>
+            <div class="dropdown-item unread" data-kind="order" data-notif-link="admin-dashboard-live.html">
+              <div class="dropdown-item-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></div>
               <div class="dropdown-item-content">
                 <strong data-i18n="New Order #AG-9482 awaiting moss hydration">New Order #AG-9482 awaiting moss hydration</strong>
                 <p data-i18n="Customer: Razan Haddad · 2x Monstera Albo · $84.00">Customer: Razan Haddad · 2x Monstera Albo · $84.00</p>
-                <span class="dropdown-item-time" data-i18n="4m ago">4m ago</span>
+                <span class="notif-foot"><span class="dropdown-item-time" data-i18n="4m ago">4m ago</span><span class="notif-action" data-en="View order" data-ar="عرض الطلب">View order</span></span>
               </div>
               <div class="unread-dot"></div>
             </div>
-            <div class="dropdown-item unread" data-notif-link="admin-inventory.html">
-              <div class="dropdown-item-icon amber">⚠️</div>
+            <div class="dropdown-item unread" data-kind="stock" data-notif-link="admin-inventory.html">
+              <div class="dropdown-item-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4M12 17h.01"/></svg></div>
               <div class="dropdown-item-content">
                 <strong data-i18n="Critical Stock Alert: Variegated Monstera">Critical Stock Alert: Variegated Monstera</strong>
                 <p data-i18n="Only 2 pots left in Bay 3 · Urgent greenhouse repotting">Only 2 pots left in Bay 3 · Urgent greenhouse repotting</p>
-                <span class="dropdown-item-time" data-i18n="18m ago">18m ago</span>
+                <span class="notif-foot"><span class="dropdown-item-time" data-i18n="18m ago">18m ago</span><span class="notif-action" data-en="Restock" data-ar="تزويد المخزون">Restock</span></span>
               </div>
               <div class="unread-dot"></div>
             </div>
-            <div class="dropdown-item unread" data-notif-link="admin-customers.html">
-              <div class="dropdown-item-icon gold">★</div>
+            <div class="dropdown-item unread" data-kind="review" data-notif-link="admin-customers.html">
+              <div class="dropdown-item-icon gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg></div>
               <div class="dropdown-item-content">
                 <strong data-i18n="New 5-Star Botanical Review">New 5-Star Botanical Review</strong>
                 <p data-i18n="Kristin Watson: Pristine moss packaging, fast delivery">Kristin Watson: Pristine moss packaging, fast delivery</p>
-                <span class="dropdown-item-time" data-i18n="42m ago">42m ago</span>
+                <span class="notif-foot"><span class="dropdown-item-time" data-i18n="42m ago">42m ago</span><span class="notif-action" data-en="View review" data-ar="عرض التقييم">View review</span></span>
               </div>
               <div class="unread-dot"></div>
             </div>
-            <div class="dropdown-item" data-notif-link="admin-dashboard-live.html">
-              <div class="dropdown-item-icon blue">🚚</div>
+            <div class="dropdown-item" data-kind="order" data-notif-link="admin-dashboard-live.html">
+              <div class="dropdown-item-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div>
               <div class="dropdown-item-content">
                 <strong data-i18n="Climate Fleet Van 4 Dispatched">Climate Fleet Van 4 Dispatched</strong>
                 <p data-i18n="14 parcels departed for Amman West route (21.8°C / 64% RH)">14 parcels departed for Amman West route (21.8°C / 64% RH)</p>
-                <span class="dropdown-item-time" data-i18n="1h ago">1h ago</span>
+                <span class="notif-foot"><span class="dropdown-item-time" data-i18n="1h ago">1h ago</span><span class="notif-action" data-en="View shipment" data-ar="تتبّع الشحنة">View shipment</span></span>
               </div>
             </div>
           </div>
@@ -544,6 +550,29 @@
           notifyBtn?.setAttribute("aria-expanded", "false");
         });
       }
+
+      // Notification filter chips and bilingual labels
+      const localizeNotifications = () => {
+        const isAr = document.documentElement.lang === "ar";
+        notifDropdown.querySelectorAll("[data-en][data-ar]").forEach((el) => {
+          const label = isAr ? el.dataset.ar : el.dataset.en;
+          if (el.textContent !== label) el.textContent = label;
+        });
+      };
+      localizeNotifications();
+      window.addEventListener("agrismart:languagechange", localizeNotifications);
+      notifDropdown.querySelector(".notif-filters")?.addEventListener("click", (e) => {
+        const chip = e.target.closest("button[data-filter]");
+        if (!chip) return;
+        notifDropdown.querySelectorAll(".notif-filters button").forEach((button) => {
+          const active = button === chip;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+        notifDropdown.querySelectorAll(".dropdown-item").forEach((item) => {
+          item.hidden = chip.dataset.filter !== "all" && item.dataset.kind !== chip.dataset.filter;
+        });
+      });
 
       // Click on notification items to open link and mark as read
       notifDropdown.querySelectorAll(".dropdown-item").forEach((item) => {

@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
   notificationPanel.id = "merchantNotificationPanel";
   notificationPanel.hidden = true;
   notificationPanel.setAttribute("aria-label", "Notifications");
-  notificationPanel.innerHTML = '<div class="merchant-notification-heading"><strong data-i18n="Notifications">Notifications</strong><button type="button" id="merchantMarkNotificationsRead" data-i18n="Mark all as read">Mark all as read</button></div><div class="merchant-notification-list" id="merchantNotificationList"></div>';
+  notificationPanel.innerHTML = '<div class="merchant-notification-heading"><span class="merchant-notification-title"><strong data-i18n="Notifications">Notifications</strong><span class="merchant-notification-pill" id="merchantNotificationPill" hidden></span></span><button type="button" id="merchantMarkNotificationsRead" data-i18n="Mark all as read">Mark all as read</button></div><div class="notif-filters" role="group" aria-label="Filter notifications"><button type="button" class="is-active" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="order" aria-pressed="false">Orders</button><button type="button" data-filter="product" aria-pressed="false">Stock</button></div><div class="merchant-notification-list" id="merchantNotificationList"></div>';
   notificationWrap.append(notification, notificationPanel);
   if (profileCard.parentElement === topbarActions) topbarActions.insertBefore(notificationWrap, profileCard);
   else topbarActions.append(notificationWrap);
@@ -319,22 +319,52 @@ document.addEventListener("DOMContentLoaded", () => {
     catch { return new Set(); }
   };
   let currentNotifications = [];
+  let notificationFilter = "all";
   const renderNotifications = () => {
     const isAr = document.documentElement.lang === "ar";
     const pendingOrders = readArray("agrismartMerchantOrders").filter((order) => !order.isSample && !["#AG-M801", "#AG-M800", "#AG-M799", "#AG-M798", "#AG-8941", "#AG-8940", "#AG-8939", "#AG-8938"].includes(String(order.id || ""))).map(normalizeOrder).filter((order) => ["new", "packing", "packaging"].includes(order.status));
     const lowStock = readArray("agrismartMerchantProducts").filter((product) => Number(product.stock) <= 5);
     currentNotifications = [
-      ...pendingOrders.map((order) => ({ id: `order:${order.id}:${order.status}`, kind: "order", term: order.id, title: isAr ? `طلب جديد يحتاج متابعة: ${order.id}` : `Order needs attention: ${order.id}`, detail: `${order.customerName} · ${order.items}` })),
-      ...lowStock.map((product) => ({ id: `stock:${product.id || product.sku}`, kind: "product", term: product.name || product.sku, title: isAr ? `مخزون منخفض: ${product.name}` : `Low stock: ${product.name}`, detail: isAr ? `المتبقي ${Number(product.stock)} وحدات` : `${Number(product.stock)} remaining` })),
+      ...pendingOrders.map((order) => ({ id: `order:${order.id}:${order.status}`, kind: "order", term: order.id, isNew: order.status === "new", customer: order.customerName, items: order.items })),
+      ...lowStock.map((product) => ({ id: `stock:${product.id || product.sku}`, kind: "product", term: product.name || product.sku, name: isAr && product.nameAr ? product.nameAr : product.name, stock: Number(product.stock) })),
     ];
     const read = readNotificationIds();
     const unread = currentNotifications.filter((item) => !read.has(item.id)).length;
     notificationCount.textContent = unread > 9 ? "9+" : String(unread);
     notificationCount.hidden = unread === 0;
     notification.setAttribute("aria-label", isAr ? `الإشعارات، ${unread} غير مقروءة` : `Notifications, ${unread} unread`);
-    notificationList.innerHTML = currentNotifications.length
-      ? currentNotifications.map((item) => `<button type="button" class="merchant-notification-item${read.has(item.id) ? " is-read" : ""}" data-id="${escapeHtml(item.id)}" data-kind="${item.kind}" data-term="${escapeHtml(item.term)}"><span class="merchant-notification-item-dot" aria-hidden="true"></span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.detail)}</small></span></button>`).join("")
-        : `<p class="merchant-notification-empty">${isAr ? "ما في تنبيهات حاليًا. الطلبات والمخزون تمام." : "No order or stock alerts right now."}</p>`;
+    const pill = topbar.querySelector("#merchantNotificationPill");
+    pill.textContent = String(unread);
+    pill.hidden = unread === 0;
+    const labels = isAr ? { all: "الكل", order: "طلبات", product: "مخزون" } : { all: "All", order: "Orders", product: "Stock" };
+    notificationPanel.querySelectorAll(".notif-filters button").forEach((chip) => {
+      const label = labels[chip.dataset.filter];
+      if (chip.textContent !== label) chip.textContent = label;
+    });
+    const visible = currentNotifications.filter((item) => notificationFilter === "all" || item.kind === notificationFilter);
+    notificationList.innerHTML = visible.length
+      ? visible.map((item) => notificationMarkup(item, read.has(item.id), isAr)).join("")
+      : `<p class="merchant-notification-empty">${isAr ? "ما في تنبيهات هون حاليًا." : "Nothing to show here right now."}</p>`;
+  };
+  const notificationIcons = {
+    order: '<svg viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
+    product: '<svg viewBox="0 0 24 24"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4M12 17h.01"/></svg>',
+  };
+  const summarizeItems = (items, isAr) => {
+    const parts = String(items || "").split(/,\s*/).filter(Boolean);
+    if (parts.length < 2) return parts[0] || "";
+    const more = parts.length - 1;
+    return isAr ? `${parts[0]} و${more === 1 ? "منتج آخر" : `${more} منتجات أخرى`}` : `${parts[0]} and ${more} more`;
+  };
+  const notificationMarkup = (item, isRead, isAr) => {
+    const isOrder = item.kind === "order";
+    const title = isOrder
+      ? (item.isNew ? (isAr ? `طلب جديد من ${item.customer}` : `New order from ${item.customer}`) : (isAr ? `طلب ${item.customer} قيد التغليف` : `Packing ${item.customer}'s order`))
+      : (isAr ? "المخزون قرّب يخلص" : "Stock is running low");
+    const detail = isOrder ? summarizeItems(item.items, isAr) : `${item.name} · ${isAr ? `باقي ${item.stock}` : `${item.stock} left`}`;
+    const action = isOrder ? (isAr ? "عرض الطلب" : "View order") : (isAr ? "تزويد المخزون" : "Restock");
+    const reference = isOrder ? `<bdi class="notif-ref">${escapeHtml(item.term)}</bdi>` : "<span></span>";
+    return `<button type="button" class="merchant-notification-item${isRead ? " is-read" : ""}" data-id="${escapeHtml(item.id)}" data-kind="${item.kind}" data-term="${escapeHtml(item.term)}"><span class="notif-icon notif-icon--${item.kind}" aria-hidden="true">${notificationIcons[item.kind]}</span><span class="notif-body"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(detail)}</small><span class="notif-foot">${reference}<span class="notif-action">${action}</span></span></span></button>`;
   };
   const setNotificationsOpen = (open) => {
     notificationPanel.hidden = !open;
@@ -344,6 +374,17 @@ document.addEventListener("DOMContentLoaded", () => {
   notification.addEventListener("click", () => setNotificationsOpen(notificationPanel.hidden));
   topbar.querySelector("#merchantMarkNotificationsRead")?.addEventListener("click", () => {
     try { localStorage.setItem("agrismartMerchantReadNotifications", JSON.stringify(currentNotifications.map((item) => item.id))); } catch { /* ignore */ }
+    renderNotifications();
+  });
+  notificationPanel.querySelector(".notif-filters").addEventListener("click", (event) => {
+    const chip = event.target.closest("button[data-filter]");
+    if (!chip) return;
+    notificationFilter = chip.dataset.filter;
+    notificationPanel.querySelectorAll(".notif-filters button").forEach((button) => {
+      const active = button === chip;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
     renderNotifications();
   });
   notificationList.addEventListener("click", (event) => {

@@ -1,440 +1,195 @@
 @{
     ViewData["Title"] = "Home - Botanical Living & Smart Care";
 }
-    <!--<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<HERO >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>-->
-    <section class="hero" id="heroSection">
-      <div class="hero__ambient-glow hero__ambient-glow--1"></div>
-      <div class="hero__ambient-glow hero__ambient-glow--2"></div>
-      <div class="container">
-        <div class="hero__inner">
-          <!-- Text -->
-          <div class="hero__content fade-in">
-            <div class="hero__tag">
-              <span class="dot"></span>
-              <span>New Arrivals Just Dropped</span>
-              <span class="hero__tag-sparkle">✨</span>
-            </div>
-            <h1 class="hero__title">
-              Grow Your Own<br />
-              <span class="accent">Little Paradise</span>
-            </h1>
-            <p class="hero__desc">
-              From living rooms to workspaces, make every corner bloom with
-              life. Discover carefully nurtured plants tailored for any
-              environment with intelligent plant-care support.
-            </p>
-            <div class="hero__cta">
-              <a href="/Shop" class="btn btn-primary hero__btn-main btn-flow">
-                <svg
-                  class="btn-flow-arr btn-flow-arr--enter"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-                <span class="btn-flow-text">Shop Now</span>
-                <span class="btn-flow-circle" aria-hidden="true"></span>
-                <svg
-                  class="btn-flow-arr btn-flow-arr--exit"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-              </a>
-              <a href="#categories" class="btn btn-outline hero__btn-sec">
-                <span>Explore Categories</span>
-              </a>
-            </div>
-            <div class="hero__stats">
-              <div class="hero__stat-item">
-                <div class="hero__stat-num">500+</div>
-                <div class="hero__stat-lbl">Plant Species</div>
-              </div>
-              <div class="hero__stat-item">
-                <div class="hero__stat-num">12K+</div>
-                <div class="hero__stat-lbl">Happy Customers</div>
-              </div>
-              <div class="hero__stat-item">
-                <div class="hero__stat-num">4.9 ★</div>
-                <div class="hero__stat-lbl">Average Rating</div>
-              </div>
-            </div>
-          </div>
-
-          <!------------- Image Anchor with 3D Tilt ------------------>
-          <div class="hero__image-wrapper fade-in">
-            <div class="hero__image" id="heroPlantCard">
-              <div class="hero__image-placeholder">
-                <img
-                  src="~/assets/hero-plants.jpg"
-                  width="1600"
-                  height="1760"
-                  fetchpriority="high"
-                  alt="Hands holding four houseplants in blue ribbed pots"
-                  class="hero-plant-img"
-                />
-              </div>
-              <div class="hero__floating">
-                <span class="discount-num">30%</span>
-                <span class="discount-lbl">OFF</span>
-              </div>
-              <div class="hero__badge">
-                <div class="hero__badge-icon">🪴</div>
-                <div>
-                  <div class="hero__badge-txt">Best Seller</div>
-                  <div class="hero__badge-val">Desert Rose Cactus</div>
-                </div>
-              </div>
-              <div class="hero__glass-pill">
-                <span class="pill-dot"></span>
-                <span>100% Organic & Healthy</span>
-              </div>
-            </div>
-          </div>
-        </div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/agrismart-home.css" asp-append-version="true" />
+}
+<div class="ag-home">
+  <!-- Hero -->
+  <section class="ag-wrap ag-hero" id="heroSection">
+    <div class="ag-hero__text fade-in">
+      <span class="ag-tag"><i class="ag-dot"></i><span>New Arrivals Just Dropped</span></span>
+      <h1 class="ag-hero__title"><span>Grow Your Own</span> <em class="ag-accent">Little Paradise</em></h1>
+      <p class="ag-hero__desc">From living rooms to workspaces, make every corner bloom with life. Discover carefully nurtured plants tailored for any environment with intelligent plant-care support.</p>
+      <div class="ag-actions">
+        <a href="/Shop" class="ag-btn ag-btn--primary"><span>Shop Now</span> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#categories" class="ag-btn ag-btn--ghost">Explore Categories</a>
       </div>
-      <a href="#categories" class="hero__scroll" aria-label="Scroll to categories">
-        <span>SCROLL</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-      </a>
-    </section>
-
-    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<< CATEGORIES BAR <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
-    <div class="categories-bar" id="categories">
-      <div class="container">
-        <div class="categories-bar__inner">
-          <div class="cat-pill active" onclick="filterProducts('all')">
-            <span class="emoji">🌿</span> All Plants
-          </div>
-          <div class="cat-pill" onclick="filterProducts('indoor')">
-            <span class="emoji">🪴</span> Indoor
-          </div>
-          <div class="cat-pill" onclick="filterProducts('outdoor')">
-            <span class="emoji">🌲</span> Outdoor
-          </div>
-          <div class="cat-pill" onclick="filterProducts('succulent')">
-            <span class="emoji">🌵</span> Succulents
-          </div>
-          <div class="cat-pill" onclick="filterProducts('tropical')">
-            <span class="emoji">🌴</span> Tropical
-          </div>
-          <div class="cat-pill" onclick="filterProducts('flowering')">
-            <span class="emoji">🌸</span> Flowering
-          </div>
-          <div class="cat-pill" onclick="filterProducts('herb')">
-            <span class="emoji">🌿</span> Herbs
-          </div>
-          <div class="cat-pill" onclick="filterProducts('bonsai')">
-            <span class="emoji">🌳</span> Bonsai
-          </div>
-          <a class="cat-pill cat-pill--link" href="/Shop/Pots"
-            ><span class="emoji">🪴</span> Pots &amp; Accessories</a
-          >
+      <div class="ag-stats">
+        <div><b>500+</b><span>Plant Species</span></div>
+        <div><b>12K+</b><span>Happy Customers</span></div>
+        <div><b>4.9 <i>★</i></b><span>Average Rating</span></div>
+      </div>
+    </div>
+    <div class="ag-hero__media fade-in">
+      <div class="ag-hero__frame" id="heroPlantCard">
+        <img src="~/assets/hero-plants.jpg" width="1600" height="1760" fetchpriority="high" alt="Hands holding four houseplants in blue ribbed pots" />
+        <span class="ag-hero__pill"><i class="ag-dot"></i><span>100% Organic &amp; Healthy</span></span>
+        <div class="ag-hero__off"><b>30%</b><span>OFF</span></div>
+        <div class="ag-hero__best">
+          <span class="ag-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg></span>
+          <div><small>Best Seller</small><b>Desert Rose Cactus</b></div>
         </div>
       </div>
     </div>
+  </section>
 
-    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<< PRODUCTS <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
-    <section class="section" id="products">
-      <div class="container">
-        <div class="section-header fade-in">
-          <div>
-            <span class="section-label">Our Collection</span>
-            <h2 class="section-title">Featured <span>Plants</span></h2>
-            <p class="section-subtitle">
-              Handpicked plants for every space and lifestyle
-            </p>
-          </div>
-          <a href="#" class="view-all">View All +</a>
+  <!-- Categories (filters the collection below) -->
+  <section class="ag-wrap ag-section" id="categories">
+    <div class="ag-rooms">
+      <div class="ag-head">
+        <div>
+          <span class="ag-kicker">Shop by category</span>
+          <h2><span>What will you</span> <em class="ag-accent">grow?</em></h2>
         </div>
-
-        <div class="product-grid" id="productGrid">
-          <!-- Cards generated by JS -->
+        <a href="/Shop" class="ag-link">All plants →</a>
+      </div>
+      <div class="ag-rooms__grid">
+        <div class="cat-pill ag-room active" role="button" tabindex="0" onclick="filterProducts('all')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+          <span>All Plants</span>
+        </div>
+        <div class="cat-pill ag-room" role="button" tabindex="0" onclick="filterProducts('indoor')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/></svg>
+          <span>Indoor</span>
+        </div>
+        <div class="cat-pill ag-room" role="button" tabindex="0" onclick="filterProducts('outdoor')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>
+          <span>Outdoor</span>
+        </div>
+        <div class="cat-pill ag-room" role="button" tabindex="0" onclick="filterProducts('succulent')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 21V6a2 2 0 0 1 4 0v15M10 14H8a2 2 0 0 1-2-2V9M14 12h2a2 2 0 0 0 2-2V8M7 21h10"/></svg>
+          <span>Succulents</span>
+        </div>
+        <div class="cat-pill ag-room" role="button" tabindex="0" onclick="filterProducts('tropical')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V10M12 10C10 5 6 5 3 7c4 0 7 1 9 3zM12 10c2-5 6-5 9-3-4 0-7 1-9 3zM12 10c-1-4 0-6 3-7-1 2-2 4-3 7z"/></svg>
+          <span>Tropical</span>
+        </div>
+        <div class="cat-pill ag-room" role="button" tabindex="0" onclick="filterProducts('flowering')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="2"/><path d="M12 7c-1-5 5-4 2 0 5-1 4 5 0 2 1 5-5 4-2 0-5 1-4-5 0-2M12 13v8M12 18c-2 0-4-1-5-3"/></svg>
+          <span>Flowering</span>
+        </div>
+        <div class="cat-pill ag-room" role="button" tabindex="0" onclick="filterProducts('herb')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg>
+          <span>Herbs</span>
+        </div>
+        <div class="cat-pill ag-room" role="button" tabindex="0" onclick="filterProducts('bonsai')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16v-5M7 11a3.5 3.5 0 1 1 1-6.8A4 4 0 0 1 16 4.5 3.3 3.3 0 1 1 17 11zM6 16h12l-1.5 5h-9z"/></svg>
+          <span>Bonsai</span>
         </div>
       </div>
-    </section>
+      <div class="ag-rooms__more">
+        <a href="/Shop/Pots" class="ag-chip">Pots &amp; Accessories</a>
+        <a href="/Shop/Seeds" class="ag-chip">Seeds &amp; Fertilizers</a>
+        <a href="/Shop/Seeds?category=protection" class="ag-chip">Plant Protection</a>
+      </div>
+    </div>
+  </section>
 
-    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<< FEATURED BANNERS <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
-    <section class="section pt-0">
-      <div class="container">
-        <div class="featured-banner fade-in">
-          <div class="banner-card banner-card--dark">
-            <div>
-              <div class="banner-card__label">Limited Offer</div>
-              <div class="banner-card__title">
-                Premium Tropical<br />Plant Collection
-              </div>
-              <a href="/Shop" class="btn btn-outline-white banner-card__btn"
-                >Shop Now</a
-              >
-            </div>
-            <div class="banner-card__emoji">
-              <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCz6KcPW6_0HBBvqNFXXfoVzTDMJhS6n26TStQKnMxslWUBVSxwkWM2KcwACvYT6OBJuZG4LnLYTrnSjWdIXEQhlVStXkKW_bZIv-ML90rpipb6Ec_SyS2r4rHkln11-NJZGAvteErBtNI7YWlnjXBxwjlYxK-WPEHCgIr9I8U-7WFmsxpG3NDIrzzLcssYvORuPvvTBhWHWp4NjQK47y8IiUTDRwsnbq5tL3tqwKk"
-                alt="Discount Banner"
-                class="banner-img-cover"
-              />
-            </div>
-          </div>
-          <div class="banner-card banner-card--light">
-            <div>
-              <div class="banner-card__label">New Arrivals</div>
-              <div class="banner-card__title">
-                Beautiful Flowering<br />Indoor Plants
-              </div>
-              <a href="/Shop" class="btn btn-primary banner-card__btn"
-                >Explore</a
-              >
-            </div>
-            <div class="banner-card__emoji">
-              <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTzc1rlXksLjhftcqPqbBikhZKomdzvh3DstYNv7A2bXVzx-iXH4gkd0jCly2vXziO3rm8q4DQDHSgatst1kPbk9x4YbX5jO8rFbSCbXQWF81GANMTp5IjSkikpwi6cElG6LRNK8otrasQTXABPtq_UzZGcPyolvcUyHpYrBqftdVLolf9SkWcsGtXEWxnQgJe6KO7NzoUKFYu2WK6dMN1Uf2n24OVDB6FydR7LXg"
-                alt="Happy Customer"
-                class="banner-img-contain"
-              />
-            </div>
-          </div>
+  <!-- Collection -->
+  <section class="ag-wrap ag-section" id="products">
+    <div class="ag-head fade-in">
+      <div>
+        <span class="ag-kicker">Our Collection</span>
+        <h2><span>Featured</span> <em class="ag-accent">Plants</em></h2>
+      </div>
+      <a href="/Shop" class="ag-btn ag-btn--ghost ag-btn--sm">View all plants</a>
+    </div>
+    <div class="product-grid" id="productGrid">
+      <!-- Cards generated by JS -->
+    </div>
+  </section>
+
+  <!-- AI assistant -->
+  <section class="ag-wrap ag-section">
+    <div class="ag-ai fade-in">
+      <div class="ag-ai__text">
+        <span class="ag-tag ag-tag--dark">Agrismart AI Assistant</span>
+        <h2><span>Your plant is talking.</span> <em class="ag-accent">We translate.</em></h2>
+        <p>Describe a symptom and get likely causes, what to check next, and products from the shop that help. In English or Arabic.</p>
+        <div class="ag-actions">
+          <a href="/Home/AiAssistant" class="ag-btn ag-btn--bright">Ask the assistant</a>
         </div>
       </div>
-    </section>
-
-    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< MORE PRODUCTS <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
-    <section class="section pt-0">
-      <div class="container">
-        <div class="section-header fade-in">
-          <div>
-            <span class="section-label">Best Sellers</span>
-            <h2 class="section-title">Top Rated <span>Picks</span></h2>
-          </div>
-          <a href="#" class="view-all">View All &rarr;</a>
-        </div>
-        <div class="product-grid" id="productGrid2"></div>
+      <div class="ag-chat" aria-hidden="true">
+        <div class="ag-chat__head"><span class="ag-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg></span><b>Plant doctor</b></div>
+        <div class="ag-chat__me">My Monstera's leaf edges are turning yellow</div>
+        <div class="ag-chat__bot">That is usually overwatering or poor drainage. Does the soil stay wet for over a week?</div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< WHY CHOOSE US <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
-    <section class="section bg-white" id="about">
-      <div class="container">
-        <div class="section-header fade-in flex-center-text">
-          <div>
-            <span class="section-label">Why Agrismart</span>
-            <h2 class="section-title">
-              Everything You Need for a <span>Greener Life</span>
-            </h2>
-            <p class="section-subtitle">
-              From seed to delivery &mdash; we take care of everything
-            </p>
-          </div>
-        </div>
-        <div class="features-grid fade-in">
-          <div class="feature-card">
-            <div class="feature-card__icon">🚚</div>
-            <div class="feature-card__title">Free Delivery</div>
-            <div class="feature-card__desc">
-              Free shipping on all orders over $49. Fast and reliable nationwide
-              delivery.
-            </div>
-          </div>
-          <div class="feature-card">
-            <div class="feature-card__icon">🌿</div>
-            <div class="feature-card__title">100% Healthy Plants</div>
-            <div class="feature-card__desc">
-              Every plant is carefully inspected by our horticultural experts
-              before shipping.
-            </div>
-          </div>
-          <div class="feature-card">
-            <div class="feature-card__icon">🔄</div>
-            <div class="feature-card__title">30-Day Guarantee</div>
-            <div class="feature-card__desc">
-              Not happy with your plant? We'll replace it for free within 30
-              days.
-            </div>
-          </div>
-          <div class="feature-card">
-            <div class="feature-card__icon">💬</div>
-            <div class="feature-card__title">Expert Support</div>
-            <div class="feature-card__desc">
-              Our plant care specialists are available 24/7 to help your plants
-              thrive.
-            </div>
-          </div>
+  <!-- Best sellers -->
+  <section class="ag-wrap ag-section">
+    <div class="ag-head fade-in">
+      <div>
+        <span class="ag-kicker">Customer favourites</span>
+        <h2><span>Best sellers</span> <em class="ag-accent">this week</em></h2>
+      </div>
+      <a href="/Shop" class="ag-btn ag-btn--ghost ag-btn--sm">View all plants</a>
+    </div>
+    <div class="product-grid" id="productGrid2"></div>
+  </section>
+
+  <!-- Nurseries -->
+  <section class="ag-wrap ag-section">
+    <div class="ag-nursery fade-in">
+      <img src="~/assets/about-greenhouse.jpg" alt="Inside a lush greenhouse" loading="lazy" />
+      <div class="ag-nursery__text">
+        <span class="ag-kicker">Partner nurseries</span>
+        <h2><span>Straight from the greenhouse</span> <em class="ag-accent">to your door.</em></h2>
+        <div class="ag-actions">
+          <a href="/Home/NearbyStores" class="ag-btn ag-btn--light">Find nurseries near me</a>
+          <a href="/Home/Stores" class="ag-btn ag-btn--outline-light">Become a partner</a>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< TESTIMONIALS <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
-    <section class="section">
-      <div class="container">
-        <div class="section-header fade-in flex-center-text">
-          <div>
-            <span class="section-label">Happy Customers</span>
-            <h2 class="section-title">
-              What Our <span>Plant Lovers</span> Say
-            </h2>
-          </div>
-        </div>
-        <div class="testimonials-grid fade-in">
-          <div class="testimonial-card">
-            <div class="testimonial-card__stars">★★★★★</div>
-            <div class="testimonial-card__text">
-              "I am very satisfied with My Plant's service. The delivery was
-              fast and safe, and the variety of houseplants was impressive. I
-              will definitely come back to buy more plants for my home! 🌿"
-            </div>
-            <div class="testimonial-card__author">
-              <div class="testimonial-card__avatar">
-                <img
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjnrNWtGWS8yUcYx3GbhzwYJkAJsWWhMMy415R1UESn_OxTJ2zkixeHfqZvLhyGGe5cNahFnVg-veehaB5jERvnv7IacmAnFLwbWjbDE37U9TCtbgA0oTMWl_wD-1L1oldwRV6TTneMwvz_gpbEj6sMSywz9RkHcylHzrE1jvaZvmL230MJowTYZM439dL2e5aH7KMWXK3x6B8y8fwH-eJVR8uem_zdHEF1kuRvdY"
-                  alt="Kristin Watson"
-                />
-              </div>
-              <div>
-                <div class="testimonial-card__name">Kristin Watson</div>
-                <div class="testimonial-card__role">Happy Customer</div>
-              </div>
-            </div>
-          </div>
-          <div class="testimonial-card">
-            <div class="testimonial-card__stars">★★★★★</div>
-            <div class="testimonial-card__text">
-              "Incredible selection and the care guides that come with each
-              plant are so helpful. My office has never looked greener!"
-            </div>
-            <div class="testimonial-card__author">
-              <div class="testimonial-card__avatar">
-                <img
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjnrNWtGWS8yUcYx3GbhzwYJkAJsWWhMMy415R1UESn_OxTJ2zkixeHfqZvLhyGGe5cNahFnVg-veehaB5jERvnv7IacmAnFLwbWjbDE37U9TCtbgA0oTMWl_wD-1L1oldwRV6TTneMwvz_gpbEj6sMSywz9RkHcylHzrE1jvaZvmL230MJowTYZM439dL2e5aH7KMWXK3x6B8y8fwH-eJVR8uem_zdHEF1kuRvdY"
-                  alt="James Smith"
-                />
-              </div>
-              <div>
-                <div class="testimonial-card__name">Marcus Chen</div>
-                <div class="testimonial-card__role">
-                  Interior Designer &middot; San Francisco
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="testimonial-card">
-            <div class="testimonial-card__stars">★★★★★</div>
-            <div class="testimonial-card__text">
-              "The 30-day guarantee is real &mdash; they replaced my plant no
-              questions asked. Absolutely brilliant customer service!"
-            </div>
-            <div class="testimonial-card__author">
-              <div class="testimonial-card__avatar">
-                <img
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3xH29GF16siGt6OA0GmRjrUYsM7BeK7BwnDP1mfkFkoxSyCSrfQNbsUi7Lks_tMqrOEY4gSSzpiz1musKcmMRA4Wv2SechamDsPjrYVfy3zLDZxDsPxZ7rtWbAux411okiKv3kYRzsqT27_P4Dso57K0flqFERa4WkwNk3QpVDco9WkU7uiKJBmwJ5aUP_PGfxIp2P87ft_doN1zSgAXM00hN7NzYrs3vE7CAGHyXxcbgGugSstys"
-                  alt="Emma Roberts"
-                />
-              </div>
-              <div>
-                <div class="testimonial-card__name">Emma Roberts</div>
-                <div class="testimonial-card__role">
-                  Home Gardener · Chicago
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+  <!-- Why Agrismart -->
+  <section class="ag-wrap ag-section" id="about">
+    <div class="ag-trust fade-in">
+      <div class="ag-trust__card">
+        <span class="ag-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>
+        <h3>Free Delivery</h3>
+        <p>Free shipping on all orders over $49. Fast and reliable nationwide
+              delivery.</p>
       </div>
-    </section>
+      <div class="ag-trust__card">
+        <span class="ag-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg></span>
+        <h3>100% Healthy Plants</h3>
+        <p>Every plant is carefully inspected by our horticultural experts
+              before shipping.</p>
+      </div>
+      <div class="ag-trust__card">
+        <span class="ag-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+        <h3>30-Day Guarantee</h3>
+        <p>Not happy with your plant? We'll replace it for free within 30
+              days.</p>
+      </div>
+      <div class="ag-trust__card">
+        <span class="ag-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+        <h3>Expert Support</h3>
+        <p>Our plant care specialists are available 24/7 to help your plants
+              thrive.</p>
+      </div>
+    </div>
+  </section>
 
-    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< NEWSLETTER <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
-    <section class="section py-custom">
-      <div class="container fade-in">
-        <div class="newsletter">
-          <div>
-            <div class="newsletter__title">🌱 Get Plant Care Tips & Deals</div>
-            <div class="newsletter__sub">
-              Join 12,000+ plant lovers. Unsubscribe anytime.
-            </div>
-          </div>
-          <form class="newsletter__form" onsubmit="subscribeNewsletter(event)">
-            <input
-              class="newsletter__input"
-              type="email"
-              placeholder="Enter your email address"
-              required
-            />
-            <button type="submit" class="newsletter__submit">Subscribe</button>
-          </form>
-        </div>
+  <!-- Newsletter -->
+  <section class="ag-wrap ag-section">
+    <div class="ag-news fade-in">
+      <div>
+        <h2><span>Plant care tips</span> <em class="ag-accent">&amp; deals</em></h2>
+        <p>Join 12,000+ plant lovers. Unsubscribe anytime.</p>
       </div>
-    </section>
-
-    <!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< BLOG <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<  -->
-    <section class="section pt-0" id="blog">
-      <div class="container">
-        <div class="section-header fade-in">
-          <div>
-            <span class="section-label">Plant Tips</span>
-            <h2 class="section-title">From Our <span>Green Blog</span></h2>
-          </div>
-          <a href="#" class="view-all">Read All </a>
-        </div>
-        <div class="blog-grid fade-in">
-          <div class="blog-card">
-            <div class="blog-card__img">
-              <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIEWASaasAKZxm3coFIh9Fc3EOehZ5b_o567XSQJNjjjCyyTJj5l_frs8aueMddYGrj6lUXueDdDoaVQ1gXZpQBKiZjKwQ2Io_jkOfUE2XBM-kOeiJKXXlr2dZtNU4PTlMEoTHP5f1_6JSOL0rQ3LCS3ZQmDveW105_qJswNE6-TyFsQgQWDZUfY6d5qktfrW7nO1qXbHSQnzpEXoXbHAMyF2g-sRru9rV9J-0fdg"
-                alt="Blog 1"
-              />
-            </div>
-            <div class="blog-card__body">
-              <div class="blog-card__tag">Care Guide</div>
-              <div class="blog-card__title">
-                10 Easy-Care Indoor Plants Perfect for Beginners
-              </div>
-              <div class="blog-card__meta">
-                June 12, 2025 &middot; 5 min read
-              </div>
-            </div>
-          </div>
-          <div class="blog-card">
-            <div class="blog-card__img">
-              <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_wonQfl_lp7d_BtaFocGs7fPqi1TA59R7xPspxgWpMXWl__5FAEYgq55jPTE02apNOPkaJ4_3TbkkTagDD2Iyji2zxu_vAlfW8CbB3ADxnuaPj3hLXer9ADtl-7hfMjaDjo53ZqNI4Ur-s34bVvlcSYLtG_QvJg8dgQ1v8x1aJW6OaJsd5dJ7p0DFo55PtuD4sCiQ5wPNZs2yqHV47mc4DY-5lGH5feTG5Yppwq8"
-                alt="Blog 2"
-              />
-            </div>
-            <div class="blog-card__body">
-              <div class="blog-card__tag">Watering Tips</div>
-              <div class="blog-card__title">
-                How Often Should You Water Your Succulents?
-              </div>
-              <div class="blog-card__meta">
-                May 28, 2025 &middot; 4 min read
-              </div>
-            </div>
-          </div>
-          <div class="blog-card">
-            <div class="blog-card__img">
-              <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcvz3lKDXfPNxs_g3e8DR2AhitnYXExsTVSaZt6It6O3D1AT2xhJ2-TiPJSb7Js6z1bihVp4DOlrPeZN51XMKb3HOmNgIWW4F-Hm-WmrKxLmwyVovfJQdvYVIwYa-MxWbEEbJmZANFZ0qCMknb2ZwztDFWFByZFCcKLefOkui4RjrCUNujBn-mipd6Po44KXp-mIzWy_UX9O7NtXU8F_8yLNqAOHnZQ0xUmToXGnM"
-                alt="Blog 3"
-              />
-            </div>
-            <div class="blog-card__body">
-              <div class="blog-card__tag">Lighting</div>
-              <div class="blog-card__title">
-                Finding the Perfect Spot: Light Requirements for Every Plant
-              </div>
-              <div class="blog-card__meta">May 15, 2025 · 6 min read</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+      <form class="ag-news__form" onsubmit="subscribeNewsletter(event)">
+        <input class="newsletter__input" type="email" placeholder="Enter your email address" aria-label="Enter your email address" required />
+        <button type="submit" class="ag-btn ag-btn--primary">Subscribe</button>
+      </form>
+    </div>
+  </section>
+</div>
 
 @section Scripts {
 }
-

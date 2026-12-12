@@ -1,0 +1,297 @@
+/* ==========================================================================
+   Agrismart design system (redesign): tokens + storefront header.
+   Look only. Loaded after header.css / theme.css on customer pages.
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@1,9..144,600;1,9..144,700&family=Cairo:wght@400;600;700;800&display=swap");
+
+:root {
+  --ag-bg: #f6faf5;
+  --ag-surface: #ffffff;
+  --ag-ink: #0b3b2c;
+  --ag-ink-2: #4f6157;
+  --ag-ink-3: #66766c;
+  --ag-primary: #028532;
+  --ag-on-primary: #ffffff;
+  --ag-primary-text: #028532;
+  --ag-primary-hover: #064e3b;
+  --ag-accent-text: #079a25;
+  --ag-bright: #09ad2a;
+  --ag-green-900: #064e3b;
+  --ag-fill: #0b3b2c;
+  --ag-on-fill: #ffffff;
+  --ag-tint: #e8f6ea;
+  --ag-tint-2: #f0f8ef;
+  --ag-tint-3: #eaf5e8;
+  --ag-border: #e2ece0;
+  --ag-border-strong: #d5e3d3;
+  --ag-gold: #e6bd54;
+  --ag-shadow: rgba(11, 59, 44, 0.13);
+  --ag-font: "Plus Jakarta Sans", system-ui, sans-serif;
+  --ag-font-accent: Fraunces, Georgia, serif;
+}
+
+html[data-theme="dark"] {
+  --ag-bg: #0a1f17;
+  --ag-surface: #11291f;
+  --ag-ink: #e8f1ec;
+  --ag-ink-2: #b5c6bc;
+  --ag-ink-3: #8fa49a;
+  --ag-primary: #2fbf5b;
+  --ag-on-primary: #062b1a;
+  --ag-primary-text: #4ade80;
+  --ag-primary-hover: #86efac;
+  --ag-accent-text: #6ee7b7;
+  --ag-green-900: #0f3a2c;
+  --ag-fill: #2fbf5b;
+  --ag-on-fill: #062b1a;
+  --ag-tint: #173a2b;
+  --ag-tint-2: #13301f;
+  --ag-tint-3: #183b2c;
+  --ag-border: #22433a;
+  --ag-border-strong: #2c5246;
+  --ag-shadow: rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Header (customer pages only; merchant sidebar keeps its own) ---------- */
+
+body:not(.merchant-sidebar-mode) .nav {
+  font-family: var(--ag-font);
+  color: var(--ag-ink);
+}
+
+body:not(.merchant-sidebar-mode) .nav .container.nav__inner {
+  max-width: 1280px;
+  height: 68px;
+  min-height: 68px;
+}
+
+body:not(.merchant-sidebar-mode) .nav .logo-img {
+  height: 58px;
+  max-height: 58px;
+}
+
+html[data-theme="dark"] body:not(.merchant-sidebar-mode) .nav .logo-img {
+  box-sizing: border-box;
+  background: #f3f6f2;
+  border-radius: 18px;
+  padding: 3px 10px;
+}
+
+body:not(.merchant-sidebar-mode) .nav .nav__links a {
+  font-size: clamp(0.82rem, 0.95vw, 0.94rem);
+  font-weight: 600;
+  color: var(--ag-ink);
+}
+
+body:not(.merchant-sidebar-mode) .nav .nav__links a:hover:not(.active):not(.is-active) {
+  color: var(--ag-primary-text);
+  background: var(--ag-tint-2);
+}
+
+html body:not(.merchant-sidebar-mode) .nav .nav__links a.active,
+html body:not(.merchant-sidebar-mode) .nav .nav__links a.is-active {
+  background: var(--ag-tint);
+  color: var(--ag-primary-text) !important;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+/* EN / العربية: segmented control */
+body:not(.merchant-sidebar-mode) .nav .lang-switcher {
+  height: 46px;
+  padding: 3px;
+  gap: 2px;
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+body:not(.merchant-sidebar-mode) .nav .lang-glider__thumb,
+body:not(.merchant-sidebar-mode) .nav .lang-glider__icon {
+  display: none;
+}
+
+body:not(.merchant-sidebar-mode) .nav .lang-switcher .lang-btn {
+  height: 38px;
+  min-width: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ag-ink);
+  font-weight: 700;
+  text-shadow: none;
+}
+
+html body:not(.merchant-sidebar-mode) .nav .lang-switcher .lang-btn.active {
+  background: var(--ag-primary) !important;
+  color: var(--ag-on-primary) !important;
+  text-shadow: none;
+}
+
+/* Theme toggle: round moon / sun button (same checkbox underneath) */
+body:not(.merchant-sidebar-mode) .nav .agri-toggle {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  border: 1px solid var(--ag-border);
+  border-radius: 999px;
+  background: var(--ag-surface);
+  color: var(--ag-ink);
+  cursor: pointer;
+}
+
+body:not(.merchant-sidebar-mode) .nav .agri-toggle__track {
+  display: none;
+}
+
+body:not(.merchant-sidebar-mode) .nav .agri-toggle__checkbox {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+body:not(.merchant-sidebar-mode) .nav .agri-toggle::after {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html[data-theme="dark"] body:not(.merchant-sidebar-mode) .nav .agri-toggle::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+}
+
+body:not(.merchant-sidebar-mode) .nav .agri-toggle:focus-within {
+  outline: 2px solid var(--ag-primary);
+  outline-offset: 2px;
+}
+
+/* Account and login/logout buttons */
+body:not(.merchant-sidebar-mode) .nav .btn-icon {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--ag-border);
+  border-radius: 999px;
+  background: var(--ag-surface);
+  color: var(--ag-ink);
+  box-shadow: none;
+}
+
+html body:not(.merchant-sidebar-mode) .nav .btn-auth-link {
+  height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ag-fill);
+  color: var(--ag-on-fill);
+  font-family: inherit;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+body:not(.merchant-sidebar-mode) .nav .btn-auth-link::before,
+body:not(.merchant-sidebar-mode) .nav .btn-auth-link::after {
+  display: none;
+}
+
+/* Light pill nav on wide screens */
+@media (min-width: 1121px) {
+  /* The header stays on screen, so it needs a backdrop or page text shows through it. */
+  html body:not(.merchant-sidebar-mode) .nav {
+    background: var(--ag-surface) !important;
+    background: color-mix(in srgb, var(--ag-bg) 86%, transparent) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 999px;
+  }
+  html body:not(.merchant-sidebar-mode) .nav .nav__links {
+    height: auto;
+    padding: 6px;
+    gap: 2px;
+    background: var(--ag-surface) !important;
+    border: 1px solid var(--ag-border) !important;
+    box-shadow: 0 6px 24px rgba(11, 59, 44, 0.05);
+  }
+  body:not(.merchant-sidebar-mode) .nav .nav__links a {
+    min-height: 36px;
+  }
+}
+
+@media (min-width: 1121px) and (max-width: 1320px) {
+  body:not(.merchant-sidebar-mode) .nav .nav__links a {
+    font-size: 0.8rem;
+    padding-inline: 8px;
+  }
+  body:not(.merchant-sidebar-mode) .nav .lang-switcher .lang-btn {
+    min-width: 0;
+    padding: 0 9px;
+  }
+}
+
+/* Compact bar + dropdown menu on small screens */
+@media (max-width: 1120px) {
+  html body:not(.merchant-sidebar-mode) .nav {
+    background: var(--ag-surface) !important;
+    border-color: var(--ag-border) !important;
+  }
+  body:not(.merchant-sidebar-mode) .nav .logo-img {
+    height: 46px;
+    max-height: 46px;
+  }
+  html body:not(.merchant-sidebar-mode) .nav .nav__links.open,
+  html body:not(.merchant-sidebar-mode) .nav .nav__links.is-open {
+    background: var(--ag-surface) !important;
+    border-color: var(--ag-border) !important;
+  }
+  html body:not(.merchant-sidebar-mode) .nav .hamburger span {
+    background: var(--ag-ink);
+  }
+}
+
+@media (max-width: 560px) {
+  body:not(.merchant-sidebar-mode) .nav .container.nav__inner {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  body:not(.merchant-sidebar-mode) .nav .nav__actions {
+    gap: 5px;
+  }
+  body:not(.merchant-sidebar-mode) .nav .logo-img {
+    height: 36px;
+    max-height: 36px;
+  }
+  body:not(.merchant-sidebar-mode) .nav .btn-icon,
+  body:not(.merchant-sidebar-mode) .nav .agri-toggle {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+  body:not(.merchant-sidebar-mode) .nav .lang-switcher {
+    height: 36px;
+    padding: 2px;
+  }
+  body:not(.merchant-sidebar-mode) .nav .lang-switcher .lang-btn {
+    height: 30px;
+    min-width: 0;
+    padding: 0 7px;
+    font-size: 0.72rem;
+  }
+  html body:not(.merchant-sidebar-mode) .nav .btn-auth-link {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 0.72rem;
+  }
+}

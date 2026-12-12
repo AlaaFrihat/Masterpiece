@@ -1,0 +1,606 @@
+/* ==========================================================================
+   Redesign skin for the merchant and admin dashboards. Look only.
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap");
+
+:root {
+  --ag-bg: #f6faf5;
+  --ag-surface: #ffffff;
+  --ag-ink: #0b3b2c;
+  --ag-ink-2: #4f6157;
+  --ag-ink-3: #66766c;
+  --ag-primary: #028532;
+  --ag-on-primary: #ffffff;
+  --ag-primary-text: #028532;
+  --ag-bright: #09ad2a;
+  --ag-fill: #0b3b2c;
+  --ag-on-fill: #ffffff;
+  --ag-tint: #e8f6ea;
+  --ag-tint-2: #f0f8ef;
+  --ag-border: #e2ece0;
+  --ag-border-strong: #d5e3d3;
+  --ag-line: #eef2ed;
+  --ag-side: #0b3b2c;
+}
+
+html[data-theme="dark"] {
+  --ag-bg: #0a1f17;
+  --ag-surface: #11291f;
+  --ag-ink: #e8f1ec;
+  --ag-ink-2: #b5c6bc;
+  --ag-ink-3: #8fa49a;
+  --ag-primary: #2fbf5b;
+  --ag-on-primary: #062b1a;
+  --ag-primary-text: #4ade80;
+  --ag-fill: #2fbf5b;
+  --ag-on-fill: #062b1a;
+  --ag-tint: #173a2b;
+  --ag-tint-2: #13301f;
+  --ag-border: #22433a;
+  --ag-border-strong: #2c5246;
+  --ag-line: #1b3a2e;
+  --ag-side: #06140f;
+}
+
+/* Page variables -> new tokens (merchant and admin) */
+html,
+html[data-theme] {
+  --m-primary: var(--ag-primary);
+  --m-primary-dark: var(--ag-primary-text);
+  --m-primary-light: var(--ag-tint);
+  --m-surface: var(--ag-surface);
+  --m-surface-alt: var(--ag-tint-2);
+  --m-border: var(--ag-border);
+  --m-text: var(--ag-ink);
+  --m-text-muted: var(--ag-ink-2);
+  --m-radius: 24px;
+  --m-radius-sm: 14px;
+  --green: var(--ag-primary);
+  --deep: var(--ag-primary-text);
+  --ink: var(--ag-ink);
+  --muted: var(--ag-ink-3);
+  --surface: var(--ag-bg);
+  --line: var(--ag-border);
+  --lav: var(--ag-tint-2);
+}
+
+html body,
+html[data-theme] body {
+  background: var(--ag-bg);
+  color: var(--ag-ink);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+html[dir="rtl"] body {
+  font-family: Cairo, sans-serif;
+}
+
+/* ---------- Sidebar: dark green with bright active item ---------- */
+html body.merchant-sidebar-mode .nav,
+html[data-theme] body.merchant-sidebar-mode .nav,
+html body .sidebar,
+html[data-theme] body .sidebar {
+  background: var(--ag-side) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #c3d3c8;
+}
+
+html body.merchant-sidebar-mode .nav .nav__links,
+html[data-theme] body.merchant-sidebar-mode .nav .nav__links {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html body.merchant-sidebar-mode .nav .nav__links a,
+html[data-theme] body.merchant-sidebar-mode .nav .nav__links a,
+html body .sidebar nav a,
+html[data-theme] body .sidebar nav a {
+  border-radius: 14px;
+  color: #c3d3c8 !important;
+  font-weight: 700;
+}
+
+html body.merchant-sidebar-mode .nav .nav__links a:hover,
+html body .sidebar nav a:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff !important;
+}
+
+html body.merchant-sidebar-mode .nav .nav__links a.active,
+html[data-theme] body.merchant-sidebar-mode .nav .nav__links a.active,
+html body .sidebar nav a.active,
+html[data-theme] body .sidebar nav a.active {
+  background: var(--ag-bright) !important;
+  color: #062b1a !important;
+  box-shadow: none;
+}
+
+html body.merchant-sidebar-mode .nav .nav__links a svg,
+html body .sidebar nav a svg {
+  color: inherit;
+}
+
+/* Logo on a light chip */
+html body.merchant-sidebar-mode .nav .nav__logo img,
+html body .sidebar .brand img,
+html body .sidebar > a img {
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border-radius: 18px;
+  background: #f3f6f2;
+}
+
+html body .sidebar .side-label,
+html body .sidebar .side-footer,
+html body .sidebar small {
+  color: #6ee7b7;
+}
+
+/* ---------- Headings ---------- */
+html body h1,
+html body h2,
+html body h3 {
+  font-family: inherit;
+  letter-spacing: -0.02em;
+}
+
+html[dir="rtl"] body h1,
+html[dir="rtl"] body h2,
+html[dir="rtl"] body h3 {
+  letter-spacing: 0;
+}
+
+/* ---------- Cards ---------- */
+html body :is(.kpi-card, .coupon-kpi-card, .orders-kpi-card, .merchant-panel, .table-card, .orders-table-container, .panel, .metric, .inventory-table-wrap, .wholesale-card),
+html[data-theme] body :is(.kpi-card, .coupon-kpi-card, .orders-kpi-card, .merchant-panel, .table-card, .orders-table-container, .panel, .metric, .inventory-table-wrap, .wholesale-card) {
+  border: 1px solid var(--ag-border);
+  border-radius: 24px;
+  background: var(--ag-surface);
+  box-shadow: none;
+}
+
+html body :is(.kpi-icon-wrap, .orders-kpi-icon, .metric-icon) {
+  border-radius: 14px;
+}
+
+html body :is(.kpi-value, .coupon-kpi-val) {
+  color: var(--ag-ink);
+  font-weight: 800;
+}
+
+/* ---------- Buttons and chips ---------- */
+html body :is(.btn-merchant, .merchant-tab-btn, .merchant-chip, .filter-tab, .preset-btn, .range-switch button, .top-actions button) {
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+html body :is(.btn-merchant--primary, .admin-primary, .inventory-primary, .primary),
+html[data-theme] body :is(.btn-merchant--primary, .admin-primary, .inventory-primary, .primary) {
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--ag-primary);
+  color: var(--ag-on-primary);
+}
+
+html body .btn-merchant--outline,
+html[data-theme] body .btn-merchant--outline {
+  border: 1.5px solid var(--ag-border-strong);
+  background: var(--ag-surface);
+  color: var(--ag-ink);
+}
+
+html body :is(.filter-tab.active, .merchant-tab-btn.active, .merchant-chip.active, .range-switch .active, .range-switch .selected),
+html[data-theme] body :is(.filter-tab.active, .merchant-tab-btn.active, .merchant-chip.active, .range-switch .active, .range-switch .selected) {
+  border-color: transparent;
+  background: var(--ag-fill);
+  color: var(--ag-on-fill);
+}
+
+/* ---------- Fields ---------- */
+html body :is(.form-input, .form-select, .search-box input, .inventory-select, .toolbar-filter-select, input[type="text"], input[type="email"], input[type="number"], input[type="search"], select, textarea) {
+  border-radius: 14px;
+  border-color: var(--ag-border-strong);
+}
+
+/* ---------- Tables ---------- */
+html body table th,
+html[data-theme] body table th {
+  background: transparent;
+  color: var(--ag-ink-3);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html[dir="rtl"] body table th {
+  letter-spacing: 0;
+}
+
+html body table td,
+html body table th {
+  border-color: var(--ag-line);
+}
+
+/* ---------- Modals ---------- */
+html body :is(.modal-dialog, .modal-card) {
+  border-radius: 28px;
+  background: var(--ag-surface);
+  color: var(--ag-ink);
+}
+
+/* ---------- Top bar controls (same look as the storefront header) ---------- */
+:root { --ag-primary-hover: #064e3b; }
+/* EN / العربية: segmented control */
+body :is(.merchant-topbar, .top-actions) .lang-switcher {
+  height: 46px;
+  padding: 3px;
+  gap: 2px;
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+body :is(.merchant-topbar, .top-actions) .lang-glider__thumb,
+body :is(.merchant-topbar, .top-actions) .lang-glider__icon {
+  display: none;
+}
+
+body :is(.merchant-topbar, .top-actions) .lang-switcher .lang-btn {
+  height: 38px;
+  min-width: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ag-ink);
+  font-weight: 700;
+  text-shadow: none;
+}
+
+html body :is(.merchant-topbar, .top-actions) .lang-switcher .lang-btn.active {
+  background: var(--ag-primary) !important;
+  color: var(--ag-on-primary) !important;
+  text-shadow: none;
+}
+
+/* Theme toggle: round moon / sun button (same checkbox underneath) */
+body :is(.merchant-topbar, .top-actions) .agri-toggle {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  border: 1px solid var(--ag-border);
+  border-radius: 999px;
+  background: var(--ag-surface);
+  color: var(--ag-ink);
+  cursor: pointer;
+}
+
+body :is(.merchant-topbar, .top-actions) .agri-toggle__track {
+  display: none;
+}
+
+body :is(.merchant-topbar, .top-actions) .agri-toggle__checkbox {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+body :is(.merchant-topbar, .top-actions) .agri-toggle::after {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html[data-theme="dark"] body :is(.merchant-topbar, .top-actions) .agri-toggle::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+}
+
+body :is(.merchant-topbar, .top-actions) .agri-toggle:focus-within {
+  outline: 2px solid var(--ag-primary);
+  outline-offset: 2px;
+}
+
+
+html body .merchant-topbar .btn-auth-link,
+html[data-theme] body .merchant-topbar .btn-auth-link,
+html body .top-actions .logout-button {
+  border: 0;
+  border-radius: 999px;
+  background: #fdecec;
+  color: #b42318;
+  box-shadow: none;
+}
+
+html body .merchant-topbar .btn-auth-link::before,
+html body .merchant-topbar .btn-auth-link::after {
+  display: none;
+}
+
+/* Dashboard welcome band */
+html body .welcome-banner,
+html body [class*="welcome"][class*="banner"],
+html body .merchant-welcome-banner,
+html body [class*="merchant-welcome"]:not(p),
+html body .merchant-hero {
+  border-radius: 28px;
+  background: #064e3b;
+}
+
+html[data-theme="dark"] body .welcome-banner,
+html[data-theme="dark"] body .merchant-hero {
+  background: #0f3a2c;
+}
+
+html body .welcome-banner :is(h1, h2),
+html body .merchant-hero :is(h1, h2) {
+  color: #fff;
+}
+
+/* ---------- Admin shell (its markup uses .admin-sidebar / .admin-nav) ---------- */
+html body .admin-sidebar,
+html[data-theme] body .admin-sidebar {
+  background: var(--ag-side);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #c3d3c8;
+}
+
+html body .admin-sidebar .admin-brand img {
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border-radius: 18px;
+  background: #f3f6f2;
+}
+
+html body .admin-sidebar .admin-nav button,
+html[data-theme] body .admin-sidebar .admin-nav button,
+html body .admin-sidebar .live-store,
+html[data-theme] body .admin-sidebar .live-store {
+  border-radius: 14px;
+  background: transparent;
+  color: #c3d3c8;
+  font-weight: 700;
+}
+
+html body .admin-sidebar .live-store {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+html body .admin-sidebar .admin-nav button:hover,
+html body .admin-sidebar .live-store:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+html body .admin-sidebar .admin-nav button.active,
+html[data-theme] body .admin-sidebar .admin-nav button.active {
+  background: var(--ag-bright);
+  color: #062b1a;
+}
+
+html body .admin-sidebar .side-label,
+html body .admin-sidebar .side-footer,
+html body .admin-sidebar .side-footer * {
+  color: #6ee7b7;
+}
+
+html body .top-actions .logout-button span {
+  color: inherit;
+}
+
+html[data-theme] body .top-actions .logout-button {
+  color: #b42318;
+}
+
+html body .welcome-banner :is(p, span) {
+  color: #cde7da;
+}
+
+/* admin.css forces the label colour through this variable */
+html[data-theme] body .top-actions .logout-button,
+html[data-theme] body .top-actions .logout-button span {
+  --gleam-label: #b42318;
+  text-shadow: none;
+}
+
+/* merchant header.css also forces the logout label colour */
+html[data-theme] body .merchant-topbar .btn-auth-link,
+html[data-theme] body .merchant-topbar .btn-auth-link * {
+  --gleam-label: #b42318;
+  color: #b42318 !important;
+  -webkit-text-fill-color: #b42318;
+  text-shadow: none;
+}
+
+/* Hover states that turned unreadable */
+html body.merchant-sidebar-mode .nav .nav__links a:hover:not(.active):not(.is-active),
+html[data-theme] body.merchant-sidebar-mode .nav .nav__links a:hover:not(.active):not(.is-active) {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+}
+
+html[data-theme="dark"] body .channel-btn--primary:hover {
+  color: #062b1a;
+}
+
+html[data-theme="dark"] body .categories-panel .category span b {
+  color: var(--ag-ink);
+}
+
+/* ---------- Notification panel (merchant + admin) ---------- */
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel,
+html body .notifications-dropdown {
+  width: min(400px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid var(--ag-border-strong);
+  border-radius: 20px;
+  background: var(--ag-surface);
+  color: var(--ag-ink);
+  box-shadow: 0 20px 48px rgba(11, 59, 44, 0.2);
+  font-family: Tajawal, "Plus Jakarta Sans", sans-serif;
+}
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel { max-height: min(75vh, 620px); }
+
+html body .notifications-dropdown :is(strong, p, span, button, a) { font-family: inherit; }
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-heading,
+html body .notifications-dropdown .dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 2px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ag-ink);
+}
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-title,
+html body .notifications-dropdown .dropdown-header-title { display: flex; align-items: center; gap: 8px; }
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-heading strong,
+html body .notifications-dropdown .dropdown-header-title strong { color: var(--ag-ink); font-size: 18px; font-weight: 700; }
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-pill,
+html body .notifications-dropdown .notif-count-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #d93a3a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-pill[hidden],
+html body .notifications-dropdown .notif-count-pill.empty { display: none; }
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-heading button,
+html body .notifications-dropdown .dropdown-action-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ag-primary-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+html[data-theme] body .notif-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+
+html[data-theme] body .notif-filters button {
+  padding: 5px 16px;
+  border: 1px solid var(--ag-border-strong);
+  border-radius: 999px;
+  background: var(--ag-surface);
+  color: var(--ag-ink);
+  font: 500 13px Tajawal, "Plus Jakarta Sans", sans-serif;
+  cursor: pointer;
+}
+
+html[data-theme] body .notif-filters button.is-active {
+  border-color: transparent;
+  background: var(--ag-fill);
+  color: var(--ag-on-fill);
+}
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-list { display: grid; gap: 6px; padding: 0; }
+
+html body .notifications-dropdown .dropdown-list { display: grid; gap: 6px; padding: 0; }
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-item,
+html body .notifications-dropdown .dropdown-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ag-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-item:not(.is-read),
+html body .notifications-dropdown .dropdown-item.unread { background: var(--ag-tint-2); }
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-item:hover,
+html body .notifications-dropdown .dropdown-item:hover { border-color: var(--ag-border-strong); background: var(--ag-tint); }
+
+html body .notifications-dropdown .dropdown-item[hidden] { display: none; }
+
+html[data-theme] body .notif-icon,
+html body .notifications-dropdown .dropdown-item-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--ag-tint);
+  color: var(--ag-primary-text);
+}
+
+html[data-theme] body .notif-icon--product,
+html body .notifications-dropdown .dropdown-item-icon:is(.amber, .gold) { background: #faeeda; color: #7a4d05; }
+
+html[data-theme="dark"] body .notif-icon--product,
+html[data-theme="dark"] body .notifications-dropdown .dropdown-item-icon:is(.amber, .gold) { background: #3b2d10; color: #f5c76a; }
+
+html body :is(.notif-icon, .dropdown-item-icon) svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+html body .notif-body,
+html body .notifications-dropdown .dropdown-item-content { flex: 1; min-width: 0; display: block; }
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-item strong,
+html body .notifications-dropdown .dropdown-item strong { display: block; color: var(--ag-ink); font-size: 15px; font-weight: 700; line-height: 1.4; }
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-item.is-read strong,
+html body .notifications-dropdown .dropdown-item:not(.unread) strong { font-weight: 500; }
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-item small,
+html body .notifications-dropdown .dropdown-item p { display: block; margin: 2px 0 0; color: var(--ag-ink-2); font-size: 13px; line-height: 1.5; }
+
+html body .notif-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+html body .notif-ref,
+html body .notifications-dropdown .dropdown-item-time { color: var(--ag-ink-3); font-size: 12px; direction: ltr; }
+
+html body .notif-action { color: var(--ag-primary-text); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+html[data-theme] body.merchant-sidebar-mode .merchant-notification-panel .merchant-notification-empty { padding: 24px 12px; color: var(--ag-ink-2); font-size: 14px; }
+
+html body .notifications-dropdown .dropdown-footer { padding: 10px 0 0; border: 0; background: transparent; text-align: center; }
+html body .notifications-dropdown .dropdown-footer a { color: var(--ag-primary-text); font-size: 13px; font-weight: 700; }
+
+html body .notifications-dropdown .unread-dot { display: none; }
+html body .notifications-dropdown .dropdown-list { max-height: min(60vh, 500px); overflow-y: auto; }

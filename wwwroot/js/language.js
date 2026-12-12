@@ -2955,6 +2955,31 @@
     "Visa, Mastercard and Google Pay. Secure payment by Stripe.": "فيزا وماستركارد وGoogle Pay. دفع آمن عبر Stripe.",
     "Redirecting to PayPal…": "جارٍ تحويلك إلى PayPal…",
     "You'll approve the payment on PayPal's secure page.": "ستوافق على الدفع من صفحة PayPal الآمنة.",
+    "What will you": "ماذا ستزرع",
+    "grow?": "اليوم؟",
+    "All plants →": "كل النباتات ←",
+    "Featured": "نباتات",
+    "Plants": "النباتات",
+    "View all plants": "عرض كل النباتات",
+    "From living rooms to workspaces, make every corner bloom with life. Discover carefully nurtured plants tailored for any environment with intelligent plant-care support.": "من غرف المعيشة إلى أماكن العمل، اجعل كل زاوية تنبض بالحياة. اكتشف نباتات معتنى بها تناسب أي مكان، مع دعم ذكي للعناية بها.",
+    "Agrismart AI Assistant": "مساعد Agrismart الذكي",
+    "Your plant is talking.": "نبتتك تتكلم.",
+    "We translate.": "ونحن نترجم.",
+    "Describe a symptom and get likely causes, what to check next, and products from the shop that help. In English or Arabic.": "صف العَرَض لتحصل على الأسباب المحتملة، وما يجب فحصه، ومنتجات من المتجر تساعدك. بالعربية أو الإنجليزية.",
+    "Ask the assistant": "اسأل المساعد",
+    "Plant doctor": "طبيب النباتات",
+    "My Monstera's leaf edges are turning yellow": "أطراف أوراق المونستيرا عندي تصفرّ",
+    "That is usually overwatering or poor drainage. Does the soil stay wet for over a week?": "غالباً السبب كثرة الري أو ضعف التصريف. هل تبقى التربة رطبة أكثر من أسبوع؟",
+    "Customer favourites": "المفضلة لدى العملاء",
+    "Best sellers": "الأكثر مبيعاً",
+    "this week": "هذا الأسبوع",
+    "Partner nurseries": "مشاتلنا الشريكة",
+    "Straight from the greenhouse": "من البيت الزجاجي",
+    "to your door.": "إلى بابك.",
+    "Find nurseries near me": "ابحث عن مشاتل قربي",
+    "Plant care tips": "نصائح العناية",
+    "& deals": "والعروض",
+    "100% Organic & Healthy": "عضوي وصحي 100%",
     "Find an order": "ابحث عن طلب",
     "Find products": "ابحث عن منتجات",
     "Nearby options": "خيارات قريبة",
@@ -3677,6 +3702,9 @@
 
   function translateTextNode(node, lang) {
     if (!node || node.nodeType !== Node.TEXT_NODE || !node.nodeValue.trim())
+      return;
+    // Script and style text is code: rewriting its whitespace breaks `//` comments.
+    if (node.parentNode?.nodeName === "SCRIPT" || node.parentNode?.nodeName === "STYLE")
       return;
     let state = textStates.get(node);
     const value = node.nodeValue;

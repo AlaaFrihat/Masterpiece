@@ -1,0 +1,377 @@
+/* ==========================================================================
+   Redesign skin for the customer pages. Look only: no layout logic, no hooks.
+   Loaded after agrismart-ds.css (tokens).
+   ========================================================================== */
+
+/* ---------- 1. Point every page's own colour variables at the new tokens ---------- */
+html[data-theme] {
+  --green: var(--ag-primary);
+  --green-dk: var(--ag-primary-hover);
+  --green-dark: var(--ag-primary-hover);
+  --green-lt: var(--ag-tint);
+  --cream: var(--ag-bg);
+  --card-bg: var(--ag-surface);
+  --cart-green: var(--ag-primary-text);
+  --cart-line: var(--ag-border);
+  --stores-primary: var(--ag-primary);
+  --stores-primary-dark: var(--ag-primary-text);
+  --stores-surface: var(--ag-surface);
+  --stores-surface-alt: var(--ag-tint-2);
+  --stores-border: var(--ag-border);
+  --stores-text: var(--ag-ink);
+  --stores-text-muted: var(--ag-ink-2);
+  --stores-radius: 28px;
+}
+
+html[data-theme] .about-page {
+  --ab-ink: var(--ag-ink);
+  --ab-muted: var(--ag-ink-2);
+  --ab-line: var(--ag-border);
+  --ab-card: var(--ag-surface);
+  --ab-soft: var(--ag-tint-2);
+  --ab-pale: var(--ag-tint);
+  --ab-green: var(--ag-primary);
+  --ab-on-pale: var(--ag-primary-text);
+}
+
+html[data-theme] .nearby-page {
+  --nearby-green: var(--ag-primary);
+  --nearby-dark: var(--ag-ink);
+  --nearby-muted: var(--ag-ink-2);
+  --nearby-line: var(--ag-border);
+  --nearby-pale: var(--ag-tint-2);
+}
+
+html[data-theme] body.antialiased {
+  --ac-card: var(--ag-surface);
+  --ac-line: var(--ag-border);
+  --ac-ink: var(--ag-ink);
+  --ac-muted: var(--ag-ink-2);
+  --ac-pale: var(--ag-tint);
+  --ac-pale-ink: var(--ag-primary-text);
+  --ac-green: var(--ag-primary);
+  --ac-field: var(--ag-surface);
+}
+
+html[data-theme] .catalog-section,
+html[data-theme] .page-hero,
+html[data-theme] body {
+  --ink: var(--ag-ink);
+  --muted: var(--ag-ink-2);
+  --line: var(--ag-border);
+  --soft: var(--ag-tint-2);
+}
+
+/* ---------- 2. Page background and type ---------- */
+html[data-theme] body:not(.merchant-sidebar-mode) {
+  background-color: var(--ag-bg);
+  color: var(--ag-ink);
+  font-family: var(--ag-font);
+}
+
+html[dir="rtl"][data-theme] body:not(.merchant-sidebar-mode) {
+  font-family: Cairo, sans-serif;
+}
+
+html[data-theme] body h1,
+html[data-theme] body h2,
+html[data-theme] body h3 {
+  font-family: inherit;
+  letter-spacing: -0.02em;
+}
+
+html[dir="rtl"][data-theme] body h1,
+html[dir="rtl"][data-theme] body h2,
+html[dir="rtl"][data-theme] body h3 {
+  letter-spacing: 0;
+}
+
+/* ---------- 3. Catalog banners: rounded dark-green band ---------- */
+html[data-theme] body .breadcrumb-hero,
+html[data-theme] body .page-hero,
+html[data-theme] body .stores-hero,
+html[data-theme] body .nearby-hero {
+  box-sizing: border-box;
+  width: min(1200px, calc(100% - 36px));
+  margin: 18px auto 24px;
+  border: 0;
+  border-radius: 36px;
+  overflow: hidden;
+  background: var(--ag-green-900);
+  color: #fff;
+}
+
+html[data-theme] body .breadcrumb-hero.botanical-bg::before,
+html[data-theme] body .breadcrumb-hero.botanical-bg::after {
+  opacity: 0.12;
+}
+
+html[data-theme] body :is(.breadcrumb-hero, .page-hero, .stores-hero, .nearby-hero)
+  :is(h1, h2, .breadcrumb-hero__title, .stores-hero__title) {
+  color: #fff;
+  font-weight: 800;
+}
+
+html[data-theme] body :is(.breadcrumb-hero, .page-hero, .stores-hero, .nearby-hero)
+  :is(p, .stores-hero__desc, .breadcrumb-nav, .breadcrumb-nav span, .breadcrumb-nav a, .breadcrumb-item, .breadcrumb-item a, .breadcrumb-item::before, .nearby-breadcrumb, .nearby-breadcrumb a, .nearby-breadcrumb span) {
+  color: #cde7da;
+}
+
+html[data-theme] body :is(.breadcrumb-hero, .page-hero, .stores-hero, .nearby-hero)
+  :is(.eyebrow, .nearby-eyebrow) {
+  color: #a7f3b5;
+}
+
+html[data-theme] body .stores-hero__badge,
+html[data-theme] body .stores-hero__stat-pill,
+html[data-theme] body .nearby-live {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+html[data-theme] body .stores-hero__stat-pill * {
+  color: #fff;
+}
+
+/* Other page titles sit on the mint background */
+html[data-theme] body .cart-title-band,
+html[data-theme] body .track-title-band,
+html[data-theme] body .contact-title-band,
+html[data-theme] body .subtle-botanical-bg {
+  background-color: var(--ag-bg);
+  border-color: var(--ag-border);
+  color: var(--ag-ink);
+}
+
+html[data-theme] body :is(.cart-title-band, .track-title-band, .contact-title-band) h1 {
+  color: var(--ag-ink);
+  font-weight: 800;
+}
+
+/* ---------- 4. Cards and panels ---------- */
+html[data-theme] body :is(
+  .shop-card, .filter-sidebar__inner, .filters-panel, .cart-panel, .payment-summary,
+  .account-sidebar, .account-panel, .contact-panel, .contact-quick-card, .contact-hours-panel,
+  .contact-location-panel, .store-card, .nearby-controls, .nearby-map-card, .nearby-results,
+  .ai-chat-card, .ai-panel, .review-display-card, .track-card
+) {
+  border: 1px solid var(--ag-border);
+  border-radius: 28px;
+  background-color: var(--ag-surface);
+  color: var(--ag-ink);
+}
+
+html[data-theme] body .shop-card {
+  overflow: hidden;
+  box-shadow: none;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+html[data-theme] body .shop-card:hover {
+  box-shadow: 0 16px 36px var(--ag-shadow);
+}
+
+html[data-theme] body :is(.shop-card__img-wrap, .shop-card__img, .catalog-section .card-img-top) {
+  background-color: var(--ag-tint-3);
+}
+
+html[data-theme] body :is(.shop-card__title, .shop-card__name) {
+  color: var(--ag-ink);
+  font-weight: 800;
+}
+
+html[data-theme] body :is(.shop-card__price, .price) {
+  color: var(--ag-primary-text);
+  font-weight: 800;
+}
+
+html[data-theme] body .catalog-section .card {
+  border: 1px solid var(--ag-border);
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--ag-surface);
+  color: var(--ag-ink);
+  box-shadow: none;
+}
+
+html[data-theme] body .catalog-section .card:hover {
+  box-shadow: 0 16px 36px var(--ag-shadow);
+}
+
+/* ---------- 5. Buttons, pills and fields ---------- */
+html[data-theme] body :is(
+  .track-primary-button, .account-primary-button, .contact-button--primary, .contact-submit,
+  .payment-place-order, .ai-primary, .btn-visit-store, .ab-btn--primary, .catalog-section .btn-success,
+  .cart-layout button[type="submit"]
+) {
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--ag-primary);
+  color: var(--ag-on-primary);
+  font-weight: 700;
+}
+
+html[data-theme] body :is(
+  .track-secondary-button, .account-secondary-button, .contact-button--soft, .ab-btn--quiet,
+  .btn-store-sub, .sort-bar__select, .form-select, .stores-select
+) {
+  border: 1.5px solid var(--ag-border-strong);
+  border-radius: 999px;
+  background-color: var(--ag-surface);
+  color: var(--ag-ink);
+}
+
+html[data-theme] body :is(.shop-dept-pill, .stores-chip, .nearby-chip, .ai-chip, .review-tag, .account-tab) {
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+html[data-theme] body .shop-departments-bar {
+  background: transparent;
+  border: 0;
+}
+
+html[data-theme] body .shop-dept-pill {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-surface);
+  color: var(--ag-ink);
+}
+
+html[data-theme] body :is(.shop-dept-pill.active, .stores-chip.is-active, .nearby-chip.is-selected, .ai-chip.is-selected, .review-tag.is-selected) {
+  border-color: transparent;
+  background: var(--ag-fill);
+  color: var(--ag-on-fill);
+}
+
+html[data-theme] body .account-tab.is-active {
+  background: var(--ag-tint);
+  color: var(--ag-primary-text);
+}
+
+html[data-theme] body :is(
+  input[type="text"], input[type="email"], input[type="tel"], input[type="password"],
+  input[type="search"], input[type="number"], textarea, select
+):not(.form-select, .sort-bar__select, .stores-select, #floatingShopSearchInput, .newsletter__input) {
+  border-radius: 16px;
+  border-color: var(--ag-border-strong);
+}
+
+html[data-theme] body :is(.payment-method-card) {
+  border: 2px solid var(--ag-border);
+  border-radius: 20px;
+  background: var(--ag-surface);
+  color: var(--ag-ink);
+}
+
+html[data-theme] body .payment-method-card.is-selected {
+  border-color: var(--ag-primary);
+  background: var(--ag-tint);
+}
+
+/* ---------- 6. Utility-class pages (cart, checkout, product, account) ---------- */
+html[data-theme] body main .bg-white {
+  border-color: var(--ag-border);
+}
+
+html[data-theme] body main :is(.rounded-xl, .rounded-2xl).bg-white {
+  border-radius: 28px;
+}
+
+html[data-theme] body main :is(a, button).rounded-lg,
+html[data-theme] body main :is(a, button).rounded-md {
+  border-radius: 999px;
+}
+
+html[data-theme] body main input.rounded-lg,
+html[data-theme] body main input.rounded-md {
+  border-radius: 16px;
+}
+
+/* ---------- 7. About ---------- */
+html[data-theme] body .ab-btn {
+  border-radius: 999px;
+}
+
+html[data-theme] body .ab-hero__photo img {
+  border-radius: 36px;
+}
+
+html[data-theme] body :is(.ab-values, .ab-audience, .ab-journey) article,
+html[data-theme] body .ab-steps li {
+  border-radius: 24px;
+}
+
+@media (max-width: 560px) {
+  html[data-theme] body .breadcrumb-hero,
+  html[data-theme] body .page-hero,
+  html[data-theme] body .stores-hero,
+  html[data-theme] body .nearby-hero {
+    width: calc(100% - 24px);
+    border-radius: 24px;
+  }
+}
+
+/* ---------- 8. Small fixes found while checking each page ---------- */
+/* Orange accents -> brand greens (product options, Buy Now, cart table head) */
+html[data-theme] { --cart-amber: var(--ag-fill); }
+html[data-theme] body .cart-table-head { background: var(--ag-tint); color: var(--ag-ink); }
+html[data-theme] body .cart-table-head * { color: var(--ag-ink); }
+html[data-theme] body main :is(.bg-\[\#f59e0b\], .bg-\[\#d97706\]),
+html[data-theme] body :is(.bg-\[\#f59e0b\], .bg-\[\#d97706\]):is(button, a) {
+  border-color: transparent;
+  background-color: var(--ag-fill);
+  color: var(--ag-on-fill);
+}
+
+/* Payment method: title above its hint */
+html[data-theme] body .payment-method-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* "Sort by" label inside the dark banner */
+html[data-theme] body .page-hero .form-label { color: #cde7da; }
+
+html[data-theme] body .sort-bar__filter-chip {
+  border: 1px solid var(--ag-border-strong);
+  border-radius: 999px;
+  background: var(--ag-surface);
+  color: var(--ag-ink);
+}
+
+/* Shop filter card: breathing room inside the rounded border, one flat surface */
+html[data-theme] body .filter-sidebar__inner { padding: 22px 20px; }
+html[data-theme] body .filter-sidebar__inner .filter-group { background-color: transparent; }
+
+/* Banners line up with the content underneath them */
+html[data-theme] body .nearby-hero {
+  width: min(1440px, calc(100% - 48px));
+  padding-inline: 0;
+}
+
+html[data-theme] body .stores-shell .stores-hero {
+  width: 100%;
+  margin-inline: 0;
+}
+
+@media (max-width: 980px) {
+  html[data-theme] body .nearby-hero { width: min(100% - 32px, 760px); }
+}
+
+/* Pots / Seeds banner follows the 1320px catalog container */
+html[data-theme] body .page-hero { width: min(1296px, calc(100% - 24px)); }
+html[data-theme] body .page-hero > [class*="container"] { padding-inline: 28px; }
+
+/* Hover states that turned unreadable in dark mode */
+html[data-theme="dark"] body .catalog-section .add-cart-button:hover {
+  background: #86efac;
+  border-color: #86efac;
+  color: #062b1a;
+}
+
+html[data-theme="dark"] body .contact-quick-card:hover .contact-card-link,
+html[data-theme="dark"] body a.contact-card-link:hover {
+  color: var(--ag-primary-text);
+}
