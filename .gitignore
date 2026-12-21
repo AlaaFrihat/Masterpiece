@@ -1,0 +1,25 @@
+## Build output
+bin/
+obj/
+publish/
+*.user
+*.suo
+
+## Visual Studio / VS Code
+.vs/
+.vscode/
+*.rsuser
+*.userosscache
+*.sln.docstates
+
+## Secrets and local settings
+appsettings.*.local.json
+secrets.json
+.env
+
+## Local-only documents (internal notes, not for GitHub)
+docs/project-analysis.md
+
+## OS files
+Thumbs.db
+.DS_Store
