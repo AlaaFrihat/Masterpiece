@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="~/css/footer.css" />
     <link rel="stylesheet" href="~/css/footer-v2.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme.css" />
-    <link rel="stylesheet" href="~/css/nearby-stores.css" />
+    <link rel="stylesheet" href="~/css/nearby-stores.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-ds.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-pages.css" asp-append-version="true" />
   </head>
@@ -271,51 +271,35 @@
     </nav>
 
     <main>
-      <section class="nearby-hero">
-        <div class="nearby-shell">
-          <nav class="nearby-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Home</a><span>/</span
-            ><span>Nearby Stores &amp; Nurseries</span>
-          </nav>
-          <div class="nearby-hero-row">
-            <div>
-              <p class="nearby-eyebrow">YOUR LOCAL GROWING COMMUNITY</p>
-              <h1>Find a nursery near you</h1>
-              <p>
-                Explore real nurseries and garden suppliers on the map, then
-                plan a visit with directions.
-              </p>
-              <a
-                href="/Home/Stores"
-                style="
-                  color: #ffffff;
-                  background: rgba(255, 255, 255, 0.2);
-                  padding: 0.4rem 0.85rem;
-                  border-radius: 999px;
-                  text-decoration: none;
-                  font-weight: 600;
-                  font-size: 0.85rem;
-                  margin-top: 0.5rem;
-                  display: inline-block;
-                "
-                >🏬 Browse Partner Nurseries Online Catalog →</a
-              >
-            </div>
-            <div class="nearby-live">
-              <span></span> Store details from OpenStreetMap
-            </div>
-          </div>
+      <section class="nb-top nearby-shell">
+        <h1>Where is the nearest nursery?</h1>
+        <p class="nb-lead">Real nurseries and garden suppliers, sorted by distance.</p>
+        <button type="button" id="findNearest" class="nb-find"><span aria-hidden="true">📍</span> <span>Find the nearest to me</span></button>
+        <p class="nb-msg" id="findMessage" role="status"></p>
+        <div class="nb-cities" aria-label="Or pick a city">
+          <span>Or pick a city:</span>
+          <button type="button" data-area="amman" class="is-active">Amman</button>
+          <button type="button" data-area="abdoun">Abdoun</button>
+          <button type="button" data-area="sweifieh">Sweifieh</button>
+          <button type="button" data-area="zarqa">Zarqa</button>
+          <button type="button" data-area="irbid">Irbid</button>
+          <button type="button" data-area="salt">As-Salt</button>
+          <button type="button" data-area="madaba">Madaba</button>
+          <button type="button" data-area="aqaba">Aqaba</button>
         </div>
-      </section>
-
-      <section
-        class="nearby-shell nearby-workspace"
-        aria-label="Find nearby agricultural stores"
-      >
-        <div class="nearby-controls">
-          <div class="nearby-control-top">
-            <label class="nearby-city-label" for="nearbyCity"
-              >Search area
+        <details class="nb-more">
+          <summary>More search options</summary>
+          <form id="storeSearchForm" class="nb-search">
+            <label class="visually-hidden" for="storeSearch">Search by store name or service</label>
+            <input id="storeSearch" type="search" placeholder="Search by store name or service" />
+            <button type="submit">Search</button>
+          </form>
+          <div class="nb-filters">
+            <button class="nearby-chip is-selected" type="button" data-kind="all">All stores</button>
+            <button class="nearby-chip" type="button" data-kind="nursery">Nurseries</button>
+            <button class="nearby-chip" type="button" data-kind="garden">Garden centres</button>
+            <button class="nearby-chip" type="button" data-kind="supplies">Agricultural supplies</button>
+            <label>City
               <select id="nearbyCity">
                 <option value="amman">Amman</option>
                 <option value="zarqa">Zarqa</option>
@@ -325,106 +309,38 @@
                 <option value="aqaba">Aqaba</option>
               </select>
             </label>
-            <form id="storeSearchForm" class="nearby-search">
-              <label class="visually-hidden" for="storeSearch"
-                >Search by store name or service</label
-              ><span aria-hidden="true">⌕</span
-              ><input
-                id="storeSearch"
-                type="search"
-                placeholder="Search nurseries, garden centres, or supplies..."
-              /><button type="submit">Search area</button>
-            </form>
-          </div>
-          <div class="nearby-filter-row">
-            <span>FILTER:</span
-            ><button
-              class="nearby-chip is-selected"
-              type="button"
-              data-kind="all"
-            >
-              All stores</button
-            ><button class="nearby-chip" type="button" data-kind="nursery">
-              Nurseries</button
-            ><button class="nearby-chip" type="button" data-kind="garden">
-              Garden centres</button
-            ><button class="nearby-chip" type="button" data-kind="supplies">
-              Agricultural supplies</button
-            ><label class="nearby-radius"
-              >Within
+            <label>Within
               <select id="nearbyRadius">
                 <option value="5">5 km</option>
                 <option value="10" selected>10 km</option>
                 <option value="25">25 km</option>
-              </select></label
-            >
+              </select>
+            </label>
           </div>
-          <div class="nearby-subareas" aria-label="Popular Amman areas">
-            <span>POPULAR AREAS:</span
-            ><button type="button" data-area="amman">Amman</button
-            ><button type="button" data-area="abdoun">Abdoun</button
-            ><button type="button" data-area="rabieh">Al-Rabieh</button
-            ><button type="button" data-area="sweifieh">Sweifieh</button
-            ><span class="nearby-auth-note"
-              >Sign in to search, filter, or open directions.</span
-            >
-          </div>
-        </div>
-
-        <div class="nearby-layout">
-          <section class="nearby-map-card" aria-label="Interactive map">
-            <div class="nearby-map-toolbar">
-              <span class="map-status"
-                ><i></i><span id="mapStatus">Loading live map…</span></span
-              ><button id="refreshMap" type="button" class="map-refresh">
-                Search this map area
-              </button>
-            </div>
-            <div
-              id="nearbyMap"
-              role="application"
-              aria-label="Map of nearby nurseries and agricultural stores"
-            ></div>
-            <div class="map-footnote">
-              Pan or zoom the map to explore. Map © OpenStreetMap contributors.
-            </div>
-          </section>
-          <section class="nearby-results" aria-label="Nearby store results">
-            <div class="results-heading">
-              <div>
-                <p class="nearby-eyebrow">LOCAL DIRECTORY</p>
-                <h2>Stores &amp; nurseries</h2>
-              </div>
-              <span id="resultCount" class="result-count">Loading</span>
-            </div>
-            <p id="resultsMessage" class="results-message" aria-live="polite">
-              Loading verified map listings for Amman…
-            </p>
-            <div id="storeList" class="store-list" aria-live="polite"></div>
-            <button id="loadMoreStores" class="load-more" type="button" hidden>
-              Load more stores
-            </button>
-            <p class="osm-note">
-              Listings are contributed to OpenStreetMap and may be incomplete or
-              out of date. Please confirm hours and stock with a store before
-              travelling.
-            </p>
-          </section>
-        </div>
+        </details>
+        <p class="nb-note">Sign in to search, filter, or open directions.</p>
       </section>
 
-      <section class="nearby-help nearby-shell">
-        <span class="nearby-help-icon">✦</span>
-        <div>
-          <h2>Need help finding the right supplies?</h2>
-          <p>
-            Ask Agrismart AI for product suggestions, then use this map to find
-            local places to shop.
-          </p>
+      <section class="nearby-shell nb-results" aria-label="Nearby store results">
+        <div class="nb-results__head">
+          <h2>Closest places</h2>
+          <span id="resultCount" class="result-count">Loading</span>
         </div>
-        <a href="/Home/AiAssistant"
-          >Visit AI Assistant <span aria-hidden="true">→</span></a
-        >
+        <p id="resultsMessage" class="results-message" aria-live="polite">Loading verified map listings for Amman…</p>
+        <div id="storeList" class="store-list" aria-live="polite"></div>
+        <button id="loadMoreStores" class="load-more" type="button" hidden>Load more stores</button>
+      </section>
+
+      <section class="nearby-shell nb-map" aria-label="Interactive map">
+        <div class="nearby-map-card">
+          <div class="nearby-map-toolbar">
+            <span class="map-status"><i></i><span id="mapStatus">Loading live map…</span></span>
+            <button id="refreshMap" type="button" class="map-refresh">Search this map area</button>
+          </div>
+          <div id="nearbyMap" role="application" aria-label="Map of nearby nurseries and agricultural stores"></div>
+        </div>
+        <p class="osm-note">Listings are contributed to OpenStreetMap and may be incomplete or out of date. Please confirm hours and stock with a store before travelling.</p>
+        <p class="nb-links"><a href="/Home/Stores">Browse partner nurseries online</a> · <a href="/Home/AiAssistant">Ask the AI assistant</a></p>
       </section>
     </main>
 

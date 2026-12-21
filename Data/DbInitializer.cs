@@ -16,6 +16,39 @@ public static class DbInitializer
             "IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.OrderItems') AND name = 'product_id' AND is_nullable = 0) " +
             "ALTER TABLE dbo.OrderItems ALTER COLUMN product_id bigint NULL");
 
+        // "My plants" tables, for databases created before the feature existed.
+        context.Database.ExecuteSqlRaw(@"
+IF OBJECT_ID(N'dbo.UserPlants') IS NULL
+CREATE TABLE dbo.UserPlants (
+    user_plant_id bigint IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    user_id bigint NOT NULL REFERENCES dbo.Users(user_id),
+    product_id bigint NULL,
+    nickname nvarchar(80) NOT NULL,
+    species nvarchar(120) NOT NULL,
+    image_url nvarchar(1000) NULL,
+    water_every_days int NOT NULL,
+    last_watered_at datetime2 NULL,
+    previous_watered_at datetime2 NULL,
+    created_at datetime2 NOT NULL
+);
+IF OBJECT_ID(N'dbo.PlantPhotos') IS NULL
+CREATE TABLE dbo.PlantPhotos (
+    photo_id bigint IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    user_plant_id bigint NOT NULL REFERENCES dbo.UserPlants(user_plant_id) ON DELETE CASCADE,
+    data_url nvarchar(max) NOT NULL,
+    note nvarchar(max) NULL,
+    created_at datetime2 NOT NULL
+);
+IF COL_LENGTH(N'dbo.UserPlants', N'room') IS NULL
+ALTER TABLE dbo.UserPlants ADD room nvarchar(40) NULL;
+IF OBJECT_ID(N'dbo.PlantCareLogs') IS NULL
+CREATE TABLE dbo.PlantCareLogs (
+    care_id bigint IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    user_plant_id bigint NOT NULL REFERENCES dbo.UserPlants(user_plant_id) ON DELETE CASCADE,
+    kind nvarchar(20) NOT NULL,
+    created_at datetime2 NOT NULL
+);");
+
         // 1. Seed Roles
         if (!context.Roles.Any())
         {

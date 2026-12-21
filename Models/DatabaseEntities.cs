@@ -517,3 +517,92 @@ public class PaymentEntity
     [Column("created_at")]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
+
+[Table("UserPlants")]
+public class UserPlantEntity
+{
+    [Key]
+    [Column("user_plant_id")]
+    public long UserPlantId { get; set; }
+
+    [Column("user_id")]
+    public long UserId { get; set; }
+
+    [Column("product_id")]
+    public long? ProductId { get; set; }
+
+    [Required]
+    [MaxLength(80)]
+    [Column("nickname")]
+    public string Nickname { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(120)]
+    [Column("species")]
+    public string Species { get; set; } = string.Empty;
+
+    [MaxLength(1000)]
+    [Column("image_url")]
+    public string? ImageUrl { get; set; }
+
+    [Column("water_every_days")]
+    public int WaterEveryDays { get; set; } = 7;
+
+    [Column("last_watered_at")]
+    public DateTime? LastWateredAt { get; set; }
+
+    [Column("previous_watered_at")]
+    public DateTime? PreviousWateredAt { get; set; }
+
+    /// <summary>Where the plant lives (living room, balcony…), used to group and filter.</summary>
+    [MaxLength(40)]
+    [Column("room")]
+    public string? Room { get; set; }
+
+    [Column("created_at")]
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public List<PlantPhotoEntity> Photos { get; set; } = new();
+    public List<PlantCareEntity> CareLogs { get; set; } = new();
+}
+
+/// <summary>One thing the owner did for a plant: water, fertilize, prune or repot.</summary>
+[Table("PlantCareLogs")]
+public class PlantCareEntity
+{
+    [Key]
+    [Column("care_id")]
+    public long CareId { get; set; }
+
+    [Column("user_plant_id")]
+    public long UserPlantId { get; set; }
+
+    [Required]
+    [MaxLength(20)]
+    [Column("kind")]
+    public string Kind { get; set; } = string.Empty;
+
+    [Column("created_at")]
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+[Table("PlantPhotos")]
+public class PlantPhotoEntity
+{
+    [Key]
+    [Column("photo_id")]
+    public long PhotoId { get; set; }
+
+    [Column("user_plant_id")]
+    public long UserPlantId { get; set; }
+
+    [Required]
+    [Column("data_url")]
+    public string DataUrl { get; set; } = string.Empty;
+
+    [Column("note")]
+    public string? Note { get; set; }
+
+    [Column("created_at")]
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}

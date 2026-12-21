@@ -34,7 +34,7 @@ body {
   color: #475569;
   text-align: start;
   font: inherit;
-  font-size: 0.86rem;
+  font-size: 15px;
   cursor: pointer;
   transition:
     background 0.2s,
@@ -103,7 +103,7 @@ body {
   display: grid;
   gap: 8px;
   color: #475569;
-  font-size: 0.8rem;
+  font-size: 15px;
   font-weight: 600;
 }
 .account-form input,
@@ -116,7 +116,7 @@ body {
   background: #fff;
   color: #334155;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 15px;
   font-weight: 400;
 }
 .account-form input[readonly] {
@@ -140,7 +140,7 @@ body {
   background: #03ab1f;
   color: #fff;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -155,7 +155,7 @@ body {
   min-height: 1.2em;
   margin: -12px 0 0;
   color: #087c2b;
-  font-size: 0.82rem;
+  font-size: 15px;
 }
 .account-info-card,
 .account-order-card {
@@ -184,13 +184,13 @@ body {
 .account-info-card p {
   margin: 6px 0 10px;
   color: #64748b;
-  font-size: 0.84rem;
+  font-size: 15px;
   line-height: 1.6;
 }
 .account-info-card a,
 .account-order-card a {
   color: #07822a;
-  font-size: 0.84rem;
+  font-size: 15px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -215,7 +215,7 @@ body {
   align-items: center;
   gap: 7px;
   color: #64748b;
-  font-size: 0.78rem;
+  font-size: 14px;
 }
 .account-sort-label select {
   max-width: 165px;
@@ -225,7 +225,7 @@ body {
   background: #fff;
   color: #334155;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 14px;
 }
 .account-order-card {
   overflow: hidden;
@@ -249,12 +249,12 @@ body {
 }
 .account-order-meta-label {
   color: #5f522c;
-  font-size: 0.67rem;
+  font-size: 14px;
 }
 .account-order-meta-value {
   overflow: hidden;
   color: #1d2b1e;
-  font-size: 0.78rem;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -286,18 +286,18 @@ body {
 }
 .account-order-category {
   color: #89948a;
-  font-size: 0.68rem;
+  font-size: 14px;
 }
 .account-order-product-copy strong {
   overflow: hidden;
   color: #25332a;
-  font-size: 0.82rem;
+  font-size: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .account-order-product-price {
   color: #18231b;
-  font-size: 0.83rem;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
 .account-order-footer {
@@ -317,7 +317,7 @@ body {
 .account-order-status {
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.68rem;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -335,7 +335,7 @@ body {
 }
 .account-order-status-description {
   color: #647168;
-  font-size: 0.74rem;
+  font-size: 14px;
 }
 .account-order-actions {
   display: flex;
@@ -355,7 +355,7 @@ body {
   background: transparent;
   color: #334155;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 14px;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -402,14 +402,14 @@ body {
 .account-address-name {
   display: block;
   color: #27352b;
-  font-size: 0.86rem;
+  font-size: 15px;
   font-weight: 700;
 }
 .account-address-details,
 .account-address-company {
   margin: 5px 0 0;
   color: #78847a;
-  font-size: 0.74rem;
+  font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -427,7 +427,7 @@ body {
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 14px;
   cursor: pointer;
 }
 .account-address-edit {
@@ -464,7 +464,7 @@ body {
   background: #fff;
   color: #4b5c4f;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 15px;
   cursor: pointer;
 }
 .account-address-empty {
@@ -473,7 +473,7 @@ body {
   border: 1px dashed #cddbd0;
   border-radius: 12px;
   color: #78847a;
-  font-size: 0.82rem;
+  font-size: 15px;
 }
 .account-empty {
   padding: 28px;
@@ -583,7 +583,7 @@ body {
   display: grid;
   gap: 8px;
   color: #26352b;
-  font-size: 0.88rem;
+  font-size: 15px;
   font-weight: 600;
 }
 .account-payment-form input:not([type="checkbox"]) {
@@ -595,7 +595,7 @@ body {
   background: #fff;
   color: #26352b;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 15px;
   font-weight: 400;
 }
 .account-payment-form input:not([type="checkbox"])::placeholder {
@@ -612,7 +612,7 @@ body {
   gap: 11px;
   margin: 18px 0 22px;
   color: #26352b;
-  font-size: 0.88rem;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -630,7 +630,7 @@ body {
   border: 2px solid #9aa79d;
   border-radius: 50%;
   color: transparent;
-  font-size: 0.9rem;
+  font-size: 15px;
   font-weight: 800;
 }
 .account-payment-save input:checked + .account-payment-check {
@@ -825,7 +825,7 @@ html[dir="rtl"] .account-tab {
   .account-tab {
     min-height: 42px;
     padding: 8px 12px;
-    font-size: 0.78rem;
+    font-size: 14px;
     text-align: center;
   }
   .account-content {

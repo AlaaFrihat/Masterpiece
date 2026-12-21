@@ -101,7 +101,7 @@ button {
 .topbar {
   background: var(--green);
   color: var(--white);
-  font-size: 12px;
+  font-size: 14px;
   padding: 8px 16px;
   transition: var(--transition);
 }
@@ -132,7 +132,7 @@ button {
   display: flex;
   align-items: center;
   gap: 24px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   letter-spacing: 0.025em;
 }
@@ -190,7 +190,7 @@ button {
   gap: 4px;
   cursor: pointer;
   padding-left: 4px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -285,7 +285,7 @@ button {
   display: none;
   align-items: center;
   gap: 28px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--gray-600);
 }
@@ -309,7 +309,7 @@ button {
   color: var(--white) !important;
   padding: 4px 16px;
   border-radius: var(--radius-full);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   box-shadow: var(--shadow-sm);
   transition: var(--transition);
@@ -365,7 +365,7 @@ button {
 }
 
 .breadcrumb-nav {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--gray-500);
   font-weight: 500;
 }
@@ -433,7 +433,7 @@ button {
 }
 
 .filter-group__title {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--gray-900);
   text-transform: uppercase;
@@ -445,7 +445,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--gray-600);
 }
 
@@ -499,7 +499,7 @@ button {
 .price-range__labels {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--gray-600);
   font-weight: 500;
   margin-bottom: 6px;
@@ -611,7 +611,7 @@ button {
   background: var(--white);
   color: var(--gray-700);
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 .sort-bar__filter-chip:hover {
@@ -635,7 +635,7 @@ button {
   border-radius: 999px;
   background: #26352b;
   color: #fff;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
 }
 .filter-sidebar__heading {
@@ -649,7 +649,7 @@ button {
   border: 0;
   background: transparent;
   color: var(--green);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -668,7 +668,7 @@ button {
 .review-stars {
   display: flex;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .review-stars__checkbox {
@@ -701,7 +701,7 @@ button {
 .review-stars__label {
   color: var(--gray-500);
   margin-left: 4px;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 /* ─── Product Catalog Grid ──────────────────────────────── */
@@ -715,7 +715,7 @@ button {
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-start;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--gray-500);
   margin-bottom: 24px;
   padding-bottom: 8px;
@@ -761,7 +761,7 @@ button {
   background: var(--white);
   border: 1px solid var(--gray-200);
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 14px;
   padding: 4px 28px 4px 12px;
   cursor: pointer;
   font-family: var(--font-sans);
@@ -835,7 +835,7 @@ button {
   left: 8px;
   background: rgba(100, 116, 139, 0.8);
   color: var(--white);
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 500;
   padding: 2px 8px;
   border-radius: var(--radius-full);
@@ -874,14 +874,14 @@ button {
 
 .shop-card__name {
   font-weight: 700;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--gray-900);
 }
 
 .shop-card__meta {
   display: flex;
   align-items: center;
-  font-size: 10px;
+  font-size: 14px;
   color: var(--gray-500);
   margin-bottom: 8px;
   gap: 4px;
@@ -912,19 +912,19 @@ button {
   background: #fef2f2;
   color: var(--red);
   font-weight: 700;
-  font-size: 10px;
+  font-size: 14px;
   padding: 2px 4px;
   border-radius: 4px;
 }
 
 .shop-card__price {
   font-weight: 700;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--gray-900);
 }
 
 .shop-card__old-price {
-  font-size: 10px;
+  font-size: 14px;
   color: var(--gray-400);
   text-decoration: line-through;
 }
@@ -936,7 +936,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--gray-600);
 }
 
@@ -1067,7 +1067,7 @@ button {
 }
 
 .testimonial-frame__text {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--gray-600);
   line-height: 1.625;
   font-style: italic;
@@ -1076,7 +1076,7 @@ button {
 
 @media (min-width: 768px) {
   .testimonial-frame__text {
-    font-size: 14px;
+    font-size: 15px;
   }
 }
 
@@ -1102,7 +1102,7 @@ button {
 }
 
 .testimonial-frame__author-name {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--gray-800);
 }
@@ -1193,14 +1193,14 @@ button {
 }
 
 .value-card__title {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.25;
   margin-bottom: 4px;
 }
 
 .value-card__desc {
-  font-size: 10px;
+  font-size: 14px;
   color: #e5e7eb;
   margin-bottom: 12px;
   opacity: 0.9;
@@ -1211,7 +1211,7 @@ button {
   align-self: flex-start;
   background: var(--white);
   color: var(--gray-900);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   padding: 4px 12px;
   border-radius: 4px;
@@ -1241,7 +1241,7 @@ button {
 }
 
 .instagram-section__label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--gray-400);
   text-transform: uppercase;
@@ -1339,7 +1339,7 @@ button {
 }
 
 .categories-section__label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--gray-400);
 }
@@ -1363,7 +1363,7 @@ button {
 }
 
 .categories-section__subtitle {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--gray-800);
   text-transform: uppercase;
@@ -1379,7 +1379,7 @@ button {
   background: #fbbf24;
   color: #0f172a;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 14px;
   padding: 8px 16px;
   border-radius: 8px;
   transition: var(--transition);
@@ -1453,7 +1453,7 @@ button {
 }
 
 .category-card__label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--white);
   line-height: 1.25;
@@ -1463,7 +1463,7 @@ button {
 .shop-footer {
   border-top: 1px solid var(--gray-100);
   padding-top: 56px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--gray-500);
 }
 
@@ -1519,7 +1519,7 @@ button {
 }
 
 .shop-footer__desc {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.625;
   color: var(--gray-500);
 }
@@ -1547,13 +1547,13 @@ button {
 
 .shop-footer__social-x {
   font-weight: 700;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .shop-footer__heading {
   font-weight: 700;
   color: var(--gray-800);
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 12px;
 }
 
@@ -1561,7 +1561,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .shop-footer__links a {
@@ -1581,7 +1581,7 @@ button {
   padding: 12px 0;
   text-align: center;
   color: rgba(255, 255, 255, 0.9);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 /* ─── Scrollbar ─────────────────────────────────────────── */
@@ -1673,7 +1673,7 @@ button {
 }
 .cart-empty__text {
   color: var(--gray-600);
-  font-size: 0.92rem;
+  font-size: 15px;
   line-height: 1.6;
 }
 .cart-item {
@@ -1708,7 +1708,7 @@ button {
   text-overflow: ellipsis;
 }
 .cart-item__price {
-  font-size: 0.92rem;
+  font-size: 15px;
   color: #15803d !important;
   font-weight: 700;
   margin-top: 4px;
@@ -1727,7 +1727,7 @@ button {
   color: #1e293b;
   border: 1px solid #cbd5e1;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1764,7 +1764,7 @@ button {
   padding: 6px 14px;
   background-color: #00a63e;
   color: #ffffff !important;
-  font-size: 0.82rem;
+  font-size: 15px;
   font-weight: 600;
   border: none;
   border-radius: 20px;
@@ -1806,7 +1806,7 @@ button {
   padding: 14px 20px;
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  font-size: 0.92rem;
+  font-size: 15px;
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -1837,7 +1837,7 @@ button {
   border-radius: 8px;
   background: #f2faf4;
   color: #168a3e;
-  font-size: 0.78rem;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   transition:

@@ -49,7 +49,7 @@
                 <div class="app-phone__product-photo"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYAawGrGqAPn8W_QBX71xI7sxzGQO65vsyPbVX_UzKhkIHUyLULu7sq5xiS0X-4bSmFgqVQZwLij3q44MKw3_etTLaSDnjbd1RzzmYOJxCWBiKaET-9igevEVol-rKfDGJsePTA-X4rBn9sn8PG8R13fngg11H8qZeA3m8AvKtVh-2VqadUs5eNaJW1gvrIK8eE7ntKr0pyi018Tee4c4nL_jL6Iot48X8dIZvQrKUoOFGOm3n1fsP" alt="Peace lily plant"></div>
                 <div class="app-phone__section-title"><b>Peace Lily</b><span>♡ Save</span></div>
                 <div class="app-phone__rating">★★★★★ &nbsp; 4.8 (128 reviews)</div>
-                <div style="margin-top:6px;color:#07823e;font-weight:800;font-size:12px">$18.50</div>
+                <div style="margin-top:6px;color:#07823e;font-weight:800;font-size:14px">$18.50</div>
                 <div class="app-phone__care"><b>Plant care at a glance</b>Bright, indirect light<br>Water when the top soil feels dry<br>Great for living rooms &amp; bedrooms</div>
                 <div class="app-phone__categories" style="margin-top:8px"><span class="app-phone__category is-active">Overview</span><span class="app-phone__category">Care guide</span><span class="app-phone__category">Reviews</span></div>
                 <span class="app-phone__button">Add to Cart　＋</span>

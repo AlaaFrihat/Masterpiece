@@ -72,13 +72,13 @@ html[data-theme="dark"] body.antialiased {
 .account-user__text strong {
   overflow: hidden;
   color: var(--ac-ink);
-  font-size: 0.92rem;
+  font-size: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .account-user__text span {
   color: var(--ac-muted);
-  font-size: 0.75rem;
+  font-size: 14px;
 }
 .account-nav {
   display: grid;
@@ -95,7 +95,7 @@ html[data-theme="dark"] body.antialiased {
   border-radius: 10px;
   background: transparent;
   color: var(--ac-muted);
-  font-size: 0.88rem;
+  font-size: 15px;
   font-weight: 500;
 }
 .account-tab__icon {
@@ -214,7 +214,7 @@ html[data-theme="dark"] .account-content {
   background: transparent;
   color: var(--ac-ink);
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -229,7 +229,7 @@ html[data-theme="dark"] .account-content {
 .account-hint {
   margin: 6px 0 0;
   color: var(--ac-muted);
-  font-size: 0.78rem;
+  font-size: 14px;
 }
 .account-form input,
 .account-form select {
@@ -306,7 +306,7 @@ html[data-theme="dark"] .account-actions .account-primary-button {
     width: auto;
     min-height: 40px;
     padding: 8px 14px;
-    font-size: 0.82rem;
+    font-size: 15px;
     white-space: nowrap;
     text-align: start;
   }

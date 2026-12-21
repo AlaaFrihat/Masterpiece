@@ -57,6 +57,7 @@
     <link rel="stylesheet" href="~/css/my-account-v2.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-ds.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-pages.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/my-account-redesign.css" asp-append-version="true" />
   </head>
   <body
     class="antialiased selection:bg-brand-500 selection:text-white"
@@ -177,7 +178,7 @@
     </section>
     <!-- END: BreadcrumbHero -->
     <!-- BEGIN: MainAccountLayout -->
-    <main class="account-main max-w-7xl mx-auto px-4 sm:px-8 py-8">
+    <main class="account-main acct max-w-7xl mx-auto px-4 sm:px-8 py-8" id="acct">
       <div
         class="account-layout grid grid-cols-1 md:grid-cols-12 gap-6 items-start"
       >
@@ -191,30 +192,41 @@
               <span id="accountSideInitials">AD</span>
             </span>
             <div class="account-user__text">
-              <strong id="accountSideName">Agrismart Demo</strong>
-              <span>Customer</span>
+              <span class="account-user__hi">Hi,</span> <strong id="accountSideName">Agrismart Demo</strong>
+              <span class="account-user__level" id="acctLevelLabel">Level 1</span>
+              <span class="account-user__xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="acctXpBar"><i id="acctXpFill"></i></span>
+              <small class="account-user__xptext" id="acctXpText"></small>
             </div>
           </div>
-          <nav class="account-nav">
+          <nav class="account-nav" aria-label="My account">
             <button class="account-tab is-active" type="button" data-account-tab="profile">
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Personal Information</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>My details</span><span class="account-tab__badge" data-acct-badge="profile" hidden></span>
             </button>
             <button class="account-tab" type="button" data-account-tab="orders">
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg><span>My Orders</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg><span>My orders</span><span class="account-tab__badge" data-acct-badge="orders" hidden></span>
             </button>
             <button class="account-tab" type="button" data-account-tab="address">
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Manage Address</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Addresses</span><span class="account-tab__badge" data-acct-badge="address" hidden></span>
             </button>
             <button class="account-tab" type="button" data-account-tab="payment">
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg><span>Payment Methods</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg><span>Payment methods</span><span class="account-tab__badge" data-acct-badge="payment" hidden></span>
+            </button>
+            <button class="account-tab" type="button" data-account-tab="wishlist">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Wishlist</span><span class="account-tab__badge" data-acct-badge="wishlist" hidden></span>
             </button>
             <button class="account-tab" type="button" data-account-tab="password">
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Password and security</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Password</span><span class="account-tab__badge" data-acct-badge="password" hidden></span>
+            </button>
+            <button class="account-tab" type="button" data-account-tab="achievements">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M10 18h4"/></svg><span>Achievements</span><span class="account-tab__badge" data-acct-badge="achievements" hidden></span>
+            </button>
+            <button class="account-tab" type="button" data-account-tab="play">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13h.01"/></svg><span>Play & win</span><span class="account-tab__badge" data-acct-badge="play" hidden></span>
             </button>
           </nav>
           <div class="account-sidebar__foot">
             <button class="account-tab account-tab--logout" type="button" data-account-logout>
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg><span>Logout</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="account-tab__icon"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg><span>Log out</span>
             </button>
           </div>
         </aside>
@@ -223,7 +235,8 @@
           aria-live="polite"
         >
           <div class="account-panel" data-account-panel="profile">
-            <h2 class="account-panel-title">Personal Information</h2>
+            <h2 class="account-panel-title" tabindex="-1">My details</h2>
+            <p class="account-panel-sub">Keep your name and contact details up to date so deliveries reach you.</p>
             <form id="accountProfileForm" class="account-form">
               <div class="account-photo-row">
                 <div class="account-avatar-wrap">
@@ -291,7 +304,7 @@
           <div class="account-panel" data-account-panel="orders" hidden>
             <div class="account-orders-toolbar">
               <h2 class="account-panel-title">
-                <span>Orders</span> (<span id="accountOrderCount">0</span>)
+                <span>My orders</span> (<span id="accountOrderCount">0</span>)
               </h2>
               <a
                 class="account-order-action is-secondary"
@@ -311,7 +324,7 @@
             <div id="accountOrderDetails"></div>
           </div>
           <div class="account-panel" data-account-panel="address" hidden>
-            <h2 class="account-panel-title">Manage Address</h2>
+            <h2 class="account-panel-title" tabindex="-1">Addresses</h2>
             <div
               class="account-address-list"
               id="accountAddressList"
@@ -439,7 +452,7 @@
             </section>
           </div>
           <div class="account-panel" data-account-panel="payment" hidden>
-            <h2 class="account-panel-title">Payment Methods</h2>
+            <h2 class="account-panel-title" tabindex="-1">Payment methods</h2>
             <div
               class="account-payment-methods"
               id="accountPaymentMethods"
@@ -529,7 +542,8 @@
             </form>
           </div>
           <div class="account-panel" data-account-panel="password" hidden>
-            <h2 class="account-panel-title">Password and security</h2>
+            <h2 class="account-panel-title" tabindex="-1">Password</h2>
+            <p class="account-panel-sub">Use a strong password you do not use anywhere else.</p>
             <form
               id="accountPasswordForm"
               class="account-form account-password-form"
@@ -570,6 +584,21 @@
                 aria-live="polite"
               ></p>
             </form>
+          </div>
+          <div class="account-panel" data-account-panel="wishlist" hidden>
+            <h2 class="account-panel-title" tabindex="-1">Wishlist</h2>
+            <p class="account-panel-sub">Plants you love, saved for later.</p>
+            <div id="acctWishlist"></div>
+          </div>
+          <div class="account-panel" data-account-panel="achievements" hidden>
+            <h2 class="account-panel-title" tabindex="-1">Achievements</h2>
+            <p class="account-panel-sub">Small wins as you grow. Every badge adds points.</p>
+            <div id="acctAchievements"></div>
+          </div>
+          <div class="account-panel" data-account-panel="play" hidden>
+            <h2 class="account-panel-title" tabindex="-1">Play &amp; win</h2>
+            <p class="account-panel-sub">A quick plant quiz each day. Collect points to level up.</p>
+            <div id="acctPlay"></div>
           </div>
         </section>
       </div>
@@ -664,6 +693,7 @@
     <script src="~/js/theme.js"></script>
     <script src="~/js/language.js" asp-append-version="true"></script>
     <script src="~/js/my-account.js" asp-append-version="true"></script>
+    <script src="~/js/my-account-extra.js" asp-append-version="true"></script>
     <script src="~/js/app-promo.js"></script>
   </body>
 </html>

@@ -47,7 +47,7 @@
   min-height: 34px;
   margin: 0 0 9px;
   color: #738176;
-  font-size: 0.72rem;
+  font-size: 14px;
   line-height: 1.45;
 }
 .seed-packet {
@@ -96,7 +96,7 @@
   align-self: stretch;
   padding-top: 2px;
   color: #253a2d;
-  font-size: 0.58rem;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.09em;
 }
@@ -141,7 +141,7 @@
 }
 .seed-packet > small {
   color: #5e6b5f;
-  font-size: 0.52rem;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;
 }

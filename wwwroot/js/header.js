@@ -127,6 +127,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Mark the page the visitor is on, whatever form the link takes (route or legacy .html).
+  const sectionOf = (path) => {
+    const p = path.toLowerCase().replace(/\/$/, "");
+    if (p === "" || p.endsWith("/home/index") || p.endsWith("/index.html")) return "home";
+    if (p.includes("nearbystores") || p.endsWith("nearby-stores.html")) return "nearby";
+    if (p.includes("/shop") || p.endsWith("shop.html")) return "plants";
+    return p;
+  };
+  const here = sectionOf(location.pathname);
+  document.querySelectorAll(".nav__links, .site-nav__links").forEach((list) => {
+    if (isPortalNav(list)) return;
+    list.querySelectorAll("a[href]").forEach((a) => {
+      const on = sectionOf(new URL(a.getAttribute("href"), location.origin + "/").pathname) === here;
+      a.classList.toggle("active", on);
+      a.classList.toggle("is-active", on);
+      if (on) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+  });
+
   const floatingActions = document.createElement("div");
   floatingActions.className = "floating-shop-widget";
   if (isPortalNav()) {
@@ -329,7 +349,8 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     if (trigger) {
       event.preventDefault();
-      window.toggleMenu();
+      // A button with its own onclick already toggled the menu; a second call would close it again.
+      if (!trigger.hasAttribute("onclick")) window.toggleMenu();
       return;
     }
 
@@ -382,3 +403,10 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 });
+
+// Floating AI assistant button (skips itself on the assistant, admin and merchant pages).
+(() => {
+  const script = document.createElement("script");
+  script.src = "/js/ai-launcher.js";
+  document.head.appendChild(script);
+})();

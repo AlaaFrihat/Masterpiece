@@ -34,7 +34,7 @@
   align-items: center;
   gap: 0.5rem;
   color: var(--app-green);
-  font-size: 0.78rem;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -77,7 +77,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.72);
   color: #3d5847;
-  font-size: 0.75rem;
+  font-size: 14px;
   font-weight: 700;
 }
 .app-promo__stores {
@@ -111,10 +111,10 @@
 }
 .app-promo__store small {
   color: #c1cec5;
-  font-size: 0.58rem;
+  font-size: 14px;
 }
 .app-promo__store strong {
-  font-size: 0.82rem;
+  font-size: 15px;
 }
 .app-promo__soon {
   margin-inline-start: auto;
@@ -122,7 +122,7 @@
   border-radius: 5px;
   background: #284332;
   color: #b9edc9;
-  font-size: 0.52rem;
+  font-size: 14px;
   font-weight: 800;
 }
 .app-promo__stage {

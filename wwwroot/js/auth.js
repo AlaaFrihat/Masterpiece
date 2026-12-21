@@ -383,7 +383,7 @@
         const notice = document.createElement("p");
         notice.setAttribute("role", "status");
         notice.style.cssText =
-          "margin:0 0 1rem;padding:.85rem 1rem;border:1px solid #b7e4c7;border-radius:12px;background:#effaf2;color:#14532d;font-size:.92rem;line-height:1.55";
+          "margin:0 0 1rem;padding:.85rem 1rem;border:1px solid #b7e4c7;border-radius:12px;background:#effaf2;color:#14532d;font-size:15px;line-height:1.55";
         notice.textContent = isArabic()
           ? "تحتاج إلى تسجيل الدخول لاستخدام هذه الميزة. بعد الدخول ستعود إلى الصفحة التي كنت تتصفحها."
           : "Sign in to use this feature. After signing in, you will return to the page you were browsing.";

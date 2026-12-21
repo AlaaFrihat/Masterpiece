@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="~/css/theme.css" />
     <link rel="stylesheet" href="~/css/footer.css" />
     <link rel="stylesheet" href="~/css/footer-v2.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/stores.css" />
+    <link rel="stylesheet" href="~/css/stores.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-ds.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-pages.css" asp-append-version="true" />
   </head>
@@ -253,54 +253,10 @@
     <!-- Main Directory Shell -->
     <main class="stores-page-main">
       <div class="stores-shell">
-        <!-- Breadcrumbs -->
-        <nav
-          aria-label="Breadcrumb"
-          style="
-            font-size: 0.88rem;
-            color: var(--stores-text-muted);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-          "
-        >
-          <a href="/" style="color: inherit; text-decoration: none"
-            >Home</a
-          >
-          <span>/</span>
-          <span style="color: var(--stores-text); font-weight: 600"
-            >Partner Nurseries &amp; Stores</span
-          >
-        </nav>
-
-        <!-- ── Hero Banner ── -->
-        <section class="stores-hero">
-          <div class="stores-hero__content">
-            <div class="stores-hero__badge">
-              <span>🌱</span> Verified Botanical Network
-            </div>
-            <h1 class="stores-hero__title">
-              Explore Partner Nurseries &amp; Stores
-            </h1>
-            <p class="stores-hero__desc">
-              Browse authentic local nurseries, rare aroid collectors, and
-              agricultural suppliers across Jordan. Enter any nursery to view
-              their distinct greenhouse catalog, order online, or arrange direct
-              greenhouse pickup.
-            </p>
-            <div class="stores-hero__stats">
-              <span class="stores-hero__stat-pill"
-                >✓ 100% Horticultural Quality Inspected</span
-              >
-              <span class="stores-hero__stat-pill"
-                >🚚 Climate-Controlled Fleet Delivery</span
-              >
-              <span class="stores-hero__stat-pill"
-                >🏡 Direct Greenhouse Self-Pickup Available</span
-              >
-            </div>
-          </div>
-        </section>
+        <header class="stores-head">
+          <h1>Partner nurseries</h1>
+          <p>Order online or pick up from the nursery</p>
+        </header>
 
         <!-- ── Search & Filter Controls ── -->
         <section
@@ -309,7 +265,7 @@
         >
           <div class="stores-toolbar__top">
             <div class="stores-search-wrap">
-              <span class="stores-search-icon">🔍</span>
+              <span class="stores-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
               <input
                 type="text"
                 id="storeSearchInput"
@@ -377,7 +333,7 @@
               gap: 0.35rem;
             "
           >
-            🗺️ View Nurseries on Live Map →
+            View on map →
           </a>
         </div>
 
@@ -387,281 +343,6 @@
           id="storesGrid"
           aria-label="List of partner nurseries"
         >
-          <!-- Nursery Card 1: Al-Rawabi -->
-          <article class="store-card">
-            <div class="store-card__cover-wrap">
-              <img
-                class="store-card__cover"
-                src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=1200&amp;auto=format&amp;fit=crop&amp;q=80"
-                alt="Al-Rawabi Botanical Nursery"
-                loading="lazy"
-              />
-              <span class="store-card__verified-badge">
-                <span>✓</span> Verified Nursery
-              </span>
-            </div>
-            <div class="store-card__body">
-              <div class="store-card__avatar-row">
-                <div
-                  class="store-card__avatar"
-                  style="background: linear-gradient(135deg, #10b951, #028532)"
-                >
-                  R
-                </div>
-                <div class="store-card__rating"><span>★</span> 4.9 (148)</div>
-              </div>
-              <h2 class="store-card__title">
-                <a href="/Merchant/Store?id=rawabi">Al-Rawabi Botanical Nursery</a>
-              </h2>
-              <div class="store-card__location">
-                <span>📍</span> <span>Amman - Gardens</span>
-              </div>
-              <p class="store-card__desc">
-                Specializing in certified Mediterranean specimens, acclimated
-                rare aroids, organic seedling starters, and artisan clay pottery
-                since 2018.
-              </p>
-              <div class="store-card__tags">
-                <span class="store-card__tag">Mediterranean Flora</span>
-                <span class="store-card__tag">Acclimated Aroids</span>
-                <span class="store-card__tag">Artisan Pottery</span>
-                <span class="store-card__tag">Greenhouse Pickup</span>
-              </div>
-              <div class="store-card__metrics">
-                <div>
-                  <span class="store-card__metric-val">24+</span>
-                  <span class="store-card__metric-lbl">Plants</span>
-                </div>
-                <div>
-                  <span class="store-card__metric-val">4.9 ★</span>
-                  <span class="store-card__metric-lbl">Score</span>
-                </div>
-                <div>
-                  <span class="store-card__metric-val">1,420</span>
-                  <span class="store-card__metric-lbl">Followers</span>
-                </div>
-              </div>
-              <div class="store-card__actions">
-                <a href="/Merchant/Store?id=rawabi" class="btn-visit-store">
-                  <span>Visit Nursery Storefront →</span>
-                </a>
-                <a
-                  href="/Home/NearbyStores"
-                  class="btn-store-sub"
-                  title="View on Map"
-                >
-                  🗺️
-                </a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Nursery Card 2: Green Leaf -->
-          <article class="store-card">
-            <div class="store-card__cover-wrap">
-              <img
-                class="store-card__cover"
-                src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=1200&amp;auto=format&amp;fit=crop&amp;q=80"
-                alt="Green Leaf Exotic Nursery"
-                loading="lazy"
-              />
-              <span class="store-card__verified-badge">
-                <span>✓</span> Verified Nursery
-              </span>
-            </div>
-            <div class="store-card__body">
-              <div class="store-card__avatar-row">
-                <div
-                  class="store-card__avatar"
-                  style="background: linear-gradient(135deg, #059669, #047857)"
-                >
-                  G
-                </div>
-                <div class="store-card__rating"><span>★</span> 4.9 (96)</div>
-              </div>
-              <h2 class="store-card__title">
-                <a href="/Merchant/Store?id=greenleaf">Green Leaf Exotic Nursery</a>
-              </h2>
-              <div class="store-card__location">
-                <span>📍</span> <span>Amman - Dabouq</span>
-              </div>
-              <p class="store-card__desc">
-                Amman's prime hub for rare tropical aroids, monsteras,
-                philodendrons, and premium humidity-loving indoor foliage.
-              </p>
-              <div class="store-card__tags">
-                <span class="store-card__tag">Exotic Philodendrons</span>
-                <span class="store-card__tag">Tropical Monsteras</span>
-                <span class="store-card__tag">Hydroponics &amp; Moss</span>
-                <span class="store-card__tag">Rare Imports</span>
-              </div>
-              <div class="store-card__metrics">
-                <div>
-                  <span class="store-card__metric-val">18+</span>
-                  <span class="store-card__metric-lbl">Plants</span>
-                </div>
-                <div>
-                  <span class="store-card__metric-val">4.9 ★</span>
-                  <span class="store-card__metric-lbl">Score</span>
-                </div>
-                <div>
-                  <span class="store-card__metric-val">980</span>
-                  <span class="store-card__metric-lbl">Followers</span>
-                </div>
-              </div>
-              <div class="store-card__actions">
-                <a href="/Merchant/Store?id=greenleaf" class="btn-visit-store">
-                  <span>Visit Nursery Storefront →</span>
-                </a>
-                <a
-                  href="/Home/NearbyStores"
-                  class="btn-store-sub"
-                  title="View on Map"
-                >
-                  🗺️
-                </a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Nursery Card 3: Olive Grove -->
-          <article class="store-card">
-            <div class="store-card__cover-wrap">
-              <img
-                class="store-card__cover"
-                src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&amp;auto=format&amp;fit=crop&amp;q=80"
-                alt="Jordan Valley Olive Grove &amp; Flora"
-                loading="lazy"
-              />
-              <span class="store-card__verified-badge">
-                <span>✓</span> Verified Nursery
-              </span>
-            </div>
-            <div class="store-card__body">
-              <div class="store-card__avatar-row">
-                <div
-                  class="store-card__avatar"
-                  style="background: linear-gradient(135deg, #d97706, #b45309)"
-                >
-                  J
-                </div>
-                <div class="store-card__rating"><span>★</span> 4.8 (215)</div>
-              </div>
-              <h2 class="store-card__title">
-                <a href="/Merchant/Store?id=olivegrove"
-                  >Jordan Valley Olive Grove &amp; Flora</a
-                >
-              </h2>
-              <div class="store-card__location">
-                <span>📍</span> <span>As-Salt &amp; Jordan Valley</span>
-              </div>
-              <p class="store-card__desc">
-                Centenary Nabali olive trees, flowering bougainvillea hedges,
-                citrus trees, and rustic Jordanian clay pottery.
-              </p>
-              <div class="store-card__tags">
-                <span class="store-card__tag">Nabali Olive Trees</span>
-                <span class="store-card__tag">Flowering Bougainvillea</span>
-                <span class="store-card__tag">Citrus &amp; Fruit</span>
-                <span class="store-card__tag">Terracotta Jars</span>
-              </div>
-              <div class="store-card__metrics">
-                <div>
-                  <span class="store-card__metric-val">32+</span>
-                  <span class="store-card__metric-lbl">Plants</span>
-                </div>
-                <div>
-                  <span class="store-card__metric-val">4.8 ★</span>
-                  <span class="store-card__metric-lbl">Score</span>
-                </div>
-                <div>
-                  <span class="store-card__metric-val">1,850</span>
-                  <span class="store-card__metric-lbl">Followers</span>
-                </div>
-              </div>
-              <div class="store-card__actions">
-                <a href="/Merchant/Store?id=olivegrove" class="btn-visit-store">
-                  <span>Visit Nursery Storefront →</span>
-                </a>
-                <a
-                  href="/Home/NearbyStores"
-                  class="btn-store-sub"
-                  title="View on Map"
-                >
-                  🗺️
-                </a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Nursery Card 4: Amman Oasis -->
-          <article class="store-card">
-            <div class="store-card__cover-wrap">
-              <img
-                class="store-card__cover"
-                src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=1200&amp;auto=format&amp;fit=crop&amp;q=80"
-                alt="Amman Oasis Garden Centre"
-                loading="lazy"
-              />
-              <span class="store-card__verified-badge">
-                <span>✓</span> Verified Nursery
-              </span>
-            </div>
-            <div class="store-card__body">
-              <div class="store-card__avatar-row">
-                <div
-                  class="store-card__avatar"
-                  style="background: linear-gradient(135deg, #0284c7, #0369a1)"
-                >
-                  O
-                </div>
-                <div class="store-card__rating"><span>★</span> 4.7 (180)</div>
-              </div>
-              <h2 class="store-card__title">
-                <a href="/Merchant/Store?id=oasis">Amman Oasis Garden Centre</a>
-              </h2>
-              <div class="store-card__location">
-                <span>📍</span> <span>Amman - Airport Road</span>
-              </div>
-              <p class="store-card__desc">
-                Complete horticultural supply center: certified organic
-                vegetable seeds, Dutch peat moss, micro-irrigation kits, and
-                plant nutrition.
-              </p>
-              <div class="store-card__tags">
-                <span class="store-card__tag">Organic Vegetable Seeds</span>
-                <span class="store-card__tag">Dutch Peat Moss</span>
-                <span class="store-card__tag">Balcony Drip Systems</span>
-                <span class="store-card__tag">Soil Conditioners</span>
-              </div>
-              <div class="store-card__metrics">
-                <div>
-                  <span class="store-card__metric-val">40+</span>
-                  <span class="store-card__metric-lbl">Plants</span>
-                </div>
-                <div>
-                  <span class="store-card__metric-val">4.7 ★</span>
-                  <span class="store-card__metric-lbl">Score</span>
-                </div>
-                <div>
-                  <span class="store-card__metric-val">1,290</span>
-                  <span class="store-card__metric-lbl">Followers</span>
-                </div>
-              </div>
-              <div class="store-card__actions">
-                <a href="/Merchant/Store?id=oasis" class="btn-visit-store">
-                  <span>Visit Nursery Storefront →</span>
-                </a>
-                <a
-                  href="/Home/NearbyStores"
-                  class="btn-store-sub"
-                  title="View on Map"
-                >
-                  🗺️
-                </a>
-              </div>
-            </div>
-          </article>
         </section>
 
         <!-- ── Join as Merchant CTA ── -->
@@ -925,60 +606,14 @@
 
               return `
             <article class="store-card">
-              <div class="store-card__cover-wrap">
-                <img class="store-card__cover" src="${store.cover || ""}" alt="${storeName}" loading="lazy">
-                <span class="store-card__verified-badge">
-                  <span>✓</span> ${isArabic() ? "مشتل معتمد" : "Verified Nursery"}
-                </span>
-              </div>
-
+              <a class="store-card__cover-wrap" href="/Merchant/Store?id=${encodeURIComponent(store.id)}" tabindex="-1" aria-hidden="true">
+                <img class="store-card__cover" src="${store.cover || ""}" alt="" loading="lazy">
+              </a>
               <div class="store-card__body">
-                <div class="store-card__avatar-row">
-                  <div class="store-card__avatar" style="background:${store.avatarColor || "linear-gradient(135deg, #10b951, #028532)"};">
-                    ${store.avatar || storeName.charAt(0)}
-                  </div>
-                  <div class="store-card__rating">
-                    <span>★</span> ${store.rating || 4.9} (${store.reviewsCount || 100})
-                  </div>
-                </div>
-
-                <h2 class="store-card__title">
-                  <a href="/Merchant/Store?id=${encodeURIComponent(store.id)}">${storeName}</a>
-                </h2>
-
-                <div class="store-card__location">
-                  <span>📍</span> <span>${storeCity}</span>
-                </div>
-
-                <p class="store-card__desc">${storeTagline}</p>
-
-                <div class="store-card__tags">
-                  ${specs.map((t) => `<span class="store-card__tag">${t}</span>`).join("")}
-                </div>
-
-                <div class="store-card__metrics">
-                  <div>
-                    <span class="store-card__metric-val">${store.totalPlants || 20}+</span>
-                    <span class="store-card__metric-lbl">${isArabic() ? "نبتة متوفرة" : "Plants"}</span>
-                  </div>
-                  <div>
-                    <span class="store-card__metric-val">${store.rating || 4.9} ★</span>
-                    <span class="store-card__metric-lbl">${isArabic() ? "تقييم الجودة" : "Score"}</span>
-                  </div>
-                  <div>
-                    <span class="store-card__metric-val">${store.followers || "1k"}</span>
-                    <span class="store-card__metric-lbl">${isArabic() ? "متابع" : "Followers"}</span>
-                  </div>
-                </div>
-
-                <div class="store-card__actions">
-                  <a href="/Merchant/Store?id=${encodeURIComponent(store.id)}" class="btn-visit-store">
-                    <span>${isArabic() ? "زيارة متجر المشتل ←" : "Visit Nursery Storefront →"}</span>
-                  </a>
-                  <a href="/Home/NearbyStores" class="btn-store-sub" title="${isArabic() ? "عرض على الخريطة" : "View on Map"}">
-                    🗺️
-                  </a>
-                </div>
+                <h2 class="store-card__title"><a href="/Merchant/Store?id=${encodeURIComponent(store.id)}">${storeName}</a></h2>
+                <p class="store-card__meta"><span>${storeCity}</span><span class="store-card__rating">★ ${store.rating || 4.9} (${store.reviewsCount || 100})</span></p>
+                <p class="store-card__desc">${specs.slice(0, 2).join(" · ")}</p>
+                <a href="/Merchant/Store?id=${encodeURIComponent(store.id)}" class="btn-visit-store">${isArabic() ? "تسوّق من المشتل" : "Shop this nursery"}</a>
               </div>
             </article>
           `;

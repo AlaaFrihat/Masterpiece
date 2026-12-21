@@ -9,6 +9,7 @@
     salt: { name: "As-Salt", center: [32.0392, 35.7272], radius: 8000 },
     madaba: { name: "Madaba", center: [31.7167, 35.7939], radius: 8000 },
     aqaba: { name: "Aqaba", center: [29.5267, 35.0078], radius: 10000 },
+    me: { name: "your location", center: null, radius: 10000 },
   };
 
   const cityNamesAr = {
@@ -21,6 +22,7 @@
     salt: "السلط",
     madaba: "مأدبا",
     aqaba: "العقبة",
+    me: "موقعك",
   };
 
   const isArabic = () =>
@@ -347,7 +349,7 @@
               .map((tag) => `<span class="store-tag">${escapeHtml(tag)}</span>`)
               .join("") || tagDefault;
 
-          return `<article class="store-card" data-store-id="${escapeHtml(store.id)}"><div class="store-card__top"><div><h3>${escapeHtml(store.name)}</h3><span class="store-type">${typeLabel}</span></div><span class="store-distance">${distText}</span></div><p class="store-address">${addrText}</p><div class="store-tags">${tagsHtml}</div><p class="store-hours">${hoursText}</p><div class="store-actions"><a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${encodeURIComponent(`${map.getCenter().lat},${map.getCenter().lng}`)}%3B${encodeURIComponent(`${store.pos[0]},${store.pos[1]}`)}" target="_blank" rel="noopener" data-store-action="directions">${dirText}</a><a href="${store.osmUrl}" target="_blank" rel="noopener" data-store-action="details">${detailsText}</a></div></article>`;
+          return `<article class="store-card" data-store-id="${escapeHtml(store.id)}"><div class="store-card__top"><div><h3>${escapeHtml(store.name)}</h3><span class="store-type">${typeLabel}</span></div><span class="store-distance">${distText}</span></div><p class="store-address">${addrText}</p><div class="store-tags">${tagsHtml}</div><p class="store-hours">${hoursText}</p><div class="store-actions"><a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${encodeURIComponent((cityData.me.center || [map.getCenter().lat, map.getCenter().lng]).join(","))}%3B${encodeURIComponent(`${store.pos[0]},${store.pos[1]}`)}" target="_blank" rel="noopener" data-store-action="directions">${dirText}</a><a href="${store.osmUrl}" target="_blank" rel="noopener" data-store-action="details">${detailsText}</a></div></article>`;
         })
         .join("");
     }
@@ -413,6 +415,9 @@
     resultsMessage.textContent = isAr
       ? `جاري البحث عن المشاتل والمتاجر الزراعية في ${currentCityName}…`
       : `Looking for mapped nurseries and agricultural shops around ${area.name}…`;
+    // Clear the previous place so its distances are not mistaken for the new one.
+    countEl.textContent = "…";
+    storeList.innerHTML = `<div class="nearby-empty">${isAr ? "جاري البحث… قد يأخذ دقيقة." : "Searching… this can take a minute."}</div>`;
     try {
       allStores = await requestStores(area.center, radius * 1000);
       if (activeArea !== areaKey) return;
@@ -609,6 +614,30 @@
           : `${allStores.length} map listing${allStores.length === 1 ? "" : "s"} · ${cityData[activeArea]?.name || activeArea}`,
       );
     }
+  });
+
+  // "Find the nearest": use the visitor's position as the centre, so distances are measured from them.
+  $("#findNearest").addEventListener("click", () => {
+    if (!loggedIn()) return;
+    const message = $("#findMessage");
+    const fail = () => {
+      message.textContent = isArabic()
+        ? "ما قدرنا نحدد موقعك. اسمح بالوصول للموقع أو اختر مدينة."
+        : "We could not get your location. Allow location access or pick a city.";
+    };
+    if (!navigator.geolocation) return fail();
+    message.textContent = isArabic() ? "جاري تحديد موقعك…" : "Finding your location…";
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        message.textContent = "";
+        cityData.me.center = [coords.latitude, coords.longitude];
+        document.querySelectorAll("[data-area]").forEach((x) => x.classList.remove("is-active"));
+        pageSize = 6;
+        loadArea("me", Number($("#nearbyRadius").value), true);
+      },
+      fail,
+      { timeout: 10000 },
+    );
   });
 
   loadArea("amman", 10, false);

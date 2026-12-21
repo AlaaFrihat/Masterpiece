@@ -179,7 +179,7 @@ function updateCartUI() {
               <button onclick="changeQty('${k}',1)" ${atLimit ? 'disabled style="opacity:0.35;cursor:not-allowed;"' : ""}>+</button>
               <span class="cart-item__remove" onclick="removeItem('${k}')">🗑️</span>
             </div>
-            <div style="font-size:10px;margin-top:2px;font-weight:600;color:${atLimit ? "#dc2626" : "#64748b"};">
+            <div style="font-size:14px;margin-top:2px;font-weight:600;color:${atLimit ? "#dc2626" : "#64748b"};">
               ${atLimit ? `Limit reached (${maxStock} max)` : `Stock: ${maxStock}`}
             </div>
           </div>
@@ -292,7 +292,7 @@ function showToast(msg, type = "info") {
   }
   const toast = document.createElement("div");
   toast.textContent = msg;
-  toast.style.cssText = `background: ${type === "success" ? "#1aa349" : "#333"}; color: #fff; padding: 12px 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-family: sans-serif; font-size: 14px; opacity: 0; transform: translateY(20px); transition: all 0.3s ease;`;
+  toast.style.cssText = `background: ${type === "success" ? "#1aa349" : "#333"}; color: #fff; padding: 12px 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-family: sans-serif; font-size: 15px; opacity: 0; transform: translateY(20px); transition: all 0.3s ease;`;
   toastContainer.appendChild(toast);
 
   setTimeout(() => {

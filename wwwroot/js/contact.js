@@ -22,7 +22,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const email = (values.get("email") || "").toString().trim();
     const phone = (values.get("phone") || "").toString().trim();
     const topic = (values.get("topic") || "General Question").toString().trim();
-    const subject = (values.get("subject") || "").toString().trim();
+    const orderNumber = (values.get("orderNumber") || "").toString().trim();
+    const subject = topic === "Order and delivery" && orderNumber ? `${topic} · ${orderNumber}` : topic;
     const message = (values.get("message") || "").toString().trim();
     const attachmentFile = fileInput?.files?.[0];
     const attachmentName = attachmentFile ? attachmentFile.name : null;

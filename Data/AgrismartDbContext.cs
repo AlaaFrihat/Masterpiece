@@ -25,6 +25,9 @@ public class AgrismartDbContext : DbContext
     public DbSet<CouponEntity> Coupons => Set<CouponEntity>();
     public DbSet<CartEntity> Carts => Set<CartEntity>();
     public DbSet<CartItemEntity> CartItems => Set<CartItemEntity>();
+    public DbSet<UserPlantEntity> UserPlants => Set<UserPlantEntity>();
+    public DbSet<PlantPhotoEntity> PlantPhotos => Set<PlantPhotoEntity>();
+    public DbSet<PlantCareEntity> PlantCareLogs => Set<PlantCareEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -61,6 +64,17 @@ public class AgrismartDbContext : DbContext
             .HasOne(p => p.Category)
             .WithMany()
             .HasForeignKey(p => p.CategoryId);
+
+        // Saved plants and their follow-up photos
+        modelBuilder.Entity<PlantPhotoEntity>()
+            .HasOne<UserPlantEntity>()
+            .WithMany(p => p.Photos)
+            .HasForeignKey(p => p.UserPlantId);
+
+        modelBuilder.Entity<PlantCareEntity>()
+            .HasOne<UserPlantEntity>()
+            .WithMany(p => p.CareLogs)
+            .HasForeignKey(p => p.UserPlantId);
 
         // Order relationships
         modelBuilder.Entity<StoreOrderEntity>()

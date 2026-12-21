@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+  AgriSmart AI Assistant: REDESIGN DEMO (design preview only).
+  Isolated from the live app: no backend, no API calls, no changes to existing pages.
+  Mock data and simulated interactions only. Open this file directly in a browser.
+-->
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>AI Assistant redesign (DEMO) | Agrismart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@1,9..144,600;1,9..144,700&family=Cairo:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="preview.css" />
+  </head>
+  <body>
+    <a class="skip" href="#app" id="skipLink">Skip to content</a>
+
+    <div class="demo-banner" id="demoBanner" role="region" aria-label="Demo notice"></div>
+    <header class="site-header" id="siteHeader"></header>
+
+    <main id="app" tabindex="-1"></main>
+
+    <div class="wrap footer-note" id="footerNote"></div>
+
+    <dialog class="dlg" id="addDialog" aria-labelledby="addTitle"></dialog>
+
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+    <div id="demoPanelHost"></div>
+
+    <script src="art.js"></script>
+    <script src="preview.js"></script>
+  </body>
+</html>

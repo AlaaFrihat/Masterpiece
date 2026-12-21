@@ -26,13 +26,13 @@
 .order-meta-label {
   display: block;
   color: rgba(78, 51, 0, 0.75);
-  font-size: 0.66rem;
+  font-size: 14px;
   font-weight: 700;
 }
 .order-meta-value {
   display: block;
   margin-top: 0.25rem;
-  font-size: 0.8rem;
+  font-size: 15px;
   font-weight: 800;
   overflow-wrap: anywhere;
 }
@@ -55,7 +55,7 @@
   padding-bottom: 0.7rem;
   border-bottom: 1px solid #e8ede9;
   color: #78847b;
-  font-size: 0.68rem;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -87,7 +87,7 @@
 .order-item-name {
   overflow: hidden;
   color: #233127;
-  font-size: 0.8rem;
+  font-size: 15px;
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -95,12 +95,12 @@
 .order-item-meta {
   margin-top: 0.22rem;
   color: #849087;
-  font-size: 0.65rem;
+  font-size: 14px;
 }
 .order-item-price {
   flex: 0 0 auto;
   color: #26352b;
-  font-size: 0.78rem;
+  font-size: 14px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -109,7 +109,7 @@
   margin-inline-start: auto;
   padding-top: 0.8rem;
   color: #69766d;
-  font-size: 0.78rem;
+  font-size: 14px;
 }
 .order-cost-row {
   padding: 0.35rem 0;
@@ -129,7 +129,7 @@
   background: #fff9e9;
   padding: 0.8rem 1rem;
   color: #70561a;
-  font-size: 0.72rem;
+  font-size: 14px;
   line-height: 1.6;
 }
 .order-invoice-button {
@@ -143,7 +143,7 @@
   background: #03ab1f;
   padding: 0.6rem 1rem;
   color: #fff;
-  font-size: 0.72rem;
+  font-size: 14px;
   font-weight: 800;
   transition:
     background 0.18s ease,
@@ -156,7 +156,7 @@
 .order-empty-state {
   padding: 1rem 0;
   color: #7d8980;
-  font-size: 0.85rem;
+  font-size: 15px;
   text-align: center;
 }
 .order-meta-strip[hidden],
@@ -206,7 +206,7 @@ html[dir="rtl"] .order-total-row {
     padding: 1rem;
   }
   .order-meta-value {
-    font-size: 0.72rem;
+    font-size: 14px;
   }
 }
 @media print {

@@ -16,7 +16,7 @@
 .aiW-intro p {
   margin: 0;
   color: var(--ai-muted);
-  font-size: 0.92rem;
+  font-size: 15px;
 }
 .aiW-sample {
   margin-top: 10px;
@@ -26,7 +26,7 @@
   background: transparent;
   color: var(--ai-green);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -84,7 +84,7 @@
   background: transparent;
   color: var(--ai-muted);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -107,7 +107,7 @@
   border-radius: 50%;
   background: var(--ai-line);
   color: var(--ai-muted);
-  font-size: 0.72rem;
+  font-size: 14px;
   font-weight: 800;
 }
 .aiW-steps li[data-state="current"] .aiW-stepbtn {
@@ -133,7 +133,7 @@
   display: grid;
   place-items: center;
   color: #fff;
-  font-size: 0.8rem;
+  font-size: 15px;
 }
 
 /* Two columns: questions | summary, then summary | plan */
@@ -176,7 +176,7 @@
 .aiW-hint {
   margin: 0 0 16px;
   color: var(--ai-muted);
-  font-size: 0.82rem;
+  font-size: 15px;
   line-height: 1.5;
 }
 .aiW-step[hidden] {
@@ -188,7 +188,7 @@
 }
 .aiW-step .ai-chip {
   padding: 8px 13px;
-  font-size: 0.74rem;
+  font-size: 14px;
 }
 .aiW-plantchips {
   margin-top: 12px;
@@ -239,7 +239,7 @@
 .aiW-drop small {
   color: inherit;
   opacity: 0.8;
-  font-size: 0.72rem;
+  font-size: 14px;
 }
 .aiW-drop input {
   position: absolute;
@@ -270,7 +270,7 @@ html[data-theme="dark"] .aiW-drop {
   border-radius: 10px;
   background: #fdf1ee;
   color: #9a3a2b;
-  font-size: 0.76rem;
+  font-size: 14px;
 }
 html[data-theme="dark"] .aiW-error {
   border-color: #6b3a33;
@@ -300,7 +300,7 @@ html[data-theme="dark"] .aiW-error {
   background: transparent;
   color: var(--ai-muted);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -322,7 +322,7 @@ html[dir="rtl"] .aiW-arrow {
 .aiW-summary__title {
   margin: 0 0 12px;
   color: var(--ai-ink);
-  font-size: 0.82rem;
+  font-size: 15px;
   font-weight: 800;
 }
 .aiW-summary__plant {
@@ -341,7 +341,7 @@ html[dir="rtl"] .aiW-arrow {
 .aiW-summary__plant b {
   overflow: hidden;
   color: var(--ai-ink);
-  font-size: 0.88rem;
+  font-size: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -350,7 +350,7 @@ html[dir="rtl"] .aiW-arrow {
   overflow: hidden;
   margin-top: 2px;
   color: var(--ai-muted);
-  font-size: 0.74rem;
+  font-size: 14px;
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -390,7 +390,7 @@ html[dir="rtl"] .aiW-arrow {
 .aiW-skeleton p {
   margin: 0 0 10px;
   color: var(--ai-muted);
-  font-size: 0.72rem;
+  font-size: 14px;
 }
 .aiW-skeleton i {
   display: block;
@@ -417,7 +417,7 @@ html[dir="rtl"] .aiW-arrow {
   background: transparent;
   color: var(--ai-muted);
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -437,7 +437,7 @@ html[dir="rtl"] .aiW-arrow {
   background: transparent;
   color: var(--aiA-on-pale);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -450,7 +450,7 @@ html[data-theme="dark"] .aiW-chatbtn {
 .aiW-meta {
   margin: 12px 0 0;
   color: var(--ai-muted);
-  font-size: 0.66rem;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -476,7 +476,7 @@ html[data-theme="dark"] .aiW-chatbtn {
 .aiW-row h3 {
   margin: 0 0 4px;
   color: var(--ai-green);
-  font-size: 0.78rem;
+  font-size: 14px;
   font-weight: 800;
 }
 .aiW-plan > .aiW-plan-copy {
@@ -484,7 +484,7 @@ html[data-theme="dark"] .aiW-chatbtn {
 }
 .aiW-row .ai-report-copy,
 .aiW-plan-copy {
-  font-size: 0.8rem;
+  font-size: 15px;
   line-height: 1.7;
 }
 .aiW-row .ai-report-copy p:last-child,
@@ -498,7 +498,7 @@ html[data-theme="dark"] .aiW-chatbtn {
 .aiW-plan h3.aiW-products__title {
   margin: 18px 0 8px;
   color: var(--ai-ink);
-  font-size: 0.9rem;
+  font-size: 15px;
   font-weight: 800;
 }
 .aiW-products {
@@ -533,20 +533,20 @@ html[data-theme="dark"] .aiW-chatbtn {
 .aiW-product b {
   overflow: hidden;
   color: var(--ai-ink);
-  font-size: 0.8rem;
+  font-size: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .aiW-product small {
   margin-top: 2px;
   color: var(--ai-muted);
-  font-size: 0.7rem;
+  font-size: 14px;
   line-height: 1.4;
 }
 .aiW-price {
   flex: none;
   color: var(--ai-ink);
-  font-size: 0.82rem;
+  font-size: 15px;
   font-weight: 800;
 }
 .aiW-product button {
@@ -557,7 +557,7 @@ html[data-theme="dark"] .aiW-chatbtn {
   background: var(--ai-green);
   color: #fff;
   font: inherit;
-  font-size: 0.72rem;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -572,7 +572,7 @@ html[data-theme="dark"] .aiW-chatbtn {
 .aiW-note {
   margin: 16px 0 0;
   color: var(--ai-muted);
-  font-size: 0.68rem;
+  font-size: 14px;
   line-height: 1.6;
 }
 .aiW-plan .ai-diagnosis-loading {
@@ -590,7 +590,7 @@ html[data-theme="dark"] .aiW-chatbtn {
   border-radius: 16px;
   background: var(--ai-page);
   color: var(--ai-ink);
-  font-size: 0.82rem;
+  font-size: 15px;
   line-height: 1.6;
 }
 .aiW-failed p {

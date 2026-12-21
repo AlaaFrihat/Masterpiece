@@ -375,3 +375,37 @@ html[data-theme="dark"] body .contact-quick-card:hover .contact-card-link,
 html[data-theme="dark"] body a.contact-card-link:hover {
   color: var(--ag-primary-text);
 }
+
+/* ---------- Plants catalog: readable text sizes ---------- */
+.shop-main .filter-sidebar__title { font-size: 20px; }
+.shop-main .shop-filter-clear { font-size: 15px; }
+.shop-main .filter-group__title { font-size: 15px; }
+.shop-main .filter-label, .shop-main .filter-label span, .shop-main .filter-group output { font-size: 15px; }
+.shop-main .filter-checkbox { width: 18px; height: 18px; flex: none; }
+.shop-main .review-stars__label { font-size: 15px; }
+.shop-main .sort-bar, .shop-main .sort-bar__filter-label, .shop-main .sort-bar__controls-label, .shop-main .sort-bar select { font-size: 15px; }
+.shop-main .sort-bar__filter-label { color: var(--ag-ink-2); }
+.shop-main .sort-bar__filter-chip { font-size: 15px; }
+.shop-main .shop-card__tag { font-size: 15px; }
+.shop-main .shop-card__header { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.shop-main .shop-card__header small { font-size: 15px !important; color: var(--ag-ink-2) !important; }
+.shop-main .shop-card__name { font-size: 18px; line-height: 1.35; }
+.shop-main .shop-card__meta, .shop-main .shop-card__meta span { font-size: 15px; }
+.shop-main .shop-card__discount { font-size: 15px; }
+.shop-main .shop-card__price { font-size: 20px; }
+.shop-main .shop-card__old-price { font-size: 15px; color: var(--ag-ink-3); }
+.shop-main .shop-card__add { font-size: 16px; min-height: 46px; }
+.shop-main .pagination__btn { font-size: 15px; }
+
+/* ---------- Type scale: one font, readable sizes on every customer page ---------- */
+body:not(.merchant-sidebar-mode) :is(main, footer, .modal, dialog) :is(button, input, select, textarea) { font-family: inherit; }
+body:not(.merchant-sidebar-mode) main :is(.product-card__name, .product-card__title, .pots-card__name, .seed-card__name, .cart-item__name, .store-card__name, .nursery-card__name) { font-size: 18px; line-height: 1.35; }
+body:not(.merchant-sidebar-mode) main :is(.product-card__price, .pots-card__price, .seed-card__price) { font-size: 20px; }
+
+/* The product page is styled with Tailwind utility classes, so its small sizes are raised here. */
+body .text-\[9px\], body .text-\[10px\], body .text-\[11px\] { font-size: 14px !important; line-height: 1.45; }
+body .text-xs:not(.nav *) { font-size: 15px !important; line-height: 1.6; }
+body .text-xs.md\:text-sm { font-size: 16px !important; }
+body main .text-sm { font-size: 16px; }
+body .app-promo__feature, body .app-promo__eyebrow { font-size: 14px; }
+body .app-promo__store small, body .app-promo__store strong, body .app-promo__soon { font-size: 14px; line-height: 1.3; }

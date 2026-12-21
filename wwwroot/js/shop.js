@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="shop-card__header">
           <h4 class="shop-card__name">${mp.name}</h4>
-          <small style="color:#627468;font-size:0.75rem;display:block;">${mp.botanical || "Certified Nursery Specimen"}</small>
+          <small style="color:#627468;font-size:14px;display:block;">${mp.botanical || "Certified Nursery Specimen"}</small>
         </div>
         <div class="shop-card__meta">
           <i class="shop-card__star" data-lucide="star"></i>

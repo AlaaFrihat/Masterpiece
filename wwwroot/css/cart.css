@@ -86,7 +86,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10.5px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.25;
   padding: 2px 7px;
@@ -167,13 +167,13 @@ body {
 .benefit-card h3 {
   margin-top: 13px;
   color: #1d2b20;
-  font-size: 0.9rem;
+  font-size: 15px;
   font-weight: 700;
 }
 .benefit-card p {
   margin-top: 5px;
   color: #748074;
-  font-size: 0.75rem;
+  font-size: 14px;
   line-height: 1.6;
 }
 .cart-toast {
@@ -189,7 +189,7 @@ body {
   border-radius: 10px;
   background: #173b23;
   color: white;
-  font-size: 0.82rem;
+  font-size: 15px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
   transition:
     opacity 0.2s,
@@ -227,7 +227,7 @@ body {
   cursor: pointer;
   list-style: none;
   color: #344236;
-  font-size: 0.78rem;
+  font-size: 14px;
   font-weight: 600;
 }
 .cart-faq summary::-webkit-details-marker {
@@ -246,7 +246,7 @@ body {
 .cart-faq p {
   margin-top: 9px;
   color: #748074;
-  font-size: 0.75rem;
+  font-size: 14px;
   line-height: 1.6;
 }
 .botanical-bg {

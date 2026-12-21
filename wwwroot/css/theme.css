@@ -497,7 +497,7 @@ html[dir="rtl"] .hero__badge {
   background: #fbfdfb;
   color: #26352b;
   font: inherit;
-  font-size: 0.73rem;
+  font-size: 14px;
 }
 .floating-shop-search input:focus {
   border-color: #70bd86;
@@ -567,13 +567,13 @@ html[dir="rtl"] .hero__badge {
   display: block;
 }
 .floating-shop-item__text b {
-  font-size: 0.85rem;
+  font-size: 15px;
   font-weight: 750;
 }
 .floating-shop-item__text small {
   margin-top: 2px;
   color: #77847a;
-  font-size: 0.68rem;
+  font-size: 14px;
   line-height: 1.35;
 }
 .floating-shop-toggle {
@@ -629,7 +629,7 @@ html[dir="rtl"] .hero__badge {
   border-radius: 11px;
   background: #f0b32f;
   color: #17251b;
-  font-size: 0.64rem;
+  font-size: 14px;
   font-weight: 800;
   line-height: 1;
 }

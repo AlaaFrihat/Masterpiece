@@ -80,7 +80,7 @@ html[dir="rtl"] .stores-hero::after {
   background: rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(8px);
   color: #a7f3d0;
-  font-size: 0.78rem;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -107,7 +107,7 @@ html[dir="rtl"] .stores-hero::after {
   display: flex;
   flex-wrap: wrap;
   gap: 1.5rem;
-  font-size: 0.92rem;
+  font-size: 15px;
   color: #d1fae5;
   font-weight: 600;
 }
@@ -194,7 +194,7 @@ html[dir="rtl"] .stores-search-input {
   border: 1px solid var(--stores-border);
   background: var(--stores-surface-alt);
   color: var(--stores-text);
-  font-size: 0.92rem;
+  font-size: 15px;
   font-weight: 500;
   outline: none;
   cursor: pointer;
@@ -214,7 +214,7 @@ html[dir="rtl"] .stores-search-input {
 }
 
 .stores-chips__label {
-  font-size: 0.8rem;
+  font-size: 15px;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--stores-text-muted);
@@ -227,7 +227,7 @@ html[dir="rtl"] .stores-search-input {
   border: 1px solid var(--stores-border);
   background: var(--stores-surface-alt);
   color: var(--stores-text);
-  font-size: 0.88rem;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -250,7 +250,7 @@ html[dir="rtl"] .stores-search-input {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.92rem;
+  font-size: 15px;
   color: var(--stores-text-muted);
   padding: 0 0.25rem;
 }
@@ -309,7 +309,7 @@ html[dir="rtl"] .stores-search-input {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(6px);
   color: #047857;
-  font-size: 0.75rem;
+  font-size: 14px;
   font-weight: 700;
   padding: 0.3rem 0.75rem;
   border-radius: 999px;
@@ -356,7 +356,7 @@ html[dir="rtl"] .stores-search-input {
   border: 1px solid var(--stores-border);
   padding: 0.35rem 0.75rem;
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 15px;
   font-weight: 700;
   color: #d97706;
   display: flex;
@@ -386,13 +386,13 @@ html[dir="rtl"] .stores-search-input {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.88rem;
+  font-size: 15px;
   color: var(--stores-text-muted);
   margin-bottom: 0.75rem;
 }
 
 .store-card__desc {
-  font-size: 0.9rem;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--stores-text-muted);
   margin: 0 0 1rem;
@@ -413,7 +413,7 @@ html[dir="rtl"] .stores-search-input {
   background: var(--stores-surface-alt);
   border: 1px solid var(--stores-border);
   color: var(--stores-text);
-  font-size: 0.75rem;
+  font-size: 14px;
   font-weight: 600;
   padding: 0.25rem 0.6rem;
   border-radius: 6px;
@@ -439,7 +439,7 @@ html[dir="rtl"] .stores-search-input {
 
 .store-card__metric-lbl {
   display: block;
-  font-size: 0.72rem;
+  font-size: 14px;
   color: var(--stores-text-muted);
   text-transform: uppercase;
   margin-top: 0.15rem;
@@ -457,7 +457,7 @@ html[dir="rtl"] .stores-search-input {
   color: #ffffff;
   padding: 0.75rem 1rem;
   border-radius: 12px;
-  font-size: 0.92rem;
+  font-size: 15px;
   font-weight: 700;
   text-decoration: none;
   display: inline-flex;
@@ -561,3 +561,23 @@ html[dir="rtl"] .stores-cta-content {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ---------- Design A: nurseries first ---------- */
+.stores-shell { gap: 1.1rem; }
+.stores-head h1 { margin: 0; font-size: clamp(26px, 3.4vw, 36px); color: var(--stores-text); }
+.stores-head p { margin: 4px 0 0; font-size: 17px; color: var(--stores-text-muted); }
+.stores-toolbar { padding: 16px 18px; gap: 12px; }
+.stores-toolbar__top { flex-wrap: wrap; gap: 10px; }
+.stores-toolbar__top .stores-search-wrap { flex: 1 1 320px; max-width: none; }
+.stores-search-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; display: block; }
+.stores-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.stores-grid .store-card__cover-wrap { display: block; height: 170px; }
+.stores-grid .store-card__body { padding: 16px 18px 18px; gap: 8px; display: flex; flex-direction: column; flex: 1; }
+.stores-grid .store-card__title { margin: 0; font-size: 19px; }
+.store-card__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 0; font-size: 15px; color: var(--stores-text-muted); }
+.stores-grid .store-card__desc { margin: 0; font-size: 15px; -webkit-line-clamp: 1; }
+.stores-grid .btn-visit-store { margin-top: auto; justify-content: center; min-height: 46px; font-size: 16px; }
+
+/* Same slim button on every card, whatever the text above it. */
+.stores-grid .store-card__body .btn-visit-store { flex: 0 0 auto; height: 44px; min-height: 0; padding: 0 18px; margin-top: auto; border-radius: 22px; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+.stores-grid .store-card__title { min-height: 2.7em; line-height: 1.35; }

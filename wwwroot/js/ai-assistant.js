@@ -738,6 +738,7 @@
   const plantInput = $("#plantName");
   const photoInput = $("#plantPhoto");
   let photoUrl = "";
+  let photoFile = null;
   const SYMPTOM_LABELS = {
     yellow: ["Yellow leaves", "اصفرار الأوراق"],
     droop: ["Drooping", "تدلّي الأوراق"],
@@ -822,7 +823,7 @@
   });
 
   // Photo: browse or drop; checked right away so a bad file is caught early.
-  photoInput.addEventListener("change", (event) => {
+  photoInput.addEventListener("change", async (event) => {
     if (
       window.AgrismartAuth &&
       !window.AgrismartAuth.requireLogin("plant diagnosis")
@@ -830,21 +831,24 @@
       event.target.value = "";
       return;
     }
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-      file.size > 900 * 1024
-    ) {
+    const picked = event.target.files?.[0];
+    if (!picked) return;
+    let file = picked;
+    try {
+      if (window.rdArt?.shrinkImage) file = await window.rdArt.shrinkImage(picked);
+      else if (picked.size > 900 * 1024) throw new Error("big");
+    } catch {
       event.target.value = "";
+      photoFile = null;
       showStepError(
         text(
-          "Please choose a JPG, PNG or WebP image under 900 KB.",
-          "اختر صورة JPG أو PNG أو WebP بحجم أقل من 900 كيلوبايت.",
+          "Please choose a photo (JPG, PNG or WebP).",
+          "اختر صورة (JPG أو PNG أو WebP).",
         ),
       );
       return;
     }
+    photoFile = file;
     hideStepError();
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photoUrl = URL.createObjectURL(file);
@@ -854,6 +858,7 @@
     renderSummary();
   });
   $("#removePhoto").addEventListener("click", () => {
+    photoFile = null;
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photoUrl = "";
     photoInput.value = "";
@@ -915,6 +920,8 @@
       (info.photo
         ? text("Photo added", "تمت إضافة صورة")
         : text("No signs added yet", "لم تُضف علامات بعد"));
+    const sumTitle = $("#sumTitle");
+    if (sumTitle) sumTitle.textContent = done ? text("What next?", "شو الخطوة الجاية؟") : text("Your plant so far", "نبتتك لحد الآن");
     $("#sumSkeleton").hidden = wiz.step === 4;
     $("#sumActions").hidden = !done;
     $("#askFollowUp").hidden = !done;
@@ -941,10 +948,10 @@
     wiz.step = n;
     if (n < 4) wiz.furthest = Math.max(wiz.furthest, n);
     wizGrid.dataset.view = n === 4 ? "result" : "steps";
+    // All questions share one screen; step 4 is the plan.
     wizSteps.forEach((el) => {
-      const on = Number(el.dataset.step) === n;
-      el.hidden = !on;
-      el.classList.toggle("is-active", on);
+      el.hidden = n === 4;
+      el.classList.toggle("is-active", n !== 4);
     });
     const busy = wiz.phase === "loading";
     stepItems.forEach((item, i) => {
@@ -958,9 +965,7 @@
         busy ||
         !(num <= wiz.furthest || (num === 4 && wiz.phase === "result"));
     });
-    $("#wizBack").hidden = n === 1 || n === 4;
-    $("#wizNext").hidden = n === 3 || n === 4;
-    $("#wizSubmit").hidden = n !== 3;
+    $("#wizSubmit").hidden = n === 4;
     hideStepError();
     renderSummary();
     if (focus) $("#aiStepTitle" + n)?.focus({ preventScroll: true });
@@ -971,24 +976,9 @@
       if (target !== wiz.step) setStep(target);
     }),
   );
-  $("#wizBack").addEventListener("click", () => setStep(wiz.step - 1));
-  $("#wizNext").addEventListener("click", () => {
-    if (wiz.step === 2 && !symptomInput.value.trim() && !photoInput.files[0]) {
-      showStepError(
-        text(
-          "Pick a sign or describe what you see. A photo works too: go back and add one.",
-          "اختر علامة أو صف ما تراه. تكفي الصورة أيضًا: ارجع وأضف واحدة.",
-        ),
-      );
-      symptomInput.focus();
-      return;
-    }
-    setStep(wiz.step + 1);
-  });
   $("#diagnosisForm").addEventListener("submit", (event) => {
     event.preventDefault();
-    if (wiz.step < 3) $("#wizNext").click();
-    else renderDiagnosis();
+    renderDiagnosis();
   });
 
   // The model answers in three parts; show them as separate rows when it did.
@@ -1022,6 +1012,35 @@
     const kind = PLAN_KINDS.find((item) => item.re.test(head));
     return kind ? { kind, rest: colon === -1 ? "" : t.slice(colon + 1).trim() } : null;
   }
+  let taskSeq = 0;
+  function rowHtml(item) {
+    const kindIndex = PLAN_KINDS.indexOf(item.kind);
+    const body = item.lines.join("\n");
+    const bullets = body
+      .split(/\r?\n/)
+      .map((line) => /^\s*(?:[-*•]|\d+[.)])\s+(.+)$/.exec(line))
+      .filter(Boolean)
+      .map((m) => m[1]);
+    const inline = (line) =>
+      escapeHtml(line)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+    const heading = text(...item.kind.label);
+    if (kindIndex === 1 && bullets.length)
+      return (
+        '<section class="aiW-row aiW-row--todo card"><div class="row row--between"><h3>' + heading + '</h3><span class="tagx aiW-count" data-total="' + bullets.length + '">' +
+        text("0 of " + bullets.length + " done", "0 من " + bullets.length + " تمّت") + "</span></div>" +
+        bullets.map((b) => '<label class="todo"><input type="checkbox" data-task="t' + ++taskSeq + '"><span>' + inline(b) + "</span></label>").join("") +
+        "</section>"
+      );
+    if (kindIndex === 2)
+      return (
+        '<section class="aiW-row aiW-row--warn"><div class="bw bw--bad"><b>' + (window.rdArt ? window.rdArt.icon("alert") : "") + heading + "</b><div class=\"ai-report-copy\">" + renderMessageText(body) + "</div></div></section>"
+      );
+    return (
+      '<section class="aiW-row card"><h3>' + heading + '</h3><div class="ai-report-copy">' + renderMessageText(body) + "</div></section>"
+    );
+  }
   function planHtml(reply) {
     const intro = [];
     const sections = [];
@@ -1045,16 +1064,7 @@
         ? '<div class="ai-report-copy aiW-plan-copy">' + renderMessageText(introText) + "</div>"
         : "") +
       '<div class="aiW-rows">' +
-      usable
-        .map(
-          (item) =>
-            '<section class="aiW-row"><h3>' +
-            text(...item.kind.label) +
-            '</h3><div class="ai-report-copy">' +
-            renderMessageText(item.lines.join("\n")) +
-            "</div></section>",
-        )
-        .join("") +
+      usable.map(rowHtml).join("") +
       "</div>"
     );
   }
@@ -1064,22 +1074,26 @@
       ? safe(isAr() ? product.reason.ar : product.reason.en)
       : "";
     return (
-      '<article class="aiW-product"><img src="' + safe(image) + '" alt="" loading="lazy"><div><b>' +
-      safe(product.name) + "</b>" + (why ? "<small>" + why + "</small>" : "") + '</div><span class="aiW-price">' +
-      money(product.price) + '</span><button type="button" data-add-product="' + safe(product.id) +
+      '<article class="aiW-product prod"><span class="pic"><img src="' + safe(image) + '" alt="" loading="lazy"></span><div><b>' +
+      safe(product.name) + "</b>" + (why ? '<span class="muted small">' + why + "</span>" : "") + '</div><div class="row" style="gap:8px"><span class="price num" dir="ltr">' +
+      money(product.price) + '</span><button type="button" class="btn btn--soft btn--sm" data-add-product="' + safe(product.id) +
       '" data-product-name="' + safe(product.name) + '" data-product-price="' + Number(product.price) +
-      '" data-product-image="' + safe(image) + '">' + text("Add", "أضف") + "</button></article>"
+      '" data-product-image="' + safe(image) + '">' + (window.rdArt ? window.rdArt.icon("cart") : "") + "<span>" + text("Add", "أضف") + "</span></button></div></article>"
     );
   }
   function renderDiagnosisResult(data) {
     const products = data.products.length
       ? data.products.map(renderPlanProduct).join("")
       : '<p class="aiW-note">' + text("No specific catalog product was recommended for this assessment.", "لم يُقترح منتج محدد من الكتالوج لهذا التقييم.") + "</p>";
+    taskSeq = 0;
     resultEl.innerHTML =
-      '<h2 class="aiW-plan__title" tabindex="-1">' + text("Your care plan", "خطة العناية بنبتتك") + "</h2>" +
+      '<section class="verdict"><div><span class="kicker">' + (window.rdArt ? window.rdArt.icon("check") : "") + text("Your care plan is ready", "خطة العناية جاهزة") + "</span>" +
+      '<h2 class="aiW-plan__title" tabindex="-1">' + text("Here is what we found", "هذا ما وجدناه") + "</h2>" +
+      "<p>" + text("Based on your photo and what you told us. This is a helpful starting point, not a confirmed diagnosis.", "بناءً على صورتك وما كتبته. هذه نقطة بداية مفيدة وليست تشخيصاً مؤكداً.") + "</p></div>" +
+      (window.rdArt ? window.rdArt.leafyArt() : "") + "</section>" +
       planHtml(data.reply) +
-      '<h3 class="aiW-products__title">' + text("Suggested products", "منتجات مقترحة") + "</h3>" +
-      '<div class="aiW-products">' + products + "</div>" +
+      '<section class="card aiW-products-card"><h3 class="aiW-products__title">' + text("Helpful from our nurseries", "مفيد من مشاتلنا") + ' <span class="muted small" style="font-weight:600">' + text("(optional)", "(اختياري)") + "</span></h3>" +
+      '<div class="aiW-products">' + products + "</div></section>" +
       '<a class="ai-text-link" href="/Shop">' + text("Browse the full collection", "تصفح جميع المنتجات") + " →</a>" +
       '<p class="aiW-note">' + text("AI guidance is informational, may be incomplete, and is not a confirmed diagnosis. For severe or spreading plant damage, consult a local plant specialist.", "إرشادات الذكاء الاصطناعي معلومات أولية وقد تكون غير مكتملة، ولا تمثل تشخيصًا مؤكدًا. عند تفاقم الضرر أو انتشاره، استشر مختصًا محليًا بالنباتات.") + "</p>";
     attachAddButtons(resultEl);
@@ -1091,7 +1105,14 @@
     renderSummary();
   }
 
-  $("#editDiagnosis").addEventListener("click", () => setStep(2));
+  resultEl.addEventListener("change", (event) => {
+    if (!event.target.matches("input[data-task]")) return;
+    const count = resultEl.querySelector(".aiW-count");
+    if (!count) return;
+    const done = resultEl.querySelectorAll("input[data-task]:checked").length;
+    count.textContent = text(done + " of " + count.dataset.total + " done", done + " من " + count.dataset.total + " تمّت");
+  });
+  $("#editDiagnosis").addEventListener("click", () => setStep(1));
   $("#exportDiagnosis").addEventListener("click", () => window.print());
   $("#shareDiagnosis").addEventListener("click", async (event) => {
     const data = lastDiagnosisData;
@@ -1128,9 +1149,9 @@
       (plant ? text("Plant", "النبتة") + ": " + plant + ". " : "") +
       (symptoms ? text("Observed signs", "العلامات التي ألاحظها") + ": " + symptoms : "")
     ).trim();
-    const file = photoInput.files[0];
+    const file = photoFile;
     if (!query && !file) {
-      setStep(2);
+      setStep(1);
       showStepError(
         text(
           "Please describe a symptom or attach a plant photo first.",
@@ -1154,11 +1175,14 @@
     wiz.phase = "loading";
     setStep(4, { focus: false });
     resultEl.innerHTML =
-      '<div class="ai-diagnosis-loading" role="status"><span class="ai-diagnosis-spinner"></span><strong>' +
-      text("Preparing your care plan…", "جارٍ تجهيز خطة العناية…") +
-      '</strong><small class="ai-diag-stage"></small><span class="ai-diag-bar" aria-hidden="true"><i></i></span><small class="ai-diag-hint">' +
+      '<div class="card loading t-diag" role="status" aria-live="polite">' + (window.rdArt ? window.rdArt.growAnim() : "") +
+      '<div><h2 class="step-title">' + text("Preparing your care plan…", "عم نجهّز خطة العناية…") + '</h2><p class="step-sub ai-diag-stage"></p></div>' +
+      '<ul class="load-steps">' +
+      [text("Looking at your photo and details", "عم نشوف صورتك وتفاصيلك"), text("Checking the likely causes", "عم نفحص الأسباب المحتملة"), text("Writing your care steps", "عم نكتب خطوات العناية")]
+        .map((label) => '<li><span class="dot">' + (window.rdArt ? window.rdArt.icon("check") : "") + "</span>" + label + "</li>").join("") +
+      '</ul><p class="hint">' +
       text("The AI runs on this computer, so this can take 1–2 minutes. Please keep this page open.", "المساعد يعمل على هذا الجهاز لذلك قد يستغرق التحليل من دقيقة إلى دقيقتين. أبقِ الصفحة مفتوحة.") +
-      "</small></div>";
+      "</p></div>";
     $("#aiWizard").scrollIntoView({ behavior: "smooth", block: "start" });
     const startedAt = Date.now();
     const stageEl = resultEl.querySelector(".ai-diag-stage");
@@ -1173,6 +1197,10 @@
               ? text("Writing your care steps…", "كتابة خطوات العناية…")
               : text("Almost there — finishing the answer…", "اقتربنا — جارٍ إنهاء الإجابة…");
       if (stageEl) stageEl.textContent = stage + " · " + secs + "s";
+      const now = secs < 8 ? 0 : secs < 25 ? 1 : 2;
+      resultEl.querySelectorAll(".load-steps li").forEach((li, i) => {
+        li.className = i < now ? "is-done" : i === now ? "is-now" : "";
+      });
     };
     updateStage();
     const stageTimer = window.setInterval(updateStage, 1000);
@@ -1221,17 +1249,18 @@
       wiz.phase = "result";
       setStep(4, { focus: false });
       renderDiagnosisResult(lastDiagnosisData);
+      document.dispatchEvent(new CustomEvent("agrismart:diagnosis", { detail: { plant } }));
       resultEl.querySelector("h2")?.focus({ preventScroll: true });
     } catch (error) {
       wiz.phase = "error";
       resultEl.innerHTML =
-        '<div class="aiW-failed" role="alert"><p>' + safe(error.message) + '</p><div><button type="button" class="ai-primary" id="wizRetry"><span>' +
-        text("Try again", "حاول مجددًا") + '</span></button><button type="button" class="ai-secondary" id="wizEditAnswers"><span>' +
+        '<div class="aiW-failed card err-card" role="alert">' + (window.rdArt ? window.rdArt.errArt("offline") : "") + "<h2>" + text("We could not finish your plan", "ما قدرنا نكمّل خطتك") + "</h2><p class=\"muted\">" + safe(error.message) + '</p><div class="btns"><button type="button" class="btn ai-primary" id="wizRetry"><span>' +
+        text("Try again", "حاول مجددًا") + '</span></button><button type="button" class="btn btn--ghost ai-secondary" id="wizEditAnswers"><span>' +
         text("Edit my answers", "عدّل إجاباتي") + "</span></button></div></div>";
       $("#wizRetry").addEventListener("click", renderDiagnosis);
       $("#wizEditAnswers").addEventListener("click", () => {
         wiz.phase = "idle";
-        setStep(2);
+        setStep(1);
       });
       setStep(4, { focus: false });
     } finally {
@@ -1261,6 +1290,7 @@
     serviceStatus.classList.toggle("is-online", online);
     serviceStatus.classList.toggle("is-offline", !online);
     $("span", serviceStatus).textContent = label;
+    serviceStatus.title = online ? "" : text("The AI helper runs on this computer. Ask the site team to start it.", "المساعد الذكي يعمل على هذا الجهاز. اطلب من فريق الموقع تشغيله.");
   }
 
   async function checkService() {
@@ -1273,22 +1303,22 @@
       if (status.configured)
         setServiceStatus(
           true,
-          text("Local Ollama connected", "تم الاتصال بـ Ollama المحلي"),
+          text("Assistant is ready", "المساعد جاهز"),
         );
       else if (status.reachable)
         setServiceStatus(
           false,
-          text(`Install ${status.model} in Ollama`, `ثبّت ${status.model} في Ollama`),
+          text("The assistant is not set up yet", "المساعد غير مُعدّ بعد"),
         );
       else
         setServiceStatus(
           false,
-          text("Start Ollama on this computer", "شغّل Ollama على هذا الجهاز"),
+          text("The assistant is offline", "المساعد غير متصل حالياً"),
         );
     } catch {
       setServiceStatus(
         false,
-        text("Start the Agrismart server", "شغّل خادم أجري سمارت"),
+        text("Can't reach the assistant", "تعذّر الوصول إلى المساعد"),
       );
     }
   }
@@ -1342,9 +1372,11 @@
     article.className = `ai-chat-message ai-chat-message--${role}`;
     const avatar = document.createElement("span");
     avatar.className = "ai-chat-avatar";
-    avatar.textContent = role === "assistant" ? "✿" : "●";
+    avatar.setAttribute("aria-hidden", "true");
+    if (role === "assistant") avatar.innerHTML = (window.rdArt ? window.rdArt.icon("sprout") : "") || "✿";
     const bubble = document.createElement("div");
     bubble.className = "ai-chat-bubble";
+    bubble.setAttribute("dir", "auto");
     if (imageData) {
       const image = document.createElement("img");
       image.className = "ai-chat-image";
@@ -1356,7 +1388,8 @@
       bubble.append(image);
     }
     bubble.insertAdjacentHTML("beforeend", renderMessageText(value));
-    article.append(avatar, bubble);
+    if (role === "assistant") article.append(avatar, bubble);
+    else article.append(bubble);
     chatMessages.append(article);
     scrollChat();
     return { article, bubble };
@@ -1428,7 +1461,7 @@
     article.className = "ai-chat-message ai-chat-message--assistant";
     article.id = "aiTypingMessage";
     article.innerHTML =
-      '<span class="ai-chat-avatar">✿</span><div class="ai-chat-bubble ai-chat-typing" aria-label="Thinking"><i></i><i></i><i></i></div>';
+      '<span class="ai-chat-avatar" aria-hidden="true">' + (window.rdArt ? window.rdArt.icon("sprout") : "✿") + '</span><div class="ai-chat-bubble ai-chat-typing" aria-label="Thinking"><i></i><i></i><i></i></div>';
     chatMessages.append(article);
     scrollChat();
     return article;
@@ -1663,6 +1696,7 @@
     chatInput.focus();
   });
   $("#askFollowUp").addEventListener("click", () => {
+    if (location.hash !== "#chat/chat") location.hash = "chat/chat";
     $('[data-panel="chat"]').click();
     const data = lastDiagnosisData;
     if (data && !chatMessages.children.length) {
@@ -1678,8 +1712,7 @@
         ),
       );
     }
-    $("#panel-chat").scrollIntoView({ behavior: "smooth", block: "start" });
-    chatInput.focus({ preventScroll: true });
+    window.setTimeout(() => chatInput.focus({ preventScroll: true }), 120);
   });
   document.addEventListener("agrismart:languagechange", checkService);
   checkService();

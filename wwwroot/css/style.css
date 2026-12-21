@@ -131,7 +131,7 @@ ul {
   right: -5px;
   background: var(--green);
   color: #fff;
-  font-size: 0.65rem;
+  font-size: 14px;
   font-weight: 700;
   min-width: 18px;
   height: 18px;
@@ -229,7 +229,7 @@ ul {
   gap: 8px;
   background: var(--green-lt);
   color: var(--green);
-  font-size: 0.8rem;
+  font-size: 15px;
   font-weight: 700;
   padding: 5px 14px;
   border-radius: 50px;
@@ -307,7 +307,7 @@ ul {
   gap: 10px;
   padding: 11px 26px;
   border-radius: 50px;
-  font-size: 0.92rem;
+  font-size: 15px;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
@@ -514,7 +514,7 @@ ul {
   justify-content: center;
   height: 36px;
   padding: 0 18px;
-  font-size: 0.84rem;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
@@ -654,7 +654,7 @@ ul {
   line-height: 1.2;
 }
 .hero__stat-lbl {
-  font-size: 0.8rem;
+  font-size: 15px;
   color: var(--gray);
   margin-top: 3px;
   font-weight: 500;
@@ -742,7 +742,7 @@ ul {
   border-radius: 12px;
 }
 .hero__badge-txt {
-  font-size: 0.74rem;
+  font-size: 14px;
   color: var(--gray);
   font-weight: 600;
   text-transform: uppercase;
@@ -768,7 +768,7 @@ ul {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 0.66rem;
+  font-size: 14px;
   font-weight: 750;
   text-align: center;
   box-shadow: 0 8px 24px rgba(9, 173, 42, 0.42);
@@ -808,7 +808,7 @@ ul {
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
-  font-size: 0.75rem;
+  font-size: 14px;
   font-weight: 700;
   color: var(--dark);
   transform: translateZ(24px);
@@ -849,7 +849,7 @@ ul {
   padding: 8px 18px;
   border-radius: 50px;
   white-space: nowrap;
-  font-size: 0.85rem;
+  font-size: 15px;
   font-weight: 500;
   border: 1.5px solid rgba(0, 0, 0, 0.1);
   color: var(--dark);
@@ -881,7 +881,7 @@ ul {
 .view-all {
   color: var(--green);
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 15px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -938,7 +938,7 @@ ul {
   display: inline-block;
   padding: 3px 8px;
   border-radius: var(--radius-sm);
-  font-size: 0.68rem;
+  font-size: 14px;
   font-weight: 700;
 }
 .badge--new {
@@ -983,7 +983,7 @@ ul {
   padding: 14px 16px;
 }
 .product-card__category {
-  font-size: 0.72rem;
+  font-size: 14px;
   color: var(--gray);
   font-weight: 500;
   margin-bottom: 4px;
@@ -1003,14 +1003,14 @@ ul {
   margin-bottom: 8px;
 }
 .product-card__star {
-  font-size: 0.8rem;
+  font-size: 15px;
   color: var(--star);
 }
 .product-card__star.half {
   color: #ccc;
 }
 .product-card__reviews {
-  font-size: 0.72rem;
+  font-size: 14px;
   color: var(--gray);
   margin-left: 4px;
 }
@@ -1026,7 +1026,7 @@ ul {
   color: var(--green);
 }
 .product-card__price-old {
-  font-size: 0.82rem;
+  font-size: 15px;
   color: var(--gray);
   text-decoration: line-through;
   margin-left: 6px;
@@ -1087,7 +1087,7 @@ ul {
   z-index: 1;
 }
 .banner-card__label {
-  font-size: 0.75rem;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.7);
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -1108,7 +1108,7 @@ ul {
 }
 .banner-card__btn {
   margin-top: 14px;
-  font-size: 0.8rem;
+  font-size: 15px;
   padding: 8px 20px;
 }
 
@@ -1182,7 +1182,7 @@ html[lang="ar"] .banner-card__emoji {
   margin-bottom: 8px;
 }
 .feature-card__desc {
-  font-size: 0.85rem;
+  font-size: 15px;
   color: var(--gray);
 }
 
@@ -1216,7 +1216,7 @@ html[lang="ar"] .banner-card__emoji {
   color: var(--star);
 }
 .testimonial-card__text {
-  font-size: 0.9rem;
+  font-size: 15px;
   color: var(--gray);
   line-height: 1.7;
   font-style: italic;
@@ -1239,10 +1239,10 @@ html[lang="ar"] .banner-card__emoji {
 }
 .testimonial-card__name {
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 15px;
 }
 .testimonial-card__role {
-  font-size: 0.78rem;
+  font-size: 14px;
   color: var(--gray);
 }
 
@@ -1268,7 +1268,7 @@ html[lang="ar"] .banner-card__emoji {
   color: #fff;
 }
 .newsletter__sub {
-  font-size: 0.9rem;
+  font-size: 15px;
   color: rgba(255, 255, 255, 0.75);
   margin-top: 8px;
 }
@@ -1284,7 +1284,7 @@ html[lang="ar"] .banner-card__emoji {
   padding: 12px 20px;
   border-radius: 50px;
   border: none;
-  font-size: 0.9rem;
+  font-size: 15px;
   outline: none;
   font-family: inherit;
 }
@@ -1297,7 +1297,7 @@ html[lang="ar"] .banner-card__emoji {
   padding: 12px 28px;
   border-radius: 50px;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 15px;
   transition: background 0.2s;
 }
 .newsletter__submit:hover {
@@ -1342,7 +1342,7 @@ html[lang="ar"] .banner-card__emoji {
   padding: 22px;
 }
 .blog-card__tag {
-  font-size: 0.72rem;
+  font-size: 14px;
   font-weight: 700;
   color: var(--green);
   text-transform: uppercase;
@@ -1357,7 +1357,7 @@ html[lang="ar"] .banner-card__emoji {
   margin-bottom: 10px;
 }
 .blog-card__meta {
-  font-size: 0.78rem;
+  font-size: 14px;
   color: var(--gray);
 }
 
@@ -1380,7 +1380,7 @@ html[lang="ar"] .banner-card__emoji {
   margin-bottom: 14px;
 }
 .footer__desc {
-  font-size: 0.88rem;
+  font-size: 15px;
   color: rgba(200, 230, 201, 0.7);
   line-height: 1.7;
 }
@@ -1445,7 +1445,7 @@ html[lang="ar"] .banner-card__emoji {
   box-shadow: 0 8px 20px rgba(10, 102, 194, 0.45);
 }
 .footer__heading {
-  font-size: 0.82rem;
+  font-size: 15px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -1458,7 +1458,7 @@ html[lang="ar"] .banner-card__emoji {
   gap: 10px;
 }
 .footer__links a {
-  font-size: 0.88rem;
+  font-size: 15px;
   color: rgba(200, 230, 201, 0.7);
   transition: color 0.2s;
 }
@@ -1472,7 +1472,7 @@ html[lang="ar"] .banner-card__emoji {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.82rem;
+  font-size: 15px;
   color: rgba(200, 230, 201, 0.5);
   flex-wrap: wrap;
   gap: 12px;
@@ -1572,7 +1572,7 @@ html[lang="ar"] .banner-card__emoji {
 }
 .cart-empty__text {
   color: #64748b;
-  font-size: 0.92rem;
+  font-size: 15px;
   line-height: 1.6;
 }
 .cart-item {
@@ -1607,7 +1607,7 @@ html[lang="ar"] .banner-card__emoji {
   text-overflow: ellipsis;
 }
 .cart-item__price {
-  font-size: 0.92rem;
+  font-size: 15px;
   color: #15803d !important;
   font-weight: 700;
   margin-top: 4px;
@@ -1626,7 +1626,7 @@ html[lang="ar"] .banner-card__emoji {
   color: #1e293b;
   border: 1px solid #cbd5e1;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1663,7 +1663,7 @@ html[lang="ar"] .banner-card__emoji {
   padding: 6px 14px;
   background-color: #00a63e;
   color: #ffffff !important;
-  font-size: 0.82rem;
+  font-size: 15px;
   font-weight: 600;
   border: none;
   border-radius: 20px;
@@ -1726,7 +1726,7 @@ html[lang="ar"] .banner-card__emoji {
   display: block;
   margin-top: 12px;
   color: #168a3e;
-  font-size: 0.9rem;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.4;
   text-align: center;
@@ -1754,7 +1754,7 @@ html[data-theme="dark"] .cart-sidebar__view {
   color: #fff;
   padding: 14px 20px;
   border-radius: 10px;
-  font-size: 0.88rem;
+  font-size: 15px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1821,7 +1821,7 @@ html[data-theme="dark"] .cart-sidebar__view {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  font-size: 0.68rem;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.18em;
   color: var(--gray);

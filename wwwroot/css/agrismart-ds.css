@@ -295,3 +295,10 @@ body:not(.merchant-sidebar-mode) .nav .btn-auth-link::after {
     font-size: 0.72rem;
   }
 }
+
+/* The current page stands out clearly in the menu. */
+html body:not(.merchant-sidebar-mode) .nav .nav__links a.active,
+html body:not(.merchant-sidebar-mode) .nav .nav__links a.is-active {
+  background: var(--ag-fill) !important;
+  color: var(--ag-on-fill) !important;
+}
