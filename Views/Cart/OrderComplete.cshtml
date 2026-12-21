@@ -80,7 +80,8 @@
     <link rel="stylesheet" href="~/css/app-promo.css" />
     <link rel="stylesheet" href="~/css/agrismart-ds.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-pages.css" asp-append-version="true" />
-  </head>
+      <link rel="stylesheet" href="~/css/agrismart-icons.css" asp-append-version="true" />
+</head>
   <body
     class="antialiased selection:bg-brand-500 selection:text-white"
     data-requires-auth="true"
@@ -334,7 +335,7 @@
                 aria-label="Add to wishlist"
                 class="text-gray-400 hover:text-red-500 transition"
               >
-                ♡
+                <i class="ag-ico ag-ico--heart" aria-hidden="true"></i>
               </button>
             </div>
             <div class="w-full h-32 flex items-center justify-center p-2 mb-2">
@@ -358,8 +359,8 @@
               class="text-[9px] bg-red-100 text-red-600 font-bold px-1.5 py-0.5 rounded"
               >20%</span
             >
-            <span class="text-xs font-extrabold text-gray-900">JD28,99</span>
-            <span class="text-[10px] text-gray-400 line-through">JD35.99</span>
+            <span class="text-xs font-extrabold text-gray-900">$28.99</span>
+            <span class="text-[10px] text-gray-400 line-through">$35.99</span>
           </div>
         </div>
         <!-- Card 2: Snake Plant -->
@@ -376,7 +377,7 @@
                 aria-label="Add to wishlist"
                 class="text-gray-400 hover:text-red-500 transition"
               >
-                ♡
+                <i class="ag-ico ag-ico--heart" aria-hidden="true"></i>
               </button>
             </div>
             <div class="w-full h-32 flex items-center justify-center p-2 mb-2">
@@ -396,7 +397,7 @@
             </div>
           </div>
           <div class="mt-3">
-            <span class="text-xs font-extrabold text-gray-900">JD22,50</span>
+            <span class="text-xs font-extrabold text-gray-900">$22.50</span>
           </div>
         </div>
         <!-- Card 3: Lavender -->
@@ -413,7 +414,7 @@
                 aria-label="Add to wishlist"
                 class="text-gray-400 hover:text-red-500 transition"
               >
-                ♡
+                <i class="ag-ico ag-ico--heart" aria-hidden="true"></i>
               </button>
             </div>
             <div class="w-full h-32 flex items-center justify-center p-2 mb-2">
@@ -437,8 +438,8 @@
               class="text-[9px] bg-red-100 text-red-600 font-bold px-1.5 py-0.5 rounded"
               >16%</span
             >
-            <span class="text-xs font-extrabold text-gray-900">JD15,00</span>
-            <span class="text-[10px] text-gray-400 line-through">JD18.00</span>
+            <span class="text-xs font-extrabold text-gray-900">$15.00</span>
+            <span class="text-[10px] text-gray-400 line-through">$18.00</span>
           </div>
         </div>
         <!-- Card 4: ZZ Plant -->
@@ -455,7 +456,7 @@
                 aria-label="Add to wishlist"
                 class="text-gray-400 hover:text-red-500 transition"
               >
-                ♡
+                <i class="ag-ico ag-ico--heart" aria-hidden="true"></i>
               </button>
             </div>
             <div class="w-full h-32 flex items-center justify-center p-2 mb-2">
@@ -475,7 +476,7 @@
             </div>
           </div>
           <div class="mt-3">
-            <span class="text-xs font-extrabold text-gray-900">JD24,00</span>
+            <span class="text-xs font-extrabold text-gray-900">$24.00</span>
           </div>
         </div>
         <!-- Card 5: Monstera Deliciosa -->
@@ -492,7 +493,7 @@
                 aria-label="Add to wishlist"
                 class="text-gray-400 hover:text-red-500 transition"
               >
-                ♡
+                <i class="ag-ico ag-ico--heart" aria-hidden="true"></i>
               </button>
             </div>
             <div class="w-full h-32 flex items-center justify-center p-2 mb-2">
@@ -516,8 +517,8 @@
               class="text-[9px] bg-red-100 text-red-600 font-bold px-1.5 py-0.5 rounded"
               >20%</span
             >
-            <span class="text-xs font-extrabold text-gray-900">JD25,99</span>
-            <span class="text-[10px] text-gray-400 line-through">JD30.99</span>
+            <span class="text-xs font-extrabold text-gray-900">$25.99</span>
+            <span class="text-[10px] text-gray-400 line-through">$30.99</span>
           </div>
         </div>
       </div>
@@ -627,7 +628,7 @@
               Questions About Agrismart
             </h2>
             <p class="text-xs sm:text-sm text-gray-500 mt-1">
-              Questions About MyFurnish We Answer Here:
+              Questions We Answer Here:
             </p>
           </div>
           <!-- Accordion Items -->
@@ -712,7 +713,7 @@
               </summary>
               <p class="text-xs text-gray-500 mt-2.5 leading-relaxed">
                 Subscribe to our weekly botanical newsletter below or join our
-                Plantify rewards loyalty program for member-exclusive coupons.
+                Agrismart rewards loyalty program for member-exclusive coupons.
               </p>
             </details>
             <!-- Item 4 -->
@@ -896,11 +897,11 @@
           </svg>
           <span data-i18n="cartTitle">My Cart</span>
         </div>
-        <div class="cart-sidebar__close" onclick="closeCart()">✕</div>
+        <div class="cart-sidebar__close" onclick="closeCart()" role="button" tabindex="0" aria-label="Close"><i class="ag-ico ag-ico--x" aria-hidden="true"></i></div>
       </div>
       <div class="cart-sidebar__body" id="cartBody">
         <div class="cart-empty" id="cartEmpty">
-          <div class="cart-empty__icon">🪴</div>
+          <div class="cart-empty__icon"><i class="ag-ico ag-ico--cart" aria-hidden="true"></i></div>
           <div class="cart-empty__text" data-i18n="cartEmpty">
             Your cart is empty.<br />Start adding some beautiful plants!
           </div>
@@ -921,12 +922,12 @@
     <div class="cart-overlay" id="wishOverlay" onclick="closeWish()"></div>
     <div class="cart-sidebar" id="wishSidebar">
       <div class="cart-sidebar__header">
-        <div class="cart-sidebar__title">❤️ <span data-i18n="wishlistTitle">My Wishlist</span></div>
-        <div class="cart-sidebar__close" onclick="closeWish()">✕</div>
+        <div class="cart-sidebar__title"><span class="ag-ibtn ag-ibtn--danger ag-ibtn--sm" aria-hidden="true"><i class="ag-ico ag-ico--heart-fill"></i></span> <span data-i18n="wishlistTitle">My Wishlist</span></div>
+        <div class="cart-sidebar__close" onclick="closeWish()" role="button" tabindex="0" aria-label="Close"><i class="ag-ico ag-ico--x" aria-hidden="true"></i></div>
       </div>
       <div class="cart-sidebar__body" id="wishBody">
         <div class="cart-empty" id="wishEmpty">
-          <div class="cart-empty__icon">❤️</div>
+          <div class="cart-empty__icon"><i class="ag-ico ag-ico--heart-fill" aria-hidden="true"></i></div>
           <div class="cart-empty__text" data-i18n="wishlistEmpty">
             Your wishlist is empty.<br />Start adding some beautiful plants!
           </div>

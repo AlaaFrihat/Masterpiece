@@ -340,14 +340,14 @@
             wishNotice.innerHTML = `
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="flex items-center gap-2">
-                  <span class="text-xl">❤️</span>
+                  <span class="ag-ibtn ag-ibtn--danger" aria-hidden="true"><i class="ag-ico ag-ico--heart-fill"></i></span>
                   <div>
                     <p class="font-bold text-sm text-amber-900">${isAr ? `لديك ${wishEntries.length} منتج محفوظ في قائمة المفضلة` : `You have ${wishEntries.length} item(s) in your wishlist!`}</p>
                     <p class="text-[11px] text-amber-700">${isAr ? "هل ترغب في نقلها إلى سلة الشراء لإتمام الطلب الآن؟" : "Would you like to move these saved items to your cart to checkout now?"}</p>
                   </div>
                 </div>
                 <button type="button" id="moveWishlistToCartBtn" class="shrink-0 rounded-lg bg-[#00873a] px-4 py-2 font-bold text-xs text-white hover:bg-green-800 transition shadow-sm">
-                  ${isAr ? "إضافة الكل إلى السلة للشراء 🛒" : "Move All to Cart 🛒"}
+                  ${isAr ? "إضافة الكل إلى السلة للشراء" : "Move All to Cart"}
                 </button>
               </div>
             `;
@@ -395,7 +395,7 @@
       const discountLabelEl = document.querySelector("#discountRow dt");
       if (discountLabelEl) {
         if (appliedCpn && appliedCpn.code && discount > 0) {
-          discountLabelEl.innerHTML = `<span>${isAr ? "خصم الكوبون" : "Coupon discount"} (<b>${appliedCpn.code}</b>):</span> <button type="button" id="removeCouponBtn" class="text-[10px] text-red-500 hover:underline" title="Remove coupon">✕</button>`;
+          discountLabelEl.innerHTML = `<span>${isAr ? "خصم الكوبون" : "Coupon discount"} (<b>${appliedCpn.code}</b>):</span> <button type="button" id="removeCouponBtn" class="text-[10px] text-red-500 hover:underline" title="Remove coupon" aria-label="Remove coupon"><i class="ag-ico ag-ico--x" aria-hidden="true"></i></button>`;
           const remBtn = document.getElementById("removeCouponBtn");
           if (remBtn) {
             remBtn.onclick = () => {

@@ -79,7 +79,8 @@
     <link rel="stylesheet" href="~/css/app-promo.css" />
     <link rel="stylesheet" href="~/css/agrismart-ds.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-pages.css" asp-append-version="true" />
-  </head>
+      <link rel="stylesheet" href="~/css/agrismart-icons.css" asp-append-version="true" />
+</head>
   <body
     class="antialiased selection:bg-brand-500 selection:text-white"
     data-requires-auth="true"
@@ -579,7 +580,7 @@
               Questions About Agrismart
             </h2>
             <p class="text-xs sm:text-sm text-gray-500 mt-1">
-              Questions About MyFurnish We Answer Here:
+              Questions We Answer Here:
             </p>
           </div>
           <!-- Accordion Items -->
@@ -664,7 +665,7 @@
               </summary>
               <p class="text-xs text-gray-500 mt-2.5 leading-relaxed">
                 Subscribe to our weekly botanical newsletter below or join our
-                Plantify rewards loyalty program for member-exclusive coupons.
+                Agrismart rewards loyalty program for member-exclusive coupons.
               </p>
             </details>
             <!-- Item 4 -->
@@ -848,11 +849,11 @@
           </svg>
           <span data-i18n="cartTitle">My Cart</span>
         </div>
-        <div class="cart-sidebar__close" onclick="closeCart()">✕</div>
+        <div class="cart-sidebar__close" onclick="closeCart()" role="button" tabindex="0" aria-label="Close"><i class="ag-ico ag-ico--x" aria-hidden="true"></i></div>
       </div>
       <div class="cart-sidebar__body" id="cartBody">
         <div class="cart-empty" id="cartEmpty">
-          <div class="cart-empty__icon">🪴</div>
+          <div class="cart-empty__icon"><i class="ag-ico ag-ico--cart" aria-hidden="true"></i></div>
           <div class="cart-empty__text" data-i18n="cartEmpty">
             Your cart is empty.<br />Start adding some beautiful plants!
           </div>
@@ -873,12 +874,12 @@
     <div class="cart-overlay" id="wishOverlay" onclick="closeWish()"></div>
     <div class="cart-sidebar" id="wishSidebar">
       <div class="cart-sidebar__header">
-        <div class="cart-sidebar__title">❤️ <span data-i18n="wishlistTitle">My Wishlist</span></div>
-        <div class="cart-sidebar__close" onclick="closeWish()">✕</div>
+        <div class="cart-sidebar__title"><span class="ag-ibtn ag-ibtn--danger ag-ibtn--sm" aria-hidden="true"><i class="ag-ico ag-ico--heart-fill"></i></span> <span data-i18n="wishlistTitle">My Wishlist</span></div>
+        <div class="cart-sidebar__close" onclick="closeWish()" role="button" tabindex="0" aria-label="Close"><i class="ag-ico ag-ico--x" aria-hidden="true"></i></div>
       </div>
       <div class="cart-sidebar__body" id="wishBody">
         <div class="cart-empty" id="wishEmpty">
-          <div class="cart-empty__icon">❤️</div>
+          <div class="cart-empty__icon"><i class="ag-ico ag-ico--heart-fill" aria-hidden="true"></i></div>
           <div class="cart-empty__text" data-i18n="wishlistEmpty">
             Your wishlist is empty.<br />Start adding some beautiful plants!
           </div>

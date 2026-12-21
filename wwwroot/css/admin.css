@@ -123,7 +123,7 @@ button {
   gap: 3px;
 }
 
-.admin-nav button {
+.admin-nav :is(button, a) {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -136,12 +136,12 @@ button {
   font-weight: 500;
 }
 
-.admin-nav button:hover {
+.admin-nav :is(button, a):hover {
   background: #f1f4f2;
   color: #173a1e;
 }
 
-.admin-nav button.active {
+.admin-nav :is(button, a).active {
   background: var(--green);
   color: #fff;
   box-shadow: 0 3px 8px #1c6c2e2b;
@@ -1673,7 +1673,7 @@ html[data-theme="dark"] .admin-page .row-action:hover {
   margin-right: auto;
 }
 
-[dir="rtl"] .admin-nav button {
+[dir="rtl"] .admin-nav :is(button, a) {
   text-align: right;
 }
 
@@ -2352,26 +2352,26 @@ html[data-theme="dark"] .admin-nav-group {
   color: #688a74;
 }
 
-html[data-theme="dark"] .admin-nav button {
+html[data-theme="dark"] .admin-nav :is(button, a) {
   color: #9bb3a3;
 }
 
-html[data-theme="dark"] .admin-nav button:hover {
+html[data-theme="dark"] .admin-nav :is(button, a):hover {
   background: #132b1c;
   color: #ecfdf5;
 }
 
-html[data-theme="dark"] .admin-nav button.active {
+html[data-theme="dark"] .admin-nav :is(button, a).active {
   background: #15803d;
   color: #ffffff;
 }
 
-html[data-theme="dark"] .admin-nav button b {
+html[data-theme="dark"] .admin-nav :is(button, a) b {
   background: #12331c;
   color: #86efac;
 }
 
-html[data-theme="dark"] .admin-nav button.active b {
+html[data-theme="dark"] .admin-nav :is(button, a).active b {
   background: #14532d;
   color: #bbf7d0;
 }

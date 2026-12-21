@@ -366,8 +366,8 @@ html body .admin-sidebar .admin-brand img {
   background: #f3f6f2;
 }
 
-html body .admin-sidebar .admin-nav button,
-html[data-theme] body .admin-sidebar .admin-nav button,
+html body .admin-sidebar .admin-nav :is(button, a),
+html[data-theme] body .admin-sidebar .admin-nav :is(button, a),
 html body .admin-sidebar .live-store,
 html[data-theme] body .admin-sidebar .live-store {
   border-radius: 14px;
@@ -380,14 +380,14 @@ html body .admin-sidebar .live-store {
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-html body .admin-sidebar .admin-nav button:hover,
+html body .admin-sidebar .admin-nav :is(button, a):hover,
 html body .admin-sidebar .live-store:hover {
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
 
-html body .admin-sidebar .admin-nav button.active,
-html[data-theme] body .admin-sidebar .admin-nav button.active {
+html body .admin-sidebar .admin-nav :is(button, a).active,
+html[data-theme] body .admin-sidebar .admin-nav :is(button, a).active {
   background: var(--ag-bright);
   color: #062b1a;
 }

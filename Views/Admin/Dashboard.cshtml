@@ -44,6 +44,14 @@
             </div>
           </div>
 
+          <article class="ag-card alerts-panel attention-panel" id="attentionPanel" aria-live="polite">
+            <div class="ag-card-head">
+              <h2>Needs your attention</h2>
+              <span class="alert-count" id="attentionCount">—</span>
+            </div>
+            <div class="alert-list" id="attentionList"></div>
+          </article>
+
           <section class="metric-grid">
           <article class="metric">
             <div><small>Total Gross Sales</small><strong>$48,920.50</strong></div>
@@ -56,9 +64,9 @@
             <footer><b class="amber">18 awaiting packaging</b><small>12 in transit</small></footer>
           </article>
           <article class="metric">
-            <div><small>Botanical Inventory</small><strong>1,840 <em>pots</em></strong></div>
+            <div><small>Botanical Inventory</small><strong id="statUnits">— <em>units</em></strong></div>
             <span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-9 6-14 15-14 0 9-5 14-12 14H5z"/><path d="M5 19c3-5 6-7 10-9"/></svg></span>
-            <footer><b>94% Healthy</b><small>6 Room Categories</small></footer>
+            <footer><b id="statSkus">— SKUs</b><small id="statRooms">— Room Categories</small></footer>
           </article>
           <article class="metric">
             <div><small>Customer Experience</small><strong>4.9 <em>/ 5.0</em></strong></div>
@@ -128,17 +136,6 @@
             </article>
           </div>
 
-          <article class="ag-card alerts-panel">
-            <div class="ag-card-head">
-              <h2>Nursery Stock Alerts</h2>
-              <span class="alert-count">3 Action Items</span>
-            </div>
-            <div class="alert-list">
-              <div><b class="alert-icon red">!</b><span><strong>Variegated Monstera Albo</strong><small>Greenhouse Bay 3 · High Demand</small></span><em>2 Left<br /><small>Restock</small></em></div>
-              <div><b class="alert-icon amber">◐</b><span><strong>ZZ Raven (Zamioculcas)</strong><small>Watering schedule due today</small></span><em>4 Left<br /><small>Log Mist</small></em></div>
-              <div><b class="alert-icon green">▣</b><span><strong>Peace Lily (Spathiphyllum)</strong><small>Order PO-9482 placed (40 pots)</small></span><em>In Transit<br /><small>Tomorrow</small></em></div>
-            </div>
-          </article>
         </section>
       </main>
     </div>
@@ -166,6 +163,10 @@
     <script src="~/js/language.js"></script>
     <script src="~/js/header.js"></script>
     <script src="~/js/admin-auth.js"></script>
+    <script src="~/js/stock-manager.js"></script>
+    <script src="~/js/admin-plants-seed.js"></script>
+    <script src="~/js/admin-nurseries-seed.js"></script>
+    <script src="~/js/admin-stats.js"></script>
     <script src="~/js/admin-dashboard.js"></script>
     <script src="~/js/admin-number-motion.js"></script>
   </body>

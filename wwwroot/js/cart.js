@@ -177,7 +177,7 @@ function updateCartUI() {
               <button onclick="changeQty('${k}',-1)">−</button>
               <span>${item.qty}</span>
               <button onclick="changeQty('${k}',1)" ${atLimit ? 'disabled style="opacity:0.35;cursor:not-allowed;"' : ""}>+</button>
-              <span class="cart-item__remove" onclick="removeItem('${k}')">🗑️</span>
+              <span class="cart-item__remove" onclick="removeItem('${k}')" title="Remove" role="button" aria-label="Remove item"><i class="ag-ico ag-ico--trash" aria-hidden="true"></i></span>
             </div>
             <div style="font-size:14px;margin-top:2px;font-weight:600;color:${atLimit ? "#dc2626" : "#64748b"};">
               ${atLimit ? `Limit reached (${maxStock} max)` : `Stock: ${maxStock}`}

@@ -219,7 +219,8 @@
     </style>
     <link rel="stylesheet" href="~/css/merchant-sidebar.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-dash.css" asp-append-version="true" />
-  </head>
+      <link rel="stylesheet" href="~/css/agrismart-icons.css" asp-append-version="true" />
+</head>
 
   <body style="position: relative">
     <!-- Shared SVG Sprite from index.html -->
@@ -1164,11 +1165,11 @@
           </svg>
           <span data-i18n="cartTitle">My Cart</span>
         </div>
-        <div class="cart-sidebar__close" onclick="closeCart()">✕</div>
+        <div class="cart-sidebar__close" onclick="closeCart()" role="button" tabindex="0" aria-label="Close"><i class="ag-ico ag-ico--x" aria-hidden="true"></i></div>
       </div>
       <div class="cart-sidebar__body" id="cartBody">
         <div class="cart-empty" id="cartEmpty">
-          <div class="cart-empty__icon">🪴</div>
+          <div class="cart-empty__icon"><i class="ag-ico ag-ico--cart" aria-hidden="true"></i></div>
           <div class="cart-empty__text" data-i18n="cartEmpty">
             Your cart is empty.<br />Start adding some beautiful plants!
           </div>

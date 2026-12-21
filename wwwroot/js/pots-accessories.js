@@ -110,7 +110,7 @@
       const id = card?.dataset?.productId || "pot_" + name.toLowerCase().replace(/\s+/g, "_");
       const inWish = Boolean(w[id] || (name && Object.values(w).some((item) => item.name === name)));
       button.setAttribute("aria-pressed", String(inWish));
-      button.textContent = inWish ? "♥" : "♡";
+      button.innerHTML = '<i class="ag-ico ag-ico--heart" aria-hidden="true"></i>';
       button.style.color = inWish ? "#f84141" : "";
     });
   };
@@ -131,15 +131,15 @@
       if (w[id]) {
         delete w[id];
         button.setAttribute("aria-pressed", "false");
-        button.textContent = "♡";
+        button.innerHTML = '<i class="ag-ico ag-ico--heart" aria-hidden="true"></i>';
         button.style.color = "";
         if (typeof showToast === "function") showToast("Item removed from wishlist.");
       } else {
         w[id] = { name, price, img };
         button.setAttribute("aria-pressed", "true");
-        button.textContent = "♥";
+        button.innerHTML = '<i class="ag-ico ag-ico--heart" aria-hidden="true"></i>';
         button.style.color = "#f84141";
-        if (typeof showToast === "function") showToast("❤️ Added to wishlist!", "success");
+        if (typeof showToast === "function") showToast("Added to wishlist!", "success");
       }
       saveWishlist(w);
     });

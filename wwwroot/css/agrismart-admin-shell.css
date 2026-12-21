@@ -53,7 +53,7 @@ html[dir="rtl"] body.ag-admin { font-family: Cairo, var(--ag-font); }
 .ag-admin[data-admin-page] .ag-logo img { display: block; width: auto; height: 44px; }
 .ag-admin .side-label { margin: 0; padding: 14px 14px 6px; color: #6ee7b7; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; }
 .admin-nav { display: flex; flex-direction: column; gap: 6px; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.25) transparent; }
-.ag-admin .admin-nav button {
+.ag-admin .admin-nav :is(button, a) {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -66,11 +66,12 @@ html[dir="rtl"] body.ag-admin { font-family: Cairo, var(--ag-font); }
   color: #c3d3c8;
   font-weight: 600;
   text-align: start;
+  text-decoration: none;
 }
-.ag-admin .admin-nav button svg { color: #8fa898; }
-.ag-admin .admin-nav button:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
-.ag-admin .admin-nav button.active { background: var(--ag-bright); color: #062b1a; }
-.ag-admin .admin-nav button.active svg { color: #062b1a; }
+.ag-admin .admin-nav :is(button, a) svg { color: #8fa898; }
+.ag-admin .admin-nav :is(button, a):hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.ag-admin .admin-nav :is(button, a).active { background: var(--ag-bright); color: #062b1a; }
+.ag-admin .admin-nav :is(button, a).active svg { color: #062b1a; }
 .ag-admin a.live-store { margin-top: auto; padding: 10px 14px; color: #8fa898; font-size: 13px; font-weight: 600; text-decoration: none; }
 .ag-admin a.live-store:hover { color: #fff; }
 .admin-main { min-width: 0; margin-inline-start: var(--ag-side-w); padding: 22px 32px 48px; display: flex; flex-direction: column; gap: 22px; }
@@ -207,7 +208,7 @@ html[dir="rtl"] .ag-admin .logout-button svg { transform: scaleX(-1); }
 .ag-admin[data-admin-page] .ag-logo img { height: 34px; }
 .ag-admin .side-label { padding-block: 8px 2px; }
 .admin-nav { gap: 2px; }
-.ag-admin .admin-nav button { flex-shrink: 0; min-height: 38px; }
+.ag-admin .admin-nav :is(button, a) { flex-shrink: 0; min-height: 38px; }
 .ag-admin a.live-store { padding-block: 6px; }
 .ag-admin .logout-button { min-height: 42px; margin-top: 2px; }
 }

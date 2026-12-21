@@ -267,7 +267,7 @@
 
     const currentActiveSection = determineCurrentSection();
 
-    document.querySelectorAll(".admin-nav button").forEach((button) => {
+    document.querySelectorAll(".admin-nav :is(button, a)").forEach((button) => {
       button.removeAttribute("onclick");
       if (!button.dataset.section) {
         const text = button.textContent.toLowerCase();
@@ -316,6 +316,12 @@
       const sec = button.dataset.section;
       if (sec) {
         button.classList.toggle("active", sec === currentActiveSection);
+      }
+
+      // Real links keep their own href, so they open normally (new tab, copy link, back button).
+      if (button.tagName === "A") {
+        if (sec && sec === currentActiveSection) button.setAttribute("aria-current", "page");
+        return;
       }
 
       button.addEventListener("click", (e) => {

@@ -307,6 +307,19 @@
     "SKUs total": "إجمالي الأصناف",
     "+14 newly propagated": "+14 شتلة جديدة مفرخة",
     "Sale & Promo Campaigns": "حملات العروض والخصومات",
+    "Plants on sale": "نباتات عليها خصم",
+    "Needs your attention": "تحتاج انتباهك",
+    "Find your fit": "اختر الأنسب لك",
+    "Start with": "ابدأ من",
+    "your space": "مكانك",
+    "Low-light room": "غرفة قليلة الضوء",
+    "Plants that cope with shade": "نباتات تتحمل الظل",
+    "I have a cat or dog": "عندي قطة أو كلب",
+    "Pet-safe plants only": "النباتات الآمنة فقط",
+    "I don't have much time": "ما عندي وقت",
+    "Easy care, little watering": "عناية سهلة وسقاية قليلة",
+    "◷ Discounts set in this inventory": "◷ خصومات محددة من هذا المخزون",
+    "Low or sold out": "منخفض أو نافد",
     "50% Autumn Promo": "عرض الخريف 50%",
     "Expires in 9d 14h": "ينتهي خلال 9 أيام و14 ساعة",
     "Critical & Depleted Stock": "مخزون حرج وشبه منتهٍ",
@@ -2258,8 +2271,8 @@
     "Other Product": "منتجات أخرى",
     "Questions About Agrismart": "أسئلة حول أجري سمارت",
     "Questions About Plantify": "أسئلة حول بلانتيفاي",
-    "Questions About MyFurnish We Answer Here:":
-      "إجابات عن أسئلتك حول ماي فيرنيش:",
+    "Questions We Answer Here:":
+      "إجابات عن أسئلتكم هنا:",
     "Where can I get complete information about a plant?":
       "أين أجد معلومات كاملة عن النبتة؟",
     "Where can I track my order?": "أين يمكنني تتبع طلبي؟",
@@ -2605,8 +2618,8 @@
     "Thank you for subscribing!": "شكرًا لاشتراكك!",
     "Enter Email For Subcribe New Product":
       "أدخل بريدك الإلكتروني لتصلك أخبار المنتجات الجديدة",
-    "Subscribe to our weekly botanical newsletter below or join our Plantify rewards loyalty program for member-exclusive coupons.":
-      "اشترك في نشرتنا الأسبوعية عن النباتات أو انضم إلى برنامج مكافآت بلانتيفاي للحصول على قسائم حصرية للأعضاء.",
+    "Subscribe to our weekly botanical newsletter below or join our Agrismart rewards loyalty program for member-exclusive coupons.":
+      "اشترك في نشرتنا الأسبوعية عن النباتات أو انضم إلى برنامج مكافآت أجري سمارت للحصول على قسائم حصرية للأعضاء.",
     "Explore Our Other Product": "اكتشف منتجاتنا الأخرى",
     "View Cart": "عرض السلة",
     "Payment processing is not available yet.":
@@ -3884,8 +3897,8 @@
       const dynamicCartPage = clean.match(/^(.+?) added to your cart\.$/i);
       if (dynamicCartPage)
         return `تمت إضافة ${translations[dynamicCartPage[1]] || dynamicCartPage[1]} إلى سلتك.`;
-      const dynamicWishlist = clean.match(/^❤️ Added to wishlist!$/i);
-      if (dynamicWishlist) return "❤️ أُضيف إلى قائمة الأمنيات!";
+      const dynamicWishlist = clean.match(/^(?:❤️ )?Added to wishlist!$/i);
+      if (dynamicWishlist) return "أُضيف إلى قائمة الأمنيات!";
 
       // Prefix check (emojis, icons, bullets, symbols)
       const prefixMatch = clean.match(/^([^\p{L}\p{N}]+)/u);

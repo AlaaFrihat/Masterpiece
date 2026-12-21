@@ -24,6 +24,33 @@
     out: ["Out of stock", "نفد من المخزون"],
     left: ["Only {n} left", "بقي {n} فقط"],
     related: ["Explore Our <span class=\"text-[#1aa349]\">Other Plants</span>", "اكتشف <span class=\"text-[#1aa349]\">نباتات أخرى</span>"],
+    glanceLight: ["Light", "الإضاءة"],
+    glanceWater: ["Water", "الري"],
+    glanceTemp: ["Temperature", "الحرارة"],
+    glanceLevel: ["Care level", "مستوى العناية"],
+    glanceSafety: ["Safety", "السلامة"],
+    safetyShort: ["Read the label, wear gloves, keep away from children and pets.", "اقرأ العبوة، وارتدِ قفازات، وأبعده عن الأطفال والحيوانات الأليفة."],
+    glanceSun: ["Sun", "الشمس"],
+    glanceDepth: ["Sow depth", "عمق الزراعة"],
+    glanceGerm: ["Germination", "الإنبات"],
+    glanceOften: ["How often", "كم مرة"],
+    fullSun: ["Full sun", "شمس كاملة"],
+    partSun: ["Part sun", "شمس جزئية"],
+    surface: ["On the surface (needs light)", "على السطح (يحتاج ضوءاً)"],
+    inPot: ["Grow in a pot", "يُزرع في أصيص"],
+    growing: ["Growing conditions:", "ظروف النمو:"],
+    gSun: ["Sun:", "الشمس:"],
+    gDepth: ["Sowing depth:", "عمق الزراعة:"],
+    gGerm: ["Germination:", "الإنبات:"],
+    gTemp: ["Best temperature:", "أفضل حرارة:"],
+    gSpace: ["Spacing:", "المسافة بين النباتات:"],
+    gHarvest: ["Time to harvest or bloom:", "المدة حتى الحصاد أو الإزهار:"],
+    tip: ["Tip:", "نصيحة:"],
+    howTo: ["How to use:", "طريقة الاستخدام:"],
+    howToSafe: ["How to use it safely:", "طريقة الاستخدام الآمن:"],
+    safetyFirst: ["Safety first", "السلامة أولاً"],
+    useSafely: ["Using it safely", "للاستخدام الآمن"],
+    labelWins: ["These are general guidelines. The instructions on the product label always come first.", "هذه إرشادات عامة. تعليمات العبوة هي المرجع الأول دائماً."],
     botanical: ["Botanical name:", "الاسم العلمي:"],
     highlights: ["Highlights:", "أبرز المزايا:"],
     soldBy: ["Sold by:", "البائع:"],
@@ -537,6 +564,92 @@
     seeds: { name: ["Seeds & Fertilizers", "بذور وأسمدة"], href: "/Shop/Seeds", back: "backSeeds" },
   };
 
+  // ── Guides: growing conditions and safe use (product-guides.js) ──
+  const guides = () => window.AgrismartProductGuides || null;
+  const callout = (cls, html) => `<div class="rounded-xl border p-4 ${cls}">${html}</div>`;
+  const list = (items) => `<ul class="space-y-1.5 list-disc pl-5 rtl:pl-0 rtl:pr-5">${items}</ul>`;
+  const heading = (key) => `<h4 class="font-bold text-gray-900 mb-2">${esc(pick(LABELS[key]))}</h4>`;
+
+  function glanceChip(label, value, warn) {
+    const tone = warn ? "border-amber-200 bg-amber-50 basis-full" : "border-emerald-100 bg-emerald-50";
+    return `<div class="rounded-xl border ${tone} px-3 py-2">` +
+      `<div class="text-[10px] uppercase tracking-wide text-gray-600 font-semibold">${esc(pick(label))}</div>` +
+      `<div class="text-xs font-bold text-gray-800">${esc(value)}</div></div>`;
+  }
+
+  function renderGlance(chips) {
+    const el = document.getElementById("pd-glance");
+    if (!el) return;
+    el.innerHTML = chips.map((c) => glanceChip(c[0], c[1], c[2])).join("");
+    el.classList.toggle("hidden", chips.length === 0);
+  }
+
+  function plantGlance(name) {
+    const g = guides() && guides().plant(name);
+    if (!g) return [];
+    return [
+      [LABELS.glanceLight, pick(g.light)],
+      [LABELS.glanceWater, pick(g.water)],
+      [LABELS.glanceTemp, `\u2066${g.temp}°C\u2069`],
+      [LABELS.glanceLevel, pick(g.level)],
+    ];
+  }
+
+  const seedDepth = (v) => (v === "surface" ? pick(LABELS.surface) : `${v} ${isAr() ? "سم" : "cm"}`);
+  const seedSpace = (v) => (v === "pot" ? pick(LABELS.inPot) : `${v} ${isAr() ? "سم" : "cm"}`);
+
+  function itemGlance(product) {
+    const g = guides();
+    if (!g) return [];
+    const { type, kind } = product.item;
+    if (kind === "fertilizers" || kind === "protection") {
+      const x = kind === "fertilizers" ? g.fertilizer(product.name) : g.protection(product.name);
+      if (!x) return [];
+      const chips = [[LABELS.glanceOften, pick(x.often)]];
+      if (kind === "protection") chips.push([LABELS.glanceSafety, pick(LABELS.safetyShort), true]);
+      return chips;
+    }
+    if (type !== "seeds") return [];
+    const s = g.seed(product.name);
+    if (!s) return [];
+    return [
+      [LABELS.glanceSun, pick(s.sun === "full" ? LABELS.fullSun : LABELS.partSun)],
+      [LABELS.glanceDepth, seedDepth(s.depth)],
+      [LABELS.glanceGerm, pick(s.germ)],
+      [LABELS.glanceTemp, `\u2066${s.temp}°C\u2069`],
+    ];
+  }
+
+  function guideSection(product) {
+    const g = guides();
+    if (!g) return "";
+    const { type, kind } = product.item;
+    if (kind === "fertilizers" || kind === "protection") {
+      const isProt = kind === "protection";
+      const x = isProt ? g.protection(product.name) : g.fertilizer(product.name);
+      if (!x) return "";
+      const rules = isProt ? g.protectionSafety : g.fertilizerSafety;
+      const firstAid = isProt ? `<p class="mt-3 text-xs font-semibold">${esc(pick(g.firstAid))}</p>` : "";
+      return `<div>${heading(isProt ? "howToSafe" : "howTo")}<ol class="space-y-1.5 list-decimal pl-5 rtl:pl-0 rtl:pr-5">${x.how.map((s) => `<li>${esc(pick(s))}</li>`).join("")}</ol></div>` +
+        callout("bg-amber-50 border-amber-200 text-amber-900",
+          `<h4 class="font-bold mb-2">${esc(pick(isProt ? LABELS.safetyFirst : LABELS.useSafely))}</h4>${list(rules.map((r) => `<li>${esc(pick(r))}</li>`).join(""))}${firstAid}` +
+          `<p class="mt-2 text-xs">${esc(pick(LABELS.labelWins))}</p>`);
+    }
+    if (type !== "seeds") return "";
+    const s = g.seed(product.name);
+    if (!s) return "";
+    const rows = [
+      [LABELS.gSun, pick(s.sun === "full" ? LABELS.fullSun : LABELS.partSun)],
+      [LABELS.gDepth, seedDepth(s.depth)],
+      [LABELS.gGerm, pick(s.germ)],
+      [LABELS.gTemp, `\u2066${s.temp}°C\u2069`],
+      [LABELS.gSpace, seedSpace(s.space)],
+      [LABELS.gHarvest, pick(s.harvest)],
+    ];
+    return `<div>${heading("growing")}${list(rows.map((r) => `<li><strong class="text-gray-800">${esc(pick(r[0]))}</strong> ${esc(r[1])}</li>`).join(""))}</div>` +
+      callout("bg-emerald-50 border-emerald-100 text-gray-700", `<strong class="text-gray-900">${esc(pick(LABELS.tip))}</strong> ${esc(pick(s.tip))}`);
+  }
+
   function itemData(product) {
     const item = product.item;
     const info = ITEM_INFO[item.kind] || null;
@@ -550,6 +663,7 @@
       sku: `AG${item.type === "pots" ? "P" : "S"}-${String(hash).padStart(3, "0")}`,
       cat: label, rating: null, old: null, pets: null,
       tagExtra: ["Agrismart", "أجري سمارت"],
+      glance: () => itemGlance(product),
       sum: [
         item.desc || (info ? info.sum[0] : product.name),
         info ? info.sum[1] : product.name,
@@ -561,12 +675,15 @@
         if (qualities.length) {
           rows.push([LABELS.highlights, [qualities.map((q) => QUALITY[q][0]).join(" · "), qualities.map((q) => QUALITY[q][1]).join(" · ")]]);
         }
-        const tips = info ? `<div><h4 class="font-bold text-gray-900 mb-2">${esc(pick(LABELS.good))}</h4>` +
+        const guide = guideSection(product);
+        // The product guide already covers usage, so the generic category tips only show without one.
+        const tips = info && !guide ? `<div><h4 class="font-bold text-gray-900 mb-2">${esc(pick(LABELS.good))}</h4>` +
           `<ul class="space-y-1.5 list-disc pl-5 rtl:pl-0 rtl:pr-5">${info.tips.map((t) => `<li>${esc(pick(t))}</li>`).join("")}</ul></div>` : "";
         return `<p>${esc(pick(this.sum))}</p>` +
           `<div><h4 class="font-bold text-gray-900 mb-2">${esc(pick(LABELS.details))}</h4>` +
           `<ul class="space-y-1.5 list-disc pl-5 rtl:pl-0 rtl:pr-5">${rows.map((r) =>
             `<li><strong class="text-gray-800">${esc(pick(r[0]))}</strong> ${esc(pick(r[1]))}</li>`).join("")}</ul></div>` +
+          guide +
           tips +
           `<a href="${page.href}" class="inline-block font-semibold text-[#126e33] underline">${esc(pick(LABELS[page.back]))}</a>`;
       },
@@ -646,6 +763,7 @@
       `<span class="text-gray-500 font-normal">(${d.reviews} ${esc(pick(LABELS.review))})</span>`);
 
     set("pd-summary", esc(pick(d.sum)));
+    renderGlance(d.glance ? d.glance() : plantGlance(product.name));
 
     const care = d.care ? ["light", "water", "temp", "feed"].map((k) =>
       `<li><strong class="text-gray-800">${esc(pick(LABELS[k]))}</strong> ${esc(pick(d.care[k]))}</li>`) : [];

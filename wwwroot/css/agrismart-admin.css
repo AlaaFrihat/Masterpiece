@@ -215,4 +215,9 @@ html[dir="rtl"] .room-table td:nth-child(6)::before { content: "متوسط ال�
 .analytics-metrics, .variety-list { grid-template-columns: minmax(0, 1fr); }
 .trajectory-panel .chart-labels span:nth-child(even) { display: none; }
 }
+/* "Needs your attention" list at the top of the dashboard: full-width rows with one clear action each */
+.attention-panel { margin-bottom: 20px; }
+.attention-panel .alert-list { grid-template-columns: minmax(0, 1fr); }
+.attention-panel .alert-list > div { min-height: 64px; }
+.attention-panel .alert-action { flex: 0 0 auto; min-height: 40px; padding-inline: 18px; text-decoration: none; white-space: nowrap; }
 .analytics-content :is(footer b, .channel-row strong, .channel-row strong small, .ltv-card small, .variety-value) { unicode-bidi: plaintext; }

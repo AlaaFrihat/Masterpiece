@@ -265,7 +265,7 @@ document.addEventListener("DOMContentLoaded", () => {
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"/></svg> ${isAr ? "تعديل الصنف" : "Edit Item"}
                     </a>`
                   : `<button type="button" class="btn-merchant btn-merchant--primary" style="font-size:0.85rem; padding:0.45rem 1rem; border-radius:8px; cursor:pointer;" onclick="addToCart('${item.id}', '${itemName.replace(/'/g, "\\'")}', ${Number(item.price)}, '${item.image}')">
-                      ${isAr ? "أضف للسلة 🛒" : "Add to Cart 🛒"}
+                      <i class="ag-ico ag-ico--cart-plus" aria-hidden="true"></i> ${isAr ? "أضف للسلة" : "Add to Cart"}
                     </button>`
               }
             </div>

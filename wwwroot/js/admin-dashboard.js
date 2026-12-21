@@ -83,6 +83,90 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderShipments(rows);
 
+  // Inventory numbers come from the same plant list and stock counts the inventory page uses.
+  const stats = window.AgrismartAdminStats;
+  const renderStats = () => {
+    if (!stats) return;
+    const s = stats.summary();
+    const isAr = getLang() === "ar";
+    const units = document.getElementById("statUnits");
+    const skus = document.getElementById("statSkus");
+    const rooms = document.getElementById("statRooms");
+    if (units) units.innerHTML = `${s.units.toLocaleString("en-US")} <em>${isAr ? "قطعة" : "units"}</em>`;
+    if (skus) skus.textContent = isAr ? `${s.skus} صنفاً` : `${s.skus} SKUs`;
+    if (rooms) rooms.textContent = isAr ? `${s.rooms.length} فئات للغرف` : `${s.rooms.length} Room Categories`;
+  };
+  renderStats();
+  // language.js fires this event before the page finishes switching, so wait a moment.
+  window.addEventListener("agrismart:languagechange", () => setTimeout(renderStats, 60));
+
+  // "Needs your attention": the few things an admin can act on today, each counted from its own source
+  // (nursery applications, stock levels, orders still waiting in the table below).
+  const renderAttention = () => {
+    const list = document.getElementById("attentionList");
+    const count = document.getElementById("attentionCount");
+    if (!list) return;
+    const isAr = getLang() === "ar";
+    const items = [];
+
+    if (stats) {
+      const pending = stats.nurseries().pending;
+      if (pending > 0) {
+        items.push({
+          tone: "amber",
+          icon: "⏳",
+          title: isAr ? (pending === 1 ? "طلب تسجيل مشتل جديد" : `${pending} طلبات تسجيل مشاتل جديدة`) : `${pending} new nursery application${pending === 1 ? "" : "s"}`,
+          sub: isAr ? "بانتظار مراجعة الرخصة" : "Waiting for licence review",
+          href: "/Admin/Nurseries",
+          action: isAr ? "راجع" : "Review",
+        });
+      }
+      stats.summary().critical.slice(0, 2).forEach((plant) => {
+        const soldOut = plant.stock === 0;
+        items.push({
+          tone: soldOut ? "red" : "amber",
+          icon: "!",
+          title: isAr
+            ? `${plant.name}: ${soldOut ? "نفدت الكمية" : `بقي ${plant.stock}`}`
+            : `${plant.name}: ${soldOut ? "sold out" : `${plant.stock} left`}`,
+          sub: isAr ? "أعد التخزين قبل الطلب القادم" : "Restock before the next order",
+          href: "/Admin/Inventory",
+          action: isAr ? "افتح المخزون" : "Open inventory",
+        });
+      });
+    }
+
+    const waiting = rows.filter((r) => r[6] === "amber").length;
+    if (waiting > 0) {
+      items.push({
+        tone: "amber",
+        icon: "▣",
+        title: isAr ? (waiting === 1 ? "طلب واحد بانتظار الشحن" : `${waiting} طلبات بانتظار الشحن`) : `${waiting} order${waiting === 1 ? "" : "s"} waiting to ship`,
+        sub: isAr ? "ما زالت في محطة التجهيز" : "Still at the prep station",
+        href: "/Admin/Live",
+        action: isAr ? "افتح الطلبات" : "Open orders",
+      });
+    }
+
+    if (count) {
+      count.textContent = items.length
+        ? isAr
+          ? items.length === 1 ? "عنصر واحد يحتاج إجراء" : items.length === 2 ? "عنصران يحتاجان إجراء" : `${items.length} عناصر تحتاج إجراء`
+          : `${items.length} action item${items.length === 1 ? "" : "s"}`
+        : isAr ? "كل شيء تمام" : "All clear";
+    }
+    const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    list.innerHTML = items.length
+      ? items
+          .map(
+            (it) => `<div><b class="alert-icon ${it.tone}">${it.icon}</b><span><strong>${esc(it.title)}</strong><small>${esc(it.sub)}</small></span><a class="ag-btn ag-btn--primary alert-action" href="${it.href}">${esc(it.action)}</a></div>`,
+          )
+          .join("")
+      : `<div><b class="alert-icon green">✓</b><span><strong>${isAr ? "لا شيء يحتاج انتباهك الآن" : "Nothing needs your attention right now"}</strong></span></div>`;
+  };
+  renderAttention();
+  window.addEventListener("agrismart:languagechange", () => setTimeout(renderAttention, 60));
+
   // Range Switcher Data
   const rangeData = {
     Today: {
@@ -172,6 +256,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
       renderShipments(rows);
+      renderAttention();
       const isAr = getLang() === "ar";
       toast(
         isAr
@@ -263,11 +348,9 @@ document.addEventListener("DOMContentLoaded", () => {
           plants = JSON.parse(stored);
         }
         if (!Array.isArray(plants) || !plants.length) {
-          // If empty, fetch or use base list
-          plants = [
-            ["Fiddle Leaf Fig", "Ficus lyrata", "Indoor Room", "Foliage Plants", "High", "1x/wk", "$28.99", "48 in stock", "BESTSELLER", 520, true, 28.99],
-            ["Snake Plant", "Sansevieria trifasciata", "Workspace", "Air-Purifying", "Low/Mod", "1x/2wk", "$19.99", "32 in stock", "HARDY", 410, true, 19.99]
-          ];
+          // Nothing saved yet: start from the full starting list, not a two-plant stub,
+          // so adding one plant here does not shrink the inventory page.
+          plants = stats ? stats.plants() : [];
         }
 
         // Add new plant to the top of the inventory

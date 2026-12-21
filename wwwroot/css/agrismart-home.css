@@ -375,6 +375,56 @@ html[dir="rtl"] .ag-home .ag-hero__title {
   background: var(--ag-tint);
 }
 
+/* Pick by your space */
+.ag-space__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ag-home .ag-spacecard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 20px 18px;
+  border: 2px solid transparent;
+  border-radius: 22px;
+  background: var(--ag-tint-2);
+  color: var(--ag-ink);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.ag-home .ag-spacecard svg {
+  margin-bottom: 6px;
+  color: var(--ag-primary-text);
+}
+
+.ag-home .ag-spacecard small {
+  color: var(--ag-ink-3);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ag-home .ag-spacecard:hover,
+.ag-home .ag-spacecard:focus-visible {
+  border-color: var(--ag-primary);
+  transform: translateY(-2px);
+}
+
+html[data-theme="dark"] .ag-home .ag-spacecard {
+  background: var(--ag-tint-2) !important;
+}
+
+@media (max-width: 720px) {
+  .ag-space__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .ag-rooms__more {
   display: flex;
   flex-wrap: wrap;

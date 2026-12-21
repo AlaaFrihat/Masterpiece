@@ -13,164 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.getItem("agrismartAdminLang") ||
     "en";
 
-  const initialPlants = [
-    [
-      "Fiddle Leaf Fig",
-      "Ficus lyrata",
-      "Indoor Room",
-      "Foliage Plants",
-      "High",
-      "1x/wk",
-      "$28.99",
-      "48 in stock",
-      "BESTSELLER",
-      520,
-      true,
-    ],
-    [
-      "Snake Plant",
-      "Sansevieria trifasciata",
-      "Workspace",
-      "Air-Purifying",
-      "Low/Mod",
-      "1x/2wk",
-      "$19.99",
-      "32 in stock",
-      "HARDY",
-      410,
-      true,
-    ],
-    [
-      "ZZ Plant",
-      "Zamioculcas zamiifolia",
-      "Bedroom",
-      "Foliage Plants",
-      "Low",
-      "Dry",
-      "$24.00",
-      "26 in stock",
-      "",
-      350,
-      true,
-    ],
-    [
-      "Peace Lily",
-      "Spathiphyllum wallisii",
-      "Bathroom",
-      "Tropical Flowering",
-      "Medium",
-      "2x/wk",
-      "$24.99",
-      "8 left (Low Stock)",
-      "",
-      280,
-      false,
-    ],
-    [
-      "Monstera Deliciosa",
-      "Monstera deliciosa",
-      "Indoor Room",
-      "Foliage Plants",
-      "Indirect",
-      "1x/wk",
-      "$34.99",
-      "0 units (Sold Out)",
-      "DEPLETED",
-      450,
-      false,
-    ],
-    [
-      "Phalaenopsis Orchid",
-      "Orchidaceae",
-      "Outdoor / Balcony",
-      "Tropical Flowering",
-      "Filtered",
-      "Ice Cube/wk",
-      "$27.00",
-      "19 in stock",
-      "50% OFF",
-      132,
-      false,
-    ],
-    [
-      "Lucky Bamboo",
-      "Dracaena sanderiana",
-      "Workspace",
-      "Air-Purifying",
-      "Moderate",
-      "Hydro",
-      "$22.00",
-      "40 in stock",
-      "",
-      150,
-      false,
-    ],
-    [
-      "French Lavender",
-      "Lavandula dentata",
-      "Outdoor / Balcony",
-      "Flowering & Herbs",
-      "Full Sun",
-      "Low",
-      "$15.00",
-      "35 in stock",
-      "50% OFF",
-      300,
-      false,
-    ],
-    [
-      "Aloe Vera Medicinal",
-      "Aloe barbadensis",
-      "Workspace",
-      "Succulents & Cacti",
-      "High Sun",
-      "1x/3wk",
-      "$14.50",
-      "52 in stock",
-      "HARDY",
-      290,
-      false,
-    ],
-    [
-      "Bird of Paradise",
-      "Strelitzia nicolai",
-      "Indoor Room",
-      "Tropical Flowering",
-      "High Sun",
-      "2x/wk",
-      "$45.00",
-      "12 in stock",
-      "BESTSELLER",
-      180,
-      false,
-    ],
-    [
-      "Golden Pothos Devil’s Ivy",
-      "Epipremnum aureum",
-      "Bedroom",
-      "Air-Purifying",
-      "Low/Mod",
-      "1x/wk",
-      "$16.00",
-      "64 in stock",
-      "",
-      480,
-      false,
-    ],
-    [
-      "Jade Plant Money Tree",
-      "Crassula ovata",
-      "Workspace",
-      "Succulents & Cacti",
-      "Bright Sun",
-      "1x/2wk",
-      "$19.00",
-      "28 in stock",
-      "HARDY",
-      210,
-      false,
-    ],
-  ];
+  // The starting list lives in admin-plants-seed.js so other admin pages can count the same plants.
+  const initialPlants = window.AGRISMART_ADMIN_PLANTS_SEED || [];
 
   const STANDARD_BASE_PRICES = {
     "Fiddle Leaf Fig": 28.99,
@@ -397,6 +241,55 @@ document.addEventListener("DOMContentLoaded", () => {
     if (metricActiveEl) {
       metricActiveEl.innerHTML = `${plants.length} <em>SKUs total</em>`;
     }
+
+    // Sale and low-stock cards are counted from the same list and stock numbers as the table above.
+    if (window.AgrismartAdminStats) {
+      const s = window.AgrismartAdminStats.summary(plants);
+      const isAr = getLang() === "ar";
+      const saleCount = document.getElementById("metricSaleCount");
+      const saleNote = document.getElementById("metricSaleNote");
+      const critCount = document.getElementById("metricCriticalCount");
+      const critNote = document.getElementById("metricCriticalNote");
+      if (saleCount) saleCount.textContent = s.onSale;
+      if (saleNote) {
+        saleNote.textContent = isAr
+          ? `${s.onSale} من ${s.skus} أصناف`
+          : `${s.onSale} of ${s.skus} SKUs discounted`;
+      }
+      if (critCount) {
+        critCount.innerHTML = `${s.critical.length} <em>${isAr ? "منخفض أو نافد" : "Low or sold out"}</em>`;
+      }
+      if (critNote) {
+        const names = s.critical.slice(0, 2).map((r) => r.name).join(", ");
+        critNote.textContent = s.critical.length
+          ? (isAr ? `! إعادة تخزين: ${names}` : `! Restock: ${names}`)
+          : (isAr ? "المخزون بحالة جيدة" : "Stock levels are healthy");
+      }
+    }
+
+    // "Fast focus" chips: counts come from the plant list, using the same tests the filters use.
+    const focusTests = {
+      all: () => true,
+      foliage: (p) => p[3].toLowerCase().includes("foliage"),
+      succulents: (p) => /succulent|cacti/i.test(p[3]),
+      flowering: (p) => p[3].toLowerCase().includes("flowering"),
+      pots: (p) => p[3].toLowerCase().includes("pot") || p[2].toLowerCase().includes("pot"),
+      deals: (p) => (p[8] || "").includes("50%") || (p[8] || "").includes("OFF"),
+    };
+    const focusLabels = {
+      all: ["All Stock", "كل المخزون", ""],
+      foliage: ["Foliage", "نباتات مورقة", "♧ "],
+      succulents: ["Succulents & Cacti", "عصاريات وصبار", "♧ "],
+      flowering: ["Flowering Tropics", "مزهرة استوائية", "✿ "],
+      pots: ["Pots & Vessels", "أصص ومراكن", "♧ "],
+      deals: ["Active 50% Deals", "عروض 50% النشطة", "◉ "],
+    };
+    document.querySelectorAll(".focus-row button[data-focus]").forEach((btn) => {
+      const key = btn.dataset.focus;
+      if (!focusTests[key] || !focusLabels[key]) return;
+      const [en, ar, icon] = focusLabels[key];
+      btn.textContent = `${icon}${getLang() === "ar" ? ar : en} (${plants.filter(focusTests[key]).length})`;
+    });
 
     if (paginationInfo) {
       const isAr = getLang() === "ar";

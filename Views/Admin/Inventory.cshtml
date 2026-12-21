@@ -123,14 +123,14 @@
             ><b>↗ +14 newly propagated</b>
           </article>
           <article>
-            <span>◇</span><small>Sale &amp; Promo Campaigns</small
-            ><strong>24</strong><b class="promo">50% Autumn Promo</b
-            ><small>◷ Expires in 9d 14h</small>
+            <span>◇</span><small>Plants on sale</small
+            ><strong id="metricSaleCount">0</strong><b class="promo" id="metricSaleNote">—</b
+            ><small>◷ Discounts set in this inventory</small>
           </article>
           <article>
             <span>▣</span><small>Critical &amp; Depleted Stock</small
-            ><strong class="danger">3 <em>Depleted nursery trays</em></strong
-            ><b class="danger-text">! Re-potting needed for Monstera</b>
+            ><strong class="danger" id="metricCriticalCount">0 <em>Low or sold out</em></strong
+            ><b class="danger-text" id="metricCriticalNote">—</b>
           </article>
           <article>
             <span>✿</span><small>Nursery Health Index</small
@@ -437,6 +437,8 @@
     <script src="~/js/header.js"></script>
     <script src="~/js/admin-auth.js"></script>
     <script src="~/js/stock-manager.js"></script>
+    <script src="~/js/admin-plants-seed.js"></script>
+    <script src="~/js/admin-stats.js"></script>
     <script src="~/js/admin-inventory.js"></script>
     <script src="~/js/admin-number-motion.js"></script>
   </body>

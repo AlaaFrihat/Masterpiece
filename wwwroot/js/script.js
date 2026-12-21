@@ -310,8 +310,8 @@ function updateWishUI() {
             <div class="cart-item__name">${item.name}</div>
             <div class="cart-item__price">$${Number(item.price).toFixed(2)}</div>
             <div class="cart-item__qty" style="justify-content: space-between; width: 100%; margin-top: 8px;">
-              <button type="button" class="wishlist-add-to-cart-btn" onclick="moveWishToCart('${k}','${safeName}',${item.price},'${item.img}')">${addLabel}</button>
-              <span class="cart-item__remove" onclick="removeWish('${k}')" title="Remove" role="button" aria-label="Remove item">🗑️</span>
+              <button type="button" class="wishlist-add-to-cart-btn" title="${addLabel}" aria-label="${addLabel}" onclick="moveWishToCart('${k}','${safeName}',${item.price},'${item.img}')"><i class="ag-ico ag-ico--cart-plus" aria-hidden="true"></i></button>
+              <span class="cart-item__remove" onclick="removeWish('${k}')" title="Remove" role="button" aria-label="Remove item"><i class="ag-ico ag-ico--trash" aria-hidden="true"></i></span>
             </div>
           </div>
         </div>`;
@@ -466,7 +466,7 @@ function toggleWish(el, id, name, price, img) {
   saveWishlist();
   updateWishUI();
   showToast(
-    !filled ? "❤️ Added to wishlist!" : "Removed from wishlist",
+    !filled ? "Added to wishlist!" : "Removed from wishlist",
     !filled ? "success" : "",
   );
 }

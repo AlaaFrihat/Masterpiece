@@ -223,7 +223,7 @@
       newest: String(product.newest),
       productId: product.id,
     });
-    column.innerHTML = `<article class="product-card h-100"><div class="product-image-wrap fertilizer-image-wrap"><span class="product-badge">${product.badge}</span><button class="wishlist-button" type="button" aria-label="Add ${product.name} to wishlist" aria-pressed="false">♡</button><img class="fertilizer-product-image" src="${product.image}" alt="${product.name}, ${product.pack}" loading="lazy"></div><div class="product-info"><p class="product-category">${product.label}</p><h3>${product.name}</h3><p class="fertilizer-description">${product.description}</p><div class="product-price"><span>$${product.price.toFixed(2)}</span></div><button class="btn add-cart-button" type="button" data-product-name="${product.name}">Add to Cart</button></div></article>`;
+    column.innerHTML = `<article class="product-card h-100"><div class="product-image-wrap fertilizer-image-wrap"><span class="product-badge">${product.badge}</span><button class="wishlist-button" type="button" aria-label="Add ${product.name} to wishlist" aria-pressed="false"><i class="ag-ico ag-ico--heart" aria-hidden="true"></i></button><img class="fertilizer-product-image" src="${product.image}" alt="${product.name}, ${product.pack}" loading="lazy"></div><div class="product-info"><p class="product-category">${product.label}</p><h3>${product.name}</h3><p class="fertilizer-description">${product.description}</p><div class="product-price"><span>$${product.price.toFixed(2)}</span></div><button class="btn add-cart-button" type="button" data-product-name="${product.name}">Add to Cart</button></div></article>`;
     grid.append(column);
   });
 
@@ -376,7 +376,7 @@
       const id = col?.dataset?.productId || "seed_" + name.toLowerCase().replace(/\s+/g, "_");
       const inWish = Boolean(w[id] || (name && Object.values(w).some((item) => item.name === name)));
       button.setAttribute("aria-pressed", String(inWish));
-      button.textContent = inWish ? "♥" : "♡";
+      button.innerHTML = '<i class="ag-ico ag-ico--heart" aria-hidden="true"></i>';
       button.style.color = inWish ? "#f84141" : "";
     });
   };
@@ -398,15 +398,15 @@
       if (w[id]) {
         delete w[id];
         button.setAttribute("aria-pressed", "false");
-        button.textContent = "♡";
+        button.innerHTML = '<i class="ag-ico ag-ico--heart" aria-hidden="true"></i>';
         button.style.color = "";
         if (typeof showToast === "function") showToast("Item removed from wishlist.");
       } else {
         w[id] = { name, price, img };
         button.setAttribute("aria-pressed", "true");
-        button.textContent = "♥";
+        button.innerHTML = '<i class="ag-ico ag-ico--heart" aria-hidden="true"></i>';
         button.style.color = "#f84141";
-        if (typeof showToast === "function") showToast("❤️ Added to wishlist!", "success");
+        if (typeof showToast === "function") showToast("Added to wishlist!", "success");
       }
       saveWishlist(w);
     });

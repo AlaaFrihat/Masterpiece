@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="~/css/admin-nurseries.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-admin-shell.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-admin-skin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/agrismart-icons.css" asp-append-version="true" />
   </head>
   <body class="ag-admin admin-page nurseries-page" data-admin-page="true">
     <!-- SVG Sprite from index.html -->
@@ -123,7 +124,7 @@
           <article>
             <span class="metric-icon mint">🌿</span>
             <small>ACTIVE PARTNER NURSERIES</small>
-            <strong id="metricActiveCount">18</strong>
+            <strong id="metricActiveCount">6</strong>
             <footer>
               <b class="metric-pill pill-green">Verified Contracts</b>
               <em>+3 this month</em>
@@ -164,7 +165,7 @@
             ⏳ <span data-i18n="Pending Registration Requests">Pending Registration Requests</span> (<span id="tabPendingBadge">5</span>)
           </button>
           <button type="button" class="tab-btn" data-tab="active" id="tabBtnActive">
-            🌿 <span data-i18n="Active &amp; Verified Nurseries">Active &amp; Verified Nurseries</span> (<span id="tabActiveBadge">18</span>)
+            🌿 <span data-i18n="Active &amp; Verified Nurseries">Active &amp; Verified Nurseries</span> (<span id="tabActiveBadge">6</span>)
           </button>
           <button type="button" class="tab-btn" data-tab="rejected" id="tabBtnRejected">
             ⛔ <span data-i18n="Rejected &amp; Archived">Rejected &amp; Archived</span> (<span id="tabRejectedBadge">3</span>)
@@ -346,7 +347,7 @@
               <p>Manually onboard an agricultural nursery into the Agrismart supplier network.</p>
             </div>
           </div>
-          <button type="button" class="modal-close" id="closeAddModalBtn" aria-label="Close modal">✕</button>
+          <button type="button" class="modal-close" id="closeAddModalBtn" aria-label="Close modal"><i class="ag-ico ag-ico--x" aria-hidden="true"></i></button>
         </header>
 
         <form id="addNurseryForm" class="modal-form">
@@ -443,7 +444,7 @@
               <p id="dossierSubtitle">Official registration dossier and phytosanitary certificate review.</p>
             </div>
           </div>
-          <button type="button" class="modal-close" id="closeDossierModalBtn" aria-label="Close modal">✕</button>
+          <button type="button" class="modal-close" id="closeDossierModalBtn" aria-label="Close modal"><i class="ag-ico ag-ico--x" aria-hidden="true"></i></button>
         </header>
 
         <div class="dossier-body" id="dossierContent">
@@ -467,7 +468,7 @@
               <p>Please select an official regulatory reason for declining this nursery application.</p>
             </div>
           </div>
-          <button type="button" class="modal-close" id="closeRejectModalBtn" aria-label="Close modal">✕</button>
+          <button type="button" class="modal-close" id="closeRejectModalBtn" aria-label="Close modal"><i class="ag-ico ag-ico--x" aria-hidden="true"></i></button>
         </header>
 
         <form id="rejectForm" class="modal-form">
@@ -508,6 +509,7 @@
     <script src="~/js/language.js"></script>
     <script src="~/js/header.js"></script>
     <script src="~/js/admin-auth.js"></script>
+    <script src="~/js/admin-nurseries-seed.js"></script>
     <script src="~/js/admin-nurseries.js"></script>
     <script src="~/js/admin-number-motion.js"></script>
   </body>

@@ -201,7 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
               svg.setAttribute("stroke", "#f84141");
             }
             if (typeof showToast === "function")
-              showToast("❤️ Added to wishlist!", "success");
+              showToast("Added to wishlist!", "success");
           }
 
           if (typeof saveWishlist === "function") saveWishlist();
@@ -233,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "spider plant": { light: "medium", fits: ["medium", "bright"], water: 7, easy: true, pets: true },
     orchid: { light: "medium", fits: ["medium"], water: 7, easy: false, pets: true },
     lavender: { light: "sun", fits: ["bright"], water: 7, easy: false, pets: false },
-    hibiscus: { light: "sun", fits: ["bright"], water: 3, easy: false, pets: null },
+    hibiscus: { light: "sun", fits: ["bright"], water: 3, easy: false, pets: true },
     bamboo: { light: "low", fits: ["low", "medium"], water: 7, easy: true, pets: null },
     succulent: { light: "bright", fits: ["bright"], water: 14, easy: true, pets: null },
     ficus: { light: "bright", fits: ["medium", "bright"], water: 7, easy: false, pets: false },
@@ -603,6 +603,25 @@ document.addEventListener("DOMContentLoaded", () => {
     updateShopResults();
   });
   document.addEventListener("agrismart:languagechange", applyStorefrontDiscounts);
+
+  // Links from the home page ("Low-light room", "I have a pet", "No time") open the shop already matched:
+  // /Shop?light=low|medium|bright, /Shop?pets=safe, /Shop?easy=1. Anything else is ignored.
+  (function presetMatchFromLink() {
+    const params = new URLSearchParams(window.location.search);
+    const light = matchLight.find((input) => input.value === params.get("light"));
+    if (light) light.checked = true;
+    if (params.get("easy") === "1") {
+      const little = matchTime.find((input) => input.value === "little");
+      if (little) little.checked = true;
+    }
+    if (["safe", "1"].includes(params.get("pets"))) matchPets.checked = true;
+    // The page opens with "Indoor" ticked. A shortcut should show every plant that fits, so untick it.
+    if (light || params.get("easy") === "1" || matchPets.checked) {
+      categoryFilters.forEach((input) => {
+        input.checked = false;
+      });
+    }
+  })();
 
   updateShopResults();
 });

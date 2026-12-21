@@ -400,3 +400,6 @@ html body .ag-empty { grid-column: 1 / -1; margin: 0; color: var(--ag-ink-3); fo
 @media (max-width: 1180px) { html body .ag-products { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { html body .ag-products { grid-template-columns: minmax(0, 1fr); } html body .ag-cover-avatar { width: 60px; height: 60px; flex-basis: 60px; font-size: 24px; } }
 html[data-theme] body.merchant-sidebar-mode :is(.merchant-main, main.container) { background: transparent !important; }
+/* ---------- Orders table: keep the Actions column visible on 1280px screens ---------- */
+html body.merchant-sidebar-mode .merchant-table:has(#ordersTableBody) :is(th, td) { padding-inline: 10px; }
+html body.merchant-sidebar-mode .merchant-table:has(#ordersTableBody) .action-btns { flex-wrap: wrap; gap: 6px; }

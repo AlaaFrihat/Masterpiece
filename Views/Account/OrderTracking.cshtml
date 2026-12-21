@@ -27,7 +27,8 @@
     <link rel="stylesheet" href="~/css/app-promo.css" />
     <link rel="stylesheet" href="~/css/agrismart-ds.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-pages.css" asp-append-version="true" />
-  </head>
+      <link rel="stylesheet" href="~/css/agrismart-icons.css" asp-append-version="true" />
+</head>
   <body class="track-page" data-requires-auth="true">
     <nav class="nav" aria-label="Main navigation">
       <div class="container nav__inner">
@@ -373,12 +374,12 @@
     <div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
     <div class="cart-sidebar" id="cartSidebar">
       <div class="cart-sidebar__header">
-        <div class="cart-sidebar__title">🪴 My Cart</div>
-        <div class="cart-sidebar__close" onclick="closeCart()">✕</div>
+        <div class="cart-sidebar__title"><span class="ag-ibtn ag-ibtn--green ag-ibtn--sm" aria-hidden="true"><i class="ag-ico ag-ico--cart"></i></span> My Cart</div>
+        <div class="cart-sidebar__close" onclick="closeCart()" role="button" tabindex="0" aria-label="Close"><i class="ag-ico ag-ico--x" aria-hidden="true"></i></div>
       </div>
       <div class="cart-sidebar__body" id="cartBody">
         <div class="cart-empty" id="cartEmpty">
-          <div class="cart-empty__icon">🪴</div>
+          <div class="cart-empty__icon"><i class="ag-ico ag-ico--cart" aria-hidden="true"></i></div>
           <div class="cart-empty__text">Your cart is empty.</div>
         </div>
         <div id="cartItems"></div>
@@ -395,8 +396,8 @@
     <div class="cart-overlay" id="wishOverlay" onclick="closeWish()"></div>
     <div class="cart-sidebar" id="wishSidebar">
       <div class="cart-sidebar__header">
-        <div class="cart-sidebar__title">❤️ My Wishlist</div>
-        <div class="cart-sidebar__close" onclick="closeWish()">✕</div>
+        <div class="cart-sidebar__title"><span class="ag-ibtn ag-ibtn--danger ag-ibtn--sm" aria-hidden="true"><i class="ag-ico ag-ico--heart-fill"></i></span> My Wishlist</div>
+        <div class="cart-sidebar__close" onclick="closeWish()" role="button" tabindex="0" aria-label="Close"><i class="ag-ico ag-ico--x" aria-hidden="true"></i></div>
       </div>
       <div class="cart-sidebar__body" id="wishBody">
         <div id="wishItems"></div>

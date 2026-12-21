@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="~/css/product.css" />
     <script>window.currentProductId = '@ViewData["ProductId"]';</script>
     <script src="~/js/seed-thumbnail.js" asp-append-version="true" defer></script>
+    <script src="~/js/product-guides.js" asp-append-version="true" defer></script>
     <script src="~/js/product-content.js" asp-append-version="true" defer></script>
     <script src="~/js/product.js" asp-append-version="true" defer></script>
     <link rel="stylesheet" href="~/css/footer.css" />
@@ -44,7 +45,8 @@
     <link rel="stylesheet" href="~/css/app-promo.css" />
     <link rel="stylesheet" href="~/css/agrismart-ds.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-pages.css" asp-append-version="true" />
-  </head>
+      <link rel="stylesheet" href="~/css/agrismart-icons.css" asp-append-version="true" />
+</head>
   <body
     class="bg-white text-gray-800 font-sans antialiased selection:bg-green-100 selection:text-green-800"
   >
@@ -272,6 +274,8 @@
             Striking White "Flowers" Are Actually Modified Leaves Called
             Spathes, Which Surround A Central Spike Of Tiny Blooms.
           </p>
+          <!-- At-a-glance growing / usage facts (filled by product-content.js) -->
+          <div id="pd-glance" class="hidden flex flex-wrap gap-2"></div>
           <!-- Plant Size Option -->
           <div class="space-y-2">
             <label class="block text-xs font-bold text-gray-800"
@@ -607,9 +611,9 @@
                 class="bg-[#ff4d4f] text-white text-[9px] font-bold px-1 rounded"
                 >20%</span
               >
-              <span class="text-xs font-bold text-gray-900">JD28,99</span>
+              <span class="text-xs font-bold text-gray-900">$28.99</span>
               <span class="text-[10px] text-gray-400 line-through"
-                >JD35,99</span
+                >$35.99</span
               >
             </div>
           </div>
@@ -650,7 +654,7 @@
               <span class="">410 sold</span>
             </div>
             <div class="flex items-center space-x-1.5 mt-2">
-              <span class="text-xs font-bold text-gray-900">JD22,50</span>
+              <span class="text-xs font-bold text-gray-900">$22.50</span>
             </div>
           </div>
         </div>
@@ -692,9 +696,9 @@
                 class="bg-[#ff4d4f] text-white text-[9px] font-bold px-1 rounded"
                 >50%</span
               >
-              <span class="text-xs font-bold text-gray-900">JD15,00</span>
+              <span class="text-xs font-bold text-gray-900">$15.00</span>
               <span class="text-[10px] text-gray-400 line-through"
-                >JD18,00</span
+                >$18.00</span
               >
             </div>
           </div>
@@ -733,7 +737,7 @@
               <span class="">350 sold</span>
             </div>
             <div class="flex items-center space-x-1.5 mt-2">
-              <span class="text-xs font-bold text-gray-900">JD24,00</span>
+              <span class="text-xs font-bold text-gray-900">$24.00</span>
             </div>
           </div>
         </div>
@@ -777,9 +781,9 @@
                 class="bg-[#ff4d4f] text-white text-[9px] font-bold px-1 rounded"
                 >30%</span
               >
-              <span class="text-xs font-bold text-gray-900">JD25,99</span>
+              <span class="text-xs font-bold text-gray-900">$25.99</span>
               <span class="text-[10px] text-gray-400 line-through"
-                >JD30,99</span
+                >$30.99</span
               >
             </div>
           </div>
@@ -823,10 +827,10 @@
         <div class="space-y-4">
           <div>
             <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900">
-              Questions About Plantify
+              Questions About Agrismart
             </h2>
             <p class="text-xs text-gray-500 mt-1 font-medium">
-              Questions About MyFurnish We Answer Here:
+              Questions We Answer Here:
             </p>
           </div>
           <div class="space-y-2 pt-2" id="faq-container">
