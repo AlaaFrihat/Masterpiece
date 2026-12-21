@@ -266,7 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
           // If empty, fetch or use base list
           plants = [
             ["Fiddle Leaf Fig", "Ficus lyrata", "Indoor Room", "Foliage Plants", "High", "1x/wk", "$28.99", "48 in stock", "BESTSELLER", 520, true, 28.99],
-            ["Snake Plant", "Sansevieria trifasciata", "Workspace", "Air-Purifying", "Low/Mod", "1x/2wk", "$22.50", "32 in stock", "HARDY", 410, true, 22.50]
+            ["Snake Plant", "Sansevieria trifasciata", "Workspace", "Air-Purifying", "Low/Mod", "1x/2wk", "$19.99", "32 in stock", "HARDY", 410, true, 19.99]
           ];
         }
 

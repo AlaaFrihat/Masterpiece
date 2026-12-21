@@ -1,3 +1,4 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @{
     Layout = null;
     ViewData["Title"] = "Admin Login - Agrismart";
@@ -105,7 +106,7 @@
             >Email address<input
               name="email"
               type="email"
-              value="admin@agrismart.com"
+              value="@(Env.IsDevelopment() ? "admin@agrismart.com" : "")"
               autocomplete="username"
               required /></label
           ><label
@@ -123,10 +124,14 @@
             Sign in to dashboard <span>→</span>
           </button>
         </form>
-        <p class="admin-demo-note">
-          Demo access: <strong>admin@agrismart.com</strong> ·
-          <strong>Admin123!</strong>
-        </p>
+        @* Demo credentials are shown only while developing, never in a published site. *@
+        @if (Env.IsDevelopment())
+        {
+          <p class="admin-demo-note">
+            Demo access: <strong>admin@agrismart.com</strong> ·
+            <strong>Admin123!</strong>
+          </p>
+        }
       </section>
     </main>
     <script src="~/js/theme.js"></script>

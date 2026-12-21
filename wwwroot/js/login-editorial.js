@@ -116,14 +116,13 @@
     }, 2200);
   });
 
-  // ── Demo accounts (same credentials the old page offered) ──
-  const DEMOS = [
-    ["demo@agrismart.com", "Demo123!"],
-    ["trader@agrismart.com", "Trader123!"],
-    ["admin@agrismart.com", "Admin123!"],
-  ];
-  document.getElementById("leDemo").addEventListener("click", () => {
-    const [mail, pass] = DEMOS[roleIndex];
+  // ── Demo accounts ──
+  // The server only renders the button and the account list while developing, so a published
+  // site shows no credentials at all.
+  const DEMOS = window.AGRISMART_DEMO_ACCOUNTS;
+  const demoButton = document.getElementById("leDemo");
+  if (demoButton && Array.isArray(DEMOS)) demoButton.addEventListener("click", () => {
+    const [mail, pass] = DEMOS[roleIndex] || DEMOS[0];
     const email = document.getElementById("email");
     email.value = "";
     pw.value = pass;

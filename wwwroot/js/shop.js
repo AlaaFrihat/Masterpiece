@@ -34,6 +34,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const card = document.createElement("div");
       card.className = "shop-card is-merchant-product";
       card.style.cursor = "pointer";
+      card.setAttribute(
+        "onclick",
+        `window.location.href = '/Shop/Details?id=${encodeURIComponent(mp.id)}&name=${encodeURIComponent(mp.name)}'`,
+      );
       card.dataset.categories = mp.category || "indoor";
       card.dataset.price = String(mp.price);
       card.dataset.rating = "4.9";
@@ -45,7 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
         : (mp.image || "https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=500&auto=format&fit=crop&q=80");
       card.innerHTML = `
         <div class="shop-card__img-wrap">
-          <a href="store.html" class="shop-card__tag" style="background:#10b951;color:#fff;text-decoration:none;z-index:2;" title="View Nursery Storefront">🏪 Al-Rawabi Nursery</a>
+          <a href="store.html" onclick="event.stopPropagation()" class="shop-card__tag" style="background:#10b951;color:#fff;text-decoration:none;z-index:2;" title="View Nursery Storefront">🏪 Al-Rawabi Nursery</a>
           <button class="shop-card__wish"><i data-lucide="heart"></i></button>
           <img class="shop-card__img" alt="${mp.name}" src="${imgSrc}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=500&auto=format&fit=crop&q=80';" />
         </div>
@@ -97,6 +101,10 @@ document.addEventListener("DOMContentLoaded", () => {
     "medium",
   ];
   const outOfStock = new Set(["Hibiscus", "Ficus"]);
+  const englishName = (card) => {
+    const match = (card.getAttribute("onclick") || "").match(/[?&]name=([^'&]+)/);
+    try { return match ? decodeURIComponent(match[1]).trim() : ""; } catch { return ""; }
+  };
   cards.forEach((card, index) => {
     const nameEl = card.querySelector(".shop-card__name");
     const priceEl = card.querySelector(".shop-card__price");
@@ -122,7 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     card.dataset.rating =
       card.querySelector(".shop-card__rating")?.textContent.trim() || "0";
     card.dataset.potSize = potSizes[index] || "medium";
-    card.dataset.availability = outOfStock.has(nameEl?.textContent.trim())
+    card.dataset.availability = outOfStock.has(englishName(card) || nameEl?.textContent.trim())
       ? "out-of-stock"
       : "in-stock";
     card.dataset.originalOrder = String(index);
@@ -214,6 +222,56 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  const isArabic = () => document.documentElement.lang === "ar";
+  /* ─── Care facts per plant (light it copes with, watering rhythm, pets) ─── */
+  const CARE = {
+    "fiddle leaf fig": { light: "bright", fits: ["medium", "bright"], water: 7, easy: false, pets: false },
+    "peace lily": { light: "low", fits: ["low", "medium"], water: 7, easy: true, pets: false },
+    "monstera deliciosa": { light: "medium", fits: ["medium"], water: 7, easy: false, pets: false },
+    "snake plant": { light: "low", fits: ["low", "medium", "bright"], water: 14, easy: true, pets: false },
+    "zz plant": { light: "low", fits: ["low", "medium"], water: 14, easy: true, pets: false },
+    "spider plant": { light: "medium", fits: ["medium", "bright"], water: 7, easy: true, pets: true },
+    orchid: { light: "medium", fits: ["medium"], water: 7, easy: false, pets: true },
+    lavender: { light: "sun", fits: ["bright"], water: 7, easy: false, pets: false },
+    hibiscus: { light: "sun", fits: ["bright"], water: 3, easy: false, pets: null },
+    bamboo: { light: "low", fits: ["low", "medium"], water: 7, easy: true, pets: null },
+    succulent: { light: "bright", fits: ["bright"], water: 14, easy: true, pets: null },
+    ficus: { light: "bright", fits: ["medium", "bright"], water: 7, easy: false, pets: false },
+  };
+  const careOf = (card) => CARE[englishName(card).toLowerCase()];
+  cards.forEach((card) => {
+    const care = careOf(card);
+    if (!care) return;
+    card.dataset.fits = care.fits.join(" ");
+    card.dataset.light = care.light;
+    card.dataset.easy = care.easy ? "1" : "";
+    card.dataset.pets = care.pets === true ? "safe" : care.pets === false ? "toxic" : "";
+  });
+  const careChips = () => {
+    const ar = isArabic();
+    const light = { low: ["Low light OK", "تتحمل ضوءاً ضعيفاً"], medium: ["Medium light", "ضوء متوسط"], bright: ["Bright light", "ضوء قوي"], sun: ["Full sun", "شمس مباشرة"] };
+    cards.forEach((card) => {
+      const care = careOf(card);
+      if (!care) return;
+      let list = card.querySelector(".shop-care");
+      if (!list) {
+        list = document.createElement("ul");
+        list.className = "shop-care";
+        card.querySelector(".shop-card__header")?.after(list);
+      }
+      const days = care.water;
+      const water = ar ? `سقاية كل ${days} ${days <= 10 ? "أيام" : "يوماً"}` : `Water every ${days} days`;
+      const chips = [
+        `<li class="shop-care__chip shop-care__chip--light"><i data-lucide="sun"></i>${light[care.light][ar ? 1 : 0]}</li>`,
+        `<li class="shop-care__chip shop-care__chip--water"><i data-lucide="droplet"></i>${water}</li>`,
+      ];
+      if (care.pets === true) chips.push(`<li class="shop-care__chip shop-care__chip--safe"><i data-lucide="paw-print"></i>${ar ? "آمنة للحيوانات الأليفة" : "Pet-safe"}</li>`);
+      if (care.pets === false) chips.push(`<li class="shop-care__chip shop-care__chip--toxic"><i data-lucide="paw-print"></i>${ar ? "سامة للحيوانات الأليفة" : "Toxic to pets"}</li>`);
+      list.innerHTML = chips.join("");
+    });
+    if (window.lucide) window.lucide.createIcons();
+  };
+
   const categoryFilters = [...document.querySelectorAll(".category-filter")];
   const ratingFilters = [
     ...document.querySelectorAll(".review-stars__checkbox"),
@@ -231,7 +289,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const activeFilters = document.getElementById("shopActiveFilters");
   const emptyState = document.getElementById("shopEmptyState");
   const sort = document.getElementById("shopSort");
-  const isArabic = () => document.documentElement.lang === "ar";
+  const matchLight = [...document.querySelectorAll('input[name="matchLight"]')];
+  const matchTime = [...document.querySelectorAll('input[name="matchTime"]')];
+  const matchPets = document.getElementById("matchPets");
+  const picked = (list) => list.find((input) => input.checked)?.value || "any";
   const money = (value) => `$${Number(value).toFixed(2)}`;
 
   function updatePriceLabels() {
@@ -282,6 +343,10 @@ document.addEventListener("DOMContentLoaded", () => {
           input,
         })),
     ];
+    const lightName = { low: ["Low light", "ضوء ضعيف"], medium: ["Medium light", "ضوء متوسط"], bright: ["Bright light", "ضوء قوي"] }[picked(matchLight)];
+    if (lightName) chips.push({ label: lightName[isArabic() ? 1 : 0], reset: () => (matchLight[0].checked = true) });
+    if (picked(matchTime) === "little") chips.push({ label: isArabic() ? "عناية سهلة" : "Easy care", reset: () => (matchTime[0].checked = true) });
+    if (matchPets.checked) chips.push({ label: isArabic() ? "آمنة للحيوانات الأليفة" : "Pet-safe", reset: () => (matchPets.checked = false) });
     if (
       Number(minRange.value) > Number(minRange.min) ||
       Number(maxRange.value) < Number(maxRange.max)
@@ -302,7 +367,8 @@ document.addEventListener("DOMContentLoaded", () => {
           minRange.value = minRange.min;
           maxRange.value = maxRange.max;
           updatePriceLabels();
-        } else chip.input.checked = false;
+        } else if (chip.reset) chip.reset();
+        else chip.input.checked = false;
         updateShopResults();
       });
       activeFilters.append(button);
@@ -324,6 +390,10 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((input) => input.value);
     const min = Number(minRange.value);
     const max = Number(maxRange.value);
+    const wantLight = picked(matchLight);
+    const wantEasy = picked(matchTime) === "little";
+    const wantSafe = matchPets.checked;
+    const matching = wantLight !== "any" || wantEasy || wantSafe;
     let visibleCount = 0;
 
     [...cards].forEach((card) => {
@@ -337,7 +407,12 @@ document.addEventListener("DOMContentLoaded", () => {
           ratings.some((rating) => Number(card.dataset.rating) >= rating)) &&
         (!sizes.length || sizes.includes(card.dataset.potSize)) &&
         (!availability.length ||
-          availability.includes(card.dataset.availability));
+          availability.includes(card.dataset.availability)) &&
+        (!matching ||
+          (card.dataset.fits &&
+            (wantLight === "any" || card.dataset.fits.split(" ").includes(wantLight)) &&
+            (!wantEasy || card.dataset.easy === "1") &&
+            (!wantSafe || card.dataset.pets === "safe")));
       card.classList.toggle("is-filtered-out", !matches);
       if (matches) visibleCount += 1;
     });
@@ -351,11 +426,27 @@ document.addEventListener("DOMContentLoaded", () => {
           return Number(b.dataset.price) - Number(a.dataset.price);
         if (sortOrder === "rating")
           return Number(b.dataset.rating) - Number(a.dataset.rating);
+        // With a space described, plants made for exactly that light come first.
+        const score = (card) => (matching && card.dataset.light === wantLight ? 2 : 0) + (matching && card.dataset.easy === "1" ? 1 : 0);
         return (
+          score(b) - score(a) ||
           Number(a.dataset.originalOrder) - Number(b.dataset.originalOrder)
         );
       })
       .forEach((card) => card.parentNode.append(card));
+
+    // "Best match" goes to the first plant left, only while a space is described.
+    cards.forEach((card) => card.querySelector(".shop-card__best")?.remove());
+    if (matching) {
+      const first = [...cards].find((card) => !card.classList.contains("is-filtered-out"));
+      if (first) {
+        const badge = document.createElement("span");
+        badge.className = "shop-card__best";
+        badge.textContent = isArabic() ? "الأنسب لمكانك" : "Best match";
+        first.querySelector(".shop-card__img-wrap")?.append(badge);
+      }
+    }
+    cards.forEach((card) => card.classList.toggle("is-best", Boolean(card.querySelector(".shop-card__best"))));
 
     resultLabel.textContent = isArabic()
       ? `عرض ${visibleCount} من أصل ${cards.length} نبتة`
@@ -374,6 +465,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     updatePriceLabels();
     renderActiveFilters();
+    // Number of narrowing choices, shown on the panel heading and the mobile button.
+    const activeCount = activeFilters.querySelectorAll(".sort-bar__filter-chip").length;
+    ["shopFilterCount", "shopFilterCountMobile"].forEach((id) => {
+      const badge = document.getElementById(id);
+      if (!badge) return;
+      badge.textContent = String(activeCount);
+      badge.hidden = activeCount === 0;
+    });
+    careChips();
   }
 
   [
@@ -382,6 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ...sizeFilters,
     ...availabilityFilters,
   ].forEach((input) => input.addEventListener("change", updateShopResults));
+  [...matchLight, ...matchTime, matchPets].forEach((input) => input.addEventListener("change", updateShopResults));
   minRange.addEventListener("input", () => {
     if (Number(minRange.value) > Number(maxRange.value))
       minRange.value = maxRange.value;
@@ -394,6 +495,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   sort.addEventListener("change", updateShopResults);
   document.addEventListener("agrismart:languagechange", updateShopResults);
+  // The language script may flip <html lang> just after it announces the change, so redo the generated text once it has settled.
+  document.addEventListener("agrismart:languagechange", () => setTimeout(updateShopResults, 60));
   document.getElementById("clearShopFilters").addEventListener("click", () => {
     [
       ...categoryFilters,
@@ -406,7 +509,18 @@ document.addEventListener("DOMContentLoaded", () => {
     minRange.value = minRange.min;
     maxRange.value = maxRange.max;
     sort.value = "default";
+    matchLight[0].checked = true;
+    matchTime[0].checked = true;
+    matchPets.checked = false;
     updateShopResults();
+  });
+
+  // Small screens: the filters open from a button instead of stacking above the products.
+  const filterToggle = document.getElementById("shopFiltersToggle");
+  const filterPanel = document.getElementById("shopFilterPanel");
+  filterToggle?.addEventListener("click", () => {
+    const open = filterPanel.classList.toggle("is-open");
+    filterToggle.setAttribute("aria-expanded", String(open));
   });
 
   function applyStorefrontDiscounts() {

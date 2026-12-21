@@ -1,0 +1,137 @@
+/* Plants shop: a calmer filter panel, the "match to my space" bar and care chips on cards.
+   Scoped to .shop-main so the other shop pages keep their own look. Loads after shop.css. */
+.shop-main {
+  --sh-card: #ffffff; --sh-line: #dbe7d8; --sh-ink: #0b3b2c; --sh-muted: #4d6157; --sh-tint: #e6f5e6; --sh-tint-2: #f1f8f0;
+  --sh-green: #028532; --sh-on-green: #ffffff; --sh-lime: #b8f03a; --sh-on-lime: #12301a; --sh-strong: #bcd0b8; --sh-focus: #0b57d0;
+  --sh-warn-bg: #fbefd9; --sh-warn: #6b4a00; --sh-blue-bg: #e5eff9; --sh-blue: #0f4a80; --sh-bad-bg: #fdecea; --sh-bad: #8c1d16; --sh-ok-bg: #e6f5e6; --sh-ok: #0a5a28;
+  --sh-shadow: 0 1px 2px rgba(11, 59, 44, 0.05), 0 10px 26px rgba(11, 59, 44, 0.07);
+}
+html[data-theme="dark"] .shop-main {
+  --sh-card: #101f18; --sh-line: #1f3a2f; --sh-ink: #e8f1ec; --sh-muted: #b0c3b8; --sh-tint: #173a2b; --sh-tint-2: #14281f;
+  --sh-green: #4bd073; --sh-on-green: #062b1a; --sh-strong: #35584a; --sh-focus: #8ab4ff;
+  --sh-warn-bg: #33260d; --sh-warn: #f2b450; --sh-blue-bg: #142a3f; --sh-blue: #9cc8f0; --sh-bad-bg: #3a1815; --sh-bad: #ffb0a8; --sh-ok-bg: #173a2b; --sh-ok: #bfe9cf;
+  --sh-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 26px rgba(0, 0, 0, 0.3);
+}
+.shop-main :focus-visible { outline: 3px solid var(--sh-focus); outline-offset: 2px; }
+.shop-main i[data-lucide], .shop-main svg.lucide { flex: none; }
+
+/* ───────── filter panel ───────── */
+.shop-main .filter-sidebar { width: 100%; }
+@media (min-width: 1024px) {
+  .shop-main .filter-sidebar { width: 300px; align-self: flex-start; }
+}
+html[data-theme] body .shop-main .filter-sidebar__inner,
+.shop-main .filter-sidebar__inner { padding: 0; background: var(--sh-card); border: 1px solid var(--sh-line); border-radius: 24px; box-shadow: var(--sh-shadow); }
+.shop-main .filter-sidebar__heading { padding: 18px 20px; background: var(--sh-card); border-bottom: 1px solid var(--sh-line); border-radius: 24px 24px 0 0; }
+.shop-main .filter-sidebar__title { white-space: nowrap; display: flex; align-items: center; gap: 10px; margin: 0; font-size: 18px; font-weight: 800; color: var(--sh-ink); }
+.shop-main .filter-sidebar__title i, .shop-main .filter-sidebar__title svg { width: 20px; height: 20px; color: var(--sh-green); }
+.shop-main .filter-sidebar__count, .shop-main .shop-filters-toggle__count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 99px; background: var(--sh-green); color: var(--sh-on-green); font-size: 13px; font-weight: 800; }
+.shop-main .filter-sidebar__count[hidden], .shop-main .shop-filters-toggle__count[hidden] { display: none; }
+.shop-main .shop-filter-clear { white-space: nowrap; flex: none; min-height: 36px; padding: 0 12px; border-radius: 99px; color: var(--sh-green); font-weight: 800; }
+.shop-main .shop-filter-clear:hover { background: var(--sh-tint); text-decoration: none; color: var(--sh-green); }
+html[data-theme] body .shop-main .filter-sidebar__inner .filter-group,
+.shop-main .filter-group { margin: 0; padding: 18px 20px; border-bottom: 1px solid var(--sh-line); background: transparent; }
+.shop-main .filter-group:last-child { border-bottom: 0; }
+.shop-main .filter-group__title { margin: 0 0 12px; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sh-muted); }
+html[dir="rtl"] .shop-main .filter-group__title { letter-spacing: 0; }
+.shop-main .filter-group__list { gap: 4px; }
+
+/* rows with a real checkbox */
+.shop-main .filter-label { position: relative; min-height: 44px; margin: 0 -8px; padding: 0 10px; border-radius: 12px; gap: 12px; color: var(--sh-ink); font-weight: 600; transition: background 0.15s; }
+.shop-main .filter-label:hover { background: var(--sh-tint-2); }
+.shop-main .filter-label:hover span { color: var(--sh-ink); }
+.shop-main .filter-label__inner { display: contents; }
+.shop-main .filter-label--between { justify-content: flex-start; }
+.shop-main .filter-checkbox, .shop-main .review-stars__checkbox { appearance: none; -webkit-appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border: 2px solid var(--sh-strong); border-radius: 7px; background: var(--sh-card); display: inline-grid; place-items: center; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.shop-main .filter-checkbox:checked, .shop-main .review-stars__checkbox:checked { background: var(--sh-green); border-color: var(--sh-green); }
+.shop-main .filter-checkbox:checked::after, .shop-main .review-stars__checkbox:checked::after { content: ""; width: 5px; height: 10px; margin-top: -2px; border: solid var(--sh-on-green); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.shop-main .filter-label:has(input:checked) { background: var(--sh-tint); }
+.shop-main .filter-label:has(input:checked) span { color: var(--sh-ink); font-weight: 800; }
+.shop-main .filter-indicator { display: none; }
+.shop-main .filter-label__text--active { font-weight: 800; }
+
+/* pot size + availability as pills */
+.shop-main .filter-group__list:has(.pot-size-filter), .shop-main .filter-group__list:has(.availability-filter) { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.shop-main .filter-label:has(.pot-size-filter), .shop-main .filter-label:has(.availability-filter) { margin: 0; min-height: 42px; padding: 0 16px; border: 2px solid var(--sh-strong); border-radius: 99px; background: var(--sh-card); }
+.shop-main .filter-label:has(.pot-size-filter) .filter-checkbox, .shop-main .filter-label:has(.availability-filter) .filter-checkbox { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; border: 0; border-radius: 99px; cursor: pointer; }
+.shop-main .filter-label:has(.pot-size-filter) .filter-checkbox:focus-visible, .shop-main .filter-label:has(.availability-filter) .filter-checkbox:focus-visible { opacity: 1; background: transparent; outline: 3px solid var(--sh-focus); outline-offset: 2px; }
+.shop-main .filter-label:has(.pot-size-filter) .filter-checkbox:checked::after, .shop-main .filter-label:has(.availability-filter) .filter-checkbox:checked::after { content: none; }
+.shop-main .filter-label:has(.pot-size-filter:checked), .shop-main .filter-label:has(.availability-filter:checked) { border-color: var(--sh-green); background: var(--sh-green); }
+.shop-main .filter-label:has(.pot-size-filter:checked) span, .shop-main .filter-label:has(.availability-filter:checked) span { color: var(--sh-on-green); }
+
+/* price slider */
+.shop-main .price-range__labels { margin-bottom: 14px; }
+.shop-main .price-range__labels output { padding: 4px 12px; border-radius: 99px; background: var(--sh-tint); color: var(--sh-ink); font-weight: 800; }
+.shop-main .price-range__track { height: 8px; border-radius: 8px; background: var(--sh-line); }
+.shop-main .price-range__fill { height: 8px; border-radius: 8px; background: var(--sh-green); }
+.shop-main .price-range__input::-webkit-slider-thumb { width: 24px; height: 24px; border: 4px solid var(--sh-card); border-radius: 50%; background: var(--sh-green); box-shadow: 0 0 0 2px var(--sh-green), 0 2px 6px rgba(0, 0, 0, 0.25); }
+.shop-main .price-range__input::-moz-range-thumb { width: 18px; height: 18px; border: 4px solid var(--sh-card); border-radius: 50%; background: var(--sh-green); box-shadow: 0 0 0 2px var(--sh-green); }
+
+/* stars (the icons arrive as svg, so target them by class) */
+.shop-main .review-stars { min-height: 40px; margin: 0 -8px; padding: 0 10px; border-radius: 12px; align-items: center; gap: 12px; cursor: pointer; }
+.shop-main .review-stars:hover { background: var(--sh-tint-2); }
+.shop-main .review-stars:has(input:checked) { background: var(--sh-tint); }
+.shop-main .review-stars__icons { gap: 2px; }
+.shop-main .review-stars__icons svg { width: 17px; height: 17px; }
+.shop-main .review-stars__icons .star-filled { color: #e8a010; fill: #e8a010; stroke: #e8a010; }
+.shop-main .review-stars__icons .star-empty { color: var(--sh-strong); fill: none; stroke: var(--sh-strong); }
+.shop-main .review-stars__label { margin: 0; color: var(--sh-muted); font-weight: 600; }
+
+/* mobile: filters open from a button */
+.shop-main .shop-filters-toggle { display: none; align-items: center; gap: 10px; width: 100%; min-height: 50px; margin-bottom: 16px; padding: 0 18px; border: 2px solid var(--sh-strong); border-radius: 99px; background: var(--sh-card); color: var(--sh-ink); font: 800 16px/1 inherit; cursor: pointer; }
+.shop-main .shop-filters-toggle[aria-expanded="true"] { border-color: var(--sh-green); background: var(--sh-tint); }
+.shop-main .shop-filters-toggle i, .shop-main .shop-filters-toggle svg { width: 20px; height: 20px; color: var(--sh-green); }
+@media (max-width: 1023px) {
+  .shop-main .shop-filters-toggle { display: flex; }
+  .shop-main .filter-sidebar { display: none; }
+  .shop-main .filter-sidebar.is-open { display: block; }
+  .shop-main .filter-sidebar__inner { max-height: none; }
+}
+
+/* ───────── match to my space ───────── */
+.shop-main .shop-match { margin-bottom: 22px; padding: 20px 22px; border: 1px solid var(--sh-line); border-radius: 24px; background: var(--sh-card); box-shadow: var(--sh-shadow); display: grid; gap: 16px; }
+.shop-main .shop-match__head h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--sh-ink); }
+.shop-main .shop-match__head p { margin: 4px 0 0; color: var(--sh-muted); font-size: 15px; }
+.shop-main .shop-match__groups { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 22px; }
+.shop-main .shop-seg { margin: 0; padding: 0; border: 0; min-width: 0; }
+.shop-main .shop-seg legend { display: flex; align-items: center; gap: 8px; padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 800; color: var(--sh-muted); }
+.shop-main .shop-seg legend i, .shop-main .shop-seg legend svg { width: 17px; height: 17px; color: #a35a00; }
+html[data-theme="dark"] .shop-main .shop-seg legend svg { color: #f2b450; }
+.shop-main .shop-seg__row { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 4px; border-radius: 99px; background: var(--sh-tint-2); border: 1px solid var(--sh-line); }
+.shop-main .shop-seg label { position: relative; margin: 0; cursor: pointer; }
+.shop-main .shop-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.shop-main .shop-seg label span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 99px; font-size: 15px; font-weight: 700; color: var(--sh-ink); transition: background 0.15s; }
+.shop-main .shop-seg label:hover span { background: var(--sh-tint); }
+.shop-main .shop-seg input:checked + span { background: var(--sh-green); color: var(--sh-on-green); }
+.shop-main .shop-seg input:focus-visible + span { outline: 3px solid var(--sh-focus); outline-offset: 1px; }
+.shop-main .shop-switch { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; padding: 0 16px 0 10px; border: 2px solid var(--sh-strong); border-radius: 99px; background: var(--sh-card); color: var(--sh-ink); font-size: 15px; font-weight: 700; cursor: pointer; }
+html[dir="rtl"] .shop-main .shop-switch { padding: 0 10px 0 16px; }
+.shop-main .shop-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.shop-main .shop-switch__box { position: relative; width: 40px; height: 24px; border-radius: 99px; background: var(--sh-strong); transition: background 0.15s; }
+.shop-main .shop-switch__box::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: #ffffff; transition: inset-inline-start 0.15s; }
+.shop-main .shop-switch i, .shop-main .shop-switch svg { width: 18px; height: 18px; color: var(--sh-green); }
+.shop-main .shop-switch:has(input:checked) { border-color: var(--sh-green); background: var(--sh-tint); }
+.shop-main .shop-switch input:checked ~ .shop-switch__box { background: var(--sh-green); }
+.shop-main .shop-switch input:checked ~ .shop-switch__box::after { inset-inline-start: 19px; }
+.shop-main .shop-switch:has(input:focus-visible) { outline: 3px solid var(--sh-focus); outline-offset: 2px; }
+.shop-main .shop-match__note { margin: 0; font-size: 14px; color: var(--sh-muted); }
+
+/* ───────── catalogue bar and cards ───────── */
+.shop-main .sort-bar { padding: 0 0 14px; margin-bottom: 20px; border-bottom: 1px solid var(--sh-line); }
+.shop-main .sort-bar__select { min-height: 42px; padding: 0 36px 0 16px; border: 2px solid var(--sh-strong); border-radius: 99px; background: var(--sh-card); color: var(--sh-ink); font-weight: 700; }
+.shop-main .sort-bar__select-icon { top: 14px; }
+.shop-main .sort-bar__filter { flex-wrap: wrap; }
+.shop-main .sort-bar__filter-chip { min-height: 34px; padding: 0 12px; border: 1.5px solid var(--sh-green); background: var(--sh-tint); color: var(--sh-ink); font-weight: 700; }
+.shop-main .shop-card { border: 1px solid var(--sh-line); border-radius: 24px; background: var(--sh-card); }
+.shop-main .shop-card.is-best { border: 2px solid var(--sh-green); }
+.shop-main .shop-card__wish { width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #0b3b2c; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); display: grid; place-items: center; z-index: 2; }
+.shop-main .shop-card__wish svg { width: 19px; height: 19px; }
+.shop-main .shop-card__best { position: absolute; z-index: 2; bottom: 10px; inset-inline-start: 10px; padding: 3px 12px; border-radius: 99px; background: var(--sh-lime); color: var(--sh-on-lime); font-size: 14px; font-weight: 800; }
+.shop-main .shop-care { margin: 8px 0 4px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.shop-main .shop-care__chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 14px; font-weight: 700; line-height: 1.35; }
+.shop-main .shop-care__chip i, .shop-main .shop-care__chip svg { width: 14px; height: 14px; }
+.shop-main .shop-care__chip--light { background: var(--sh-warn-bg); color: var(--sh-warn); }
+.shop-main .shop-care__chip--water { background: var(--sh-blue-bg); color: var(--sh-blue); }
+.shop-main .shop-care__chip--safe { background: var(--sh-ok-bg); color: var(--sh-ok); }
+.shop-main .shop-care__chip--toxic { background: var(--sh-bad-bg); color: var(--sh-bad); }
+@media (prefers-reduced-motion: reduce) { .shop-main * { transition-duration: 0.001ms !important; } }

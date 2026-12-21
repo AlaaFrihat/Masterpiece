@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="~/css/app-promo.css" />
     <link rel="stylesheet" href="~/css/agrismart-ds.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-pages.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/shop-redesign.css" asp-append-version="true" />
   </head>
 
   <body>
@@ -178,12 +179,27 @@
     </nav>
 
     <main class="shop-main">
+      <button
+        class="shop-filters-toggle"
+        type="button"
+        id="shopFiltersToggle"
+        aria-expanded="false"
+        aria-controls="shopFilterPanel"
+      >
+        <i data-lucide="sliders-horizontal"></i>
+        <span>Filter Options</span>
+        <span class="shop-filters-toggle__count" id="shopFilterCountMobile" hidden></span>
+      </button>
       <div class="shop-layout">
         <!-- ─── Filter Sidebar ─── -->
-        <aside class="filter-sidebar">
+        <aside class="filter-sidebar" id="shopFilterPanel">
           <div class="filter-sidebar__inner">
             <div class="filter-sidebar__heading">
-              <h2 class="filter-sidebar__title">Filter Options</h2>
+              <h2 class="filter-sidebar__title">
+                <i data-lucide="sliders-horizontal"></i>
+                <span>Filter Options</span>
+                <span class="filter-sidebar__count" id="shopFilterCount" hidden></span>
+              </h2>
               <button
                 class="shop-filter-clear"
                 type="button"
@@ -429,6 +445,39 @@
 
         <!-- ─── Product Catalog ─── -->
         <section class="catalog">
+          <!-- Match plants to the customer's space -->
+          <section class="shop-match" aria-labelledby="shopMatchTitle">
+            <div class="shop-match__head">
+              <h2 id="shopMatchTitle">Match plants to your space</h2>
+              <p>Tell us about the spot and we will hide plants that would struggle there.</p>
+            </div>
+            <div class="shop-match__groups">
+              <fieldset class="shop-seg">
+                <legend><i data-lucide="sun"></i><span>Light</span></legend>
+                <div class="shop-seg__row">
+                  <label><input type="radio" name="matchLight" value="any" checked /><span>Any</span></label>
+                  <label><input type="radio" name="matchLight" value="low" /><span>Low</span></label>
+                  <label><input type="radio" name="matchLight" value="medium" /><span>Medium</span></label>
+                  <label><input type="radio" name="matchLight" value="bright" /><span>Bright</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="shop-seg">
+                <legend><i data-lucide="clock"></i><span>Your time</span></legend>
+                <div class="shop-seg__row">
+                  <label><input type="radio" name="matchTime" value="any" checked /><span>Any</span></label>
+                  <label><input type="radio" name="matchTime" value="little" /><span>Easy care only</span></label>
+                </div>
+              </fieldset>
+              <label class="shop-switch">
+                <input type="checkbox" id="matchPets" />
+                <span class="shop-switch__box" aria-hidden="true"></span>
+                <i data-lucide="paw-print"></i>
+                <span>Pet-safe only</span>
+              </label>
+            </div>
+            <p class="shop-match__note">Pet and care details are general guidance. Check with your vet if your pet nibbles plants.</p>
+          </section>
+
           <!-- Sort Bar -->
           <div class="sort-bar">
             <div>
@@ -481,7 +530,7 @@
                 ><span>·</span><span>520 sold</span>
               </div>
               <div class="shop-card__footer">
-                <span class="shop-card__discount">20%</span>
+                <span class="shop-card__discount">19%</span>
                 <span class="shop-card__price">$28.99</span>
                 <span class="shop-card__old-price">$35.99</span>
               </div>
@@ -513,9 +562,9 @@
                 ><span>·</span><span>280 sold</span>
               </div>
               <div class="shop-card__footer">
-                <span class="shop-card__discount">25%</span>
-                <span class="shop-card__price">$18.50</span>
-                <span class="shop-card__old-price">$24.50</span>
+                <span class="shop-card__discount">17%</span>
+                <span class="shop-card__price">$24.99</span>
+                <span class="shop-card__old-price">$29.99</span>
               </div>
             </div>
 
@@ -546,8 +595,8 @@
               </div>
               <div class="shop-card__footer">
                 <span class="shop-card__discount">30%</span>
-                <span class="shop-card__price">$25.99</span>
-                <span class="shop-card__old-price">$36.99</span>
+                <span class="shop-card__price">$34.99</span>
+                <span class="shop-card__old-price">$49.99</span>
               </div>
             </div>
 
@@ -577,7 +626,9 @@
                 ><span>·</span><span>400 sold</span>
               </div>
               <div class="shop-card__footer">
-                <span class="shop-card__price">$22.50</span>
+                <span class="shop-card__discount">26%</span>
+                <span class="shop-card__price">$19.99</span>
+                <span class="shop-card__old-price">$27.00</span>
               </div>
             </div>
 
@@ -637,7 +688,7 @@
                 ><span>·</span><span>180 sold</span>
               </div>
               <div class="shop-card__footer">
-                <span class="shop-card__discount">10%</span>
+                <span class="shop-card__discount">9%</span>
                 <span class="shop-card__price">$15.00</span>
                 <span class="shop-card__old-price">$16.50</span>
               </div>
@@ -669,7 +720,7 @@
                 ><span>·</span><span>221 sold</span>
               </div>
               <div class="shop-card__footer">
-                <span class="shop-card__discount">50%</span>
+                <span class="shop-card__discount">48%</span>
                 <span class="shop-card__price">$27.00</span>
                 <span class="shop-card__old-price">$52.00</span>
               </div>
@@ -701,7 +752,7 @@
                 ><span>·</span><span>300 sold</span>
               </div>
               <div class="shop-card__footer">
-                <span class="shop-card__discount">50%</span>
+                <span class="shop-card__discount">46%</span>
                 <span class="shop-card__price">$15.00</span>
                 <span class="shop-card__old-price">$28.00</span>
               </div>
@@ -765,7 +816,7 @@
                 ><span>·</span><span>150 sold</span>
               </div>
               <div class="shop-card__footer">
-                <span class="shop-card__discount">50%</span>
+                <span class="shop-card__discount">12%</span>
                 <span class="shop-card__price">$22.00</span>
                 <span class="shop-card__old-price">$25.00</span>
               </div>
@@ -829,7 +880,7 @@
                 ><span>·</span><span>150 sold</span>
               </div>
               <div class="shop-card__footer">
-                <span class="shop-card__discount">50%</span>
+                <span class="shop-card__discount">9%</span>
                 <span class="shop-card__price">$30.00</span>
                 <span class="shop-card__old-price">$33.00</span>
               </div>

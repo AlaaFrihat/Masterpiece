@@ -1,3 +1,4 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @{
     Layout = null;
     ViewData["Title"] = "Login - Agrismart";
@@ -116,10 +117,14 @@
 
         <div class="le-foot le-fe" style="--i: 9">
           <span><span class="le-icon" aria-hidden="true">verified_user</span> <span data-ar="مشفّر وآمن">Encrypted and secure</span></span>
-          <button type="button" class="le-demo" id="leDemo">
-            <span class="le-icon" aria-hidden="true" style="font-size: 15px">bolt</span>
-            <span data-ar="استخدم حساباً تجريبياً">Use demo account</span>
-          </button>
+          @* Demo sign-in helper: shown only while developing, never in a published site. *@
+          @if (Env.IsDevelopment())
+          {
+            <button type="button" class="le-demo" id="leDemo">
+              <span class="le-icon" aria-hidden="true" style="font-size: 15px">bolt</span>
+              <span data-ar="استخدم حساباً تجريبياً">Use demo account</span>
+            </button>
+          }
         </div>
       </section>
 
@@ -216,6 +221,17 @@
     </div>
 
     <script src="~/js/auth.js" asp-append-version="true"></script>
+    @if (Env.IsDevelopment())
+    {
+      <script>
+        // Development only. Order matches the role tabs: customer, nursery, admin.
+        window.AGRISMART_DEMO_ACCOUNTS = [
+          ["demo@agrismart.com", "Demo123!"],
+          ["trader@agrismart.com", "Trader123!"],
+          ["admin@agrismart.com", "Admin123!"],
+        ];
+      </script>
+    }
     <script src="~/js/login-editorial.js" asp-append-version="true"></script>
   </body>
 </html>

@@ -63,8 +63,8 @@
               <span class="app-phone__island"></span><div class="app-phone__status"><span>9:41</span><span>●●●  ▰</span></div>
               <div class="app-phone__bar"><span class="app-phone__icon">‹</span><span class="app-phone__brand"><img src="${logoUrl}" alt=""><span>Your Cart</span></span><span class="app-phone__icon">♡</span></div>
               <div class="app-phone__content">
-                <div class="app-phone__cartline"><span class="app-phone__plant">🪴</span><span class="app-phone__product-copy"><b>Peace Lily</b><span>$18.50 · Qty 1</span></span><span class="app-phone__qty">−　1　＋</span></div>
-                <div class="app-phone__cartline"><span class="app-phone__plant">🌿</span><span class="app-phone__product-copy"><b>Snake Plant</b><span>$22.50 · Qty 1</span></span><span class="app-phone__qty">−　1　＋</span></div>
+                <div class="app-phone__cartline"><span class="app-phone__plant">🪴</span><span class="app-phone__product-copy"><b>Peace Lily</b><span>$24.99 · Qty 1</span></span><span class="app-phone__qty">−　1　＋</span></div>
+                <div class="app-phone__cartline"><span class="app-phone__plant">🌿</span><span class="app-phone__product-copy"><b>Snake Plant</b><span>$19.99 · Qty 1</span></span><span class="app-phone__qty">−　1　＋</span></div>
                 <div class="app-phone__categories" style="margin-top:9px"><span class="app-phone__category">Apply coupon</span><span class="app-phone__category">GREEN10</span></div>
                 <div class="app-phone__summary"><div><span>Subtotal</span><b>$41.00</b></div><div><span>Shipping</span><b>Free</b></div><div><span>Discount</span><b>−$4.10</b></div><div class="app-phone__total"><span>Total</span><b>$36.90</b></div></div>
                 <span class="app-phone__button">Proceed to Checkout →</span>
