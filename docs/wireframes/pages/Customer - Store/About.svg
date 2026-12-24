@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1425" height="2264" viewBox="0 0 1425 2264">
+<rect width="1425" height="2264" fill="#FFFFFF"/>
+<rect x="16" y="8" width="1392.8" height="68" rx="18" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="100.4" y="13" width="75.1" height="58" rx="4" fill="#E2E8F0"/>
+<text x="137.9" y="47" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#475569" text-anchor="middle">LOGO</text>
+<rect x="431.6" y="17.2" width="561.7" height="49.6" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<text x="447" y="46.6" font-family="Inter, Arial, sans-serif" font-size="13.7" font-weight="700" fill="#1E293B" text-decoration="underline">Link</text>
+<text x="506.2" y="46.6" font-family="Inter, Arial, sans-serif" font-size="13.7" font-weight="700" fill="#1E293B" text-decoration="underline">Link</text>
+<text x="566.1" y="46.6" font-family="Inter, Arial, sans-serif" font-size="13.7" font-weight="700" fill="#1E293B" text-decoration="underline">Link</text>
+<rect x="638.9" y="24" width="64.7" height="36" rx="18" fill="#E2E8F0"/>
+<text x="671.3" y="46.5" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">Link</text>
+<text x="714.2" y="46.6" font-family="Inter, Arial, sans-serif" font-size="13.7" font-weight="700" fill="#1E293B" text-decoration="underline">Link</text>
+<text x="788.2" y="46.6" font-family="Inter, Arial, sans-serif" font-size="13.7" font-weight="700" fill="#1E293B" text-decoration="underline">Link</text>
+<text x="883.8" y="46.6" font-family="Inter, Arial, sans-serif" font-size="13.7" font-weight="700" fill="#1E293B" text-decoration="underline">Link</text>
+<rect x="1069.1" y="19" width="113.1" height="46" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="1072.9" y="23" width="44" height="38" rx="19" fill="#94A3B8"/>
+<rect x="1087.9" y="35" width="14" height="14" rx="3" fill="#E2E8F0"/>
+<rect x="1118.9" y="23" width="59.5" height="38" rx="19" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<text x="1148.7" y="46.5" font-family="Inter, Arial, sans-serif" font-size="13.7" font-weight="700" fill="#334155" text-anchor="middle">Link</text>
+<rect x="1192.2" y="19" width="46" height="46" rx="23" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+<rect x="1248.2" y="19" width="76.2" height="46" rx="23" fill="#94A3B8"/>
+<text x="1286.3" y="46.5" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Link</text>
+<text x="122.4" y="154.3" font-family="Inter, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#64748B" text-decoration="underline">Link</text>
+<text x="181.2" y="154.3" font-family="Inter, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#64748B">Lorem</text>
+<text x="122.4" y="199.2" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1E293B">Dolor Sit Am</text>
+<text x="122.4" y="260" font-family="Inter, Arial, sans-serif" font-size="50.4" font-weight="700" fill="#1E293B">Consectetur Adipisc</text>
+<text x="122.4" y="316.4" font-family="Inter, Arial, sans-serif" font-size="50.4" font-weight="700" fill="#1E293B">Elit Sed Do Eius</text>
+<text x="122.4" y="372.9" font-family="Inter, Arial, sans-serif" font-size="50.4" font-weight="700" fill="#1E293B">Incid</text>
+<text x="122.4" y="420" font-family="Inter, Arial, sans-serif" font-size="16.8" font-weight="400" fill="#64748B">Ut labore et dolore magna aliqua enim ad minim veniam quis</text>
+<text x="122.4" y="449.4" font-family="Inter, Arial, sans-serif" font-size="16.8" font-weight="400" fill="#64748B">Nostrud exercitation lorem ipsum</text>
+<rect x="122.4" y="484.9" width="165.6" height="46" rx="23" fill="#94A3B8"/>
+<text x="205.2" y="512.4" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<rect x="298" y="484.9" width="190.2" height="46" rx="23" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+<text x="393.2" y="512.4" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">Button</text>
+<rect x="758" y="104" width="544.4" height="462.7" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<g><rect x="758" y="104" width="544.4" height="462.7" fill="#F1F5F9" stroke="#CBD5E1"/><path d="M758 104L1302.4 566.7M1302.4 104L758 566.7" stroke="#CBD5E1" fill="none"/></g>
+<text x="630.7" y="619.6" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1E293B">Dolor Sit Amet Consect</text>
+<text x="420.3" y="666.5" font-family="Inter, Arial, sans-serif" font-size="33.6" font-weight="700" fill="#1E293B">Adipiscing Elit Sed Do Eiu</text>
+<text x="658.4" y="706.8" font-family="Inter, Arial, sans-serif" font-size="33.6" font-weight="700" fill="#1E293B">Incidi</text>
+<rect x="234.2" y="751.8" width="58" height="58" rx="29" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+<rect x="250.2" y="767.8" width="26" height="26" rx="4" fill="#E2E8F0"/>
+<text x="255.8" y="827.7" font-family="Inter, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#1E293B">00</text>
+<text x="232.2" y="858.3" font-family="Inter, Arial, sans-serif" font-size="16.3" font-weight="700" fill="#1E293B">Ut Labo</text>
+<text x="160.6" y="885.5" font-family="Inter, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#64748B">Et dolore magna aliqua enim ad</text>
+<rect x="533.7" y="751.8" width="58" height="58" rx="29" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+<rect x="549.7" y="767.8" width="26" height="26" rx="4" fill="#E2E8F0"/>
+<text x="554.3" y="827.7" font-family="Inter, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#1E293B">00</text>
+<text x="535.5" y="858.3" font-family="Inter, Arial, sans-serif" font-size="16.3" font-weight="700" fill="#1E293B">Minim</text>
+<text x="489.2" y="885.5" font-family="Inter, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#64748B">Quis nostrud exercita</text>
+<rect x="833.2" y="751.8" width="58" height="58" rx="29" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+<rect x="849.2" y="767.8" width="26" height="26" rx="4" fill="#E2E8F0"/>
+<text x="853.7" y="827.7" font-family="Inter, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#1E293B">00</text>
+<text x="823.2" y="858.3" font-family="Inter, Arial, sans-serif" font-size="16.3" font-weight="700" fill="#1E293B">Lorem Ips</text>
+<text x="760.1" y="885.5" font-family="Inter, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#64748B">Dolor sit amet consectetur adi</text>
+<rect x="1132.7" y="751.8" width="58" height="58" rx="29" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+<rect x="1148.7" y="767.8" width="26" height="26" rx="4" fill="#E2E8F0"/>
+<text x="1152.9" y="827.7" font-family="Inter, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#1E293B">00</text>
+<text x="1124.5" y="858.3" font-family="Inter, Arial, sans-serif" font-size="16.3" font-weight="700" fill="#1E293B">Elit Se</text>
+<text x="1056.3" y="885.5" font-family="Inter, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#64748B">Do eiusmod tempor incididunt ut</text>
+<rect x="590.5" y="927.7" width="243.8" height="46" rx="23" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+<text x="712.4" y="955.2" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">Button</text>
+<rect x="122.4" y="1013.7" width="382.7" height="166.2" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="147.2" y="1038.5" width="46" height="46" rx="4" fill="#E2E8F0"/>
+<text x="147.2" y="1117.6" font-family="Inter, Arial, sans-serif" font-size="16.8" font-weight="700" fill="#1E293B">Labore Et</text>
+<text x="147.2" y="1148" font-family="Inter, Arial, sans-serif" font-size="14.4" font-weight="400" fill="#64748B">Magna aliqua enim ad minim veniam</text>
+<rect x="521.1" y="1013.7" width="382.7" height="166.2" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="545.9" y="1038.5" width="46" height="46" rx="4" fill="#E2E8F0"/>
+<text x="545.9" y="1117.6" font-family="Inter, Arial, sans-serif" font-size="16.8" font-weight="700" fill="#1E293B">Quis Nostrud</text>
+<text x="545.9" y="1148" font-family="Inter, Arial, sans-serif" font-size="14.4" font-weight="400" fill="#64748B">Lorem ipsum dolor sit amet conse</text>
+<rect x="919.7" y="1013.7" width="382.7" height="166.2" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="944.5" y="1038.5" width="46" height="46" rx="4" fill="#E2E8F0"/>
+<text x="944.5" y="1117.6" font-family="Inter, Arial, sans-serif" font-size="16.8" font-weight="700" fill="#1E293B">Adipisci</text>
+<text x="944.5" y="1148" font-family="Inter, Arial, sans-serif" font-size="14.4" font-weight="400" fill="#64748B">Elit sed do eiusmod tempor incididunt ut</text>
+<text x="122.4" y="1232.8" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1E293B">Labore Et Dolore Magna Aliqua Enim Ad Mi</text>
+<text x="122.4" y="1279.7" font-family="Inter, Arial, sans-serif" font-size="33.6" font-weight="700" fill="#1E293B">Quis Nostrud Exercitation L</text>
+<text x="122.4" y="1320" font-family="Inter, Arial, sans-serif" font-size="33.6" font-weight="700" fill="#1E293B">Dolor S</text>
+<rect x="122.4" y="1365" width="582" height="259.3" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="147.2" y="1392.2" width="137.7" height="24.9" rx="12.4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<text x="157.2" y="1408.3" font-family="Inter, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#1E293B">Amet Consectetur</text>
+<text x="147.2" y="1449" font-family="Inter, Arial, sans-serif" font-size="19.2" font-weight="700" fill="#1E293B">Elit Sed Do Eiusmod Te</text>
+<text x="175.2" y="1487.8" font-family="Inter, Arial, sans-serif" font-size="14.7" font-weight="400" fill="#64748B">Incididunt ut labore et dolore magna aliqua enim</text>
+<text x="175.2" y="1520.6" font-family="Inter, Arial, sans-serif" font-size="14.7" font-weight="400" fill="#64748B">Ad minim veniam quis nostrud exercitation lorem</text>
+<text x="175.2" y="1553.4" font-family="Inter, Arial, sans-serif" font-size="14.7" font-weight="400" fill="#64748B">Ipsum dolor sit amet consectetur adipiscing elit sed do</text>
+<rect x="720.4" y="1365" width="582" height="259.3" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="745.2" y="1392.2" width="187.5" height="24.9" rx="12.4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<text x="755.2" y="1408.3" font-family="Inter, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#1E293B">Eiusmod Tempor Incididun</text>
+<text x="745.2" y="1449" font-family="Inter, Arial, sans-serif" font-size="19.2" font-weight="700" fill="#1E293B">Labore Et Dolore Ma</text>
+<text x="773.2" y="1487.8" font-family="Inter, Arial, sans-serif" font-size="14.7" font-weight="400" fill="#64748B">Aliqua enim ad minim veniam quis nostrud</text>
+<text x="773.2" y="1520.6" font-family="Inter, Arial, sans-serif" font-size="14.7" font-weight="400" fill="#64748B">Lorem ipsum dolor sit amet consectetur adipiscing</text>
+<text x="773.2" y="1553.4" font-family="Inter, Arial, sans-serif" font-size="14.7" font-weight="400" fill="#64748B">Elit sed do eiusmod tempor incididunt ut labore</text>
+<text x="745.2" y="1592.1" font-family="Inter, Arial, sans-serif" font-size="14.4" font-weight="700" fill="#1E293B">Et Dolore Mag</text>
+<rect x="122.4" y="1664.3" width="1180" height="50.6" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<text x="166" y="1693.6" font-family="Inter, Arial, sans-serif" font-size="13.1" font-weight="700" fill="#1E293B">Aliqua Enim Ad Mi</text>
+<text x="323.4" y="1693.6" font-family="Inter, Arial, sans-serif" font-size="13.1" font-weight="400" fill="#64748B">Quis nostrud exercitation lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua</text>
+<rect x="0" y="1770.8" width="1424.8" height="492.8" fill="#F8FAFC"/>
+<rect x="0" y="1770.8" width="1424.8" height="117.6" fill="#F8FAFC"/>
+<text x="136.4" y="1822.5" font-family="Inter, Arial, sans-serif" font-size="20.8" font-weight="700" fill="#1E293B">Enim Ad Minim Ven</text>
+<text x="136.4" y="1853.4" font-family="Inter, Arial, sans-serif" font-size="15.2" font-weight="400" fill="#64748B">Quis nostrud exercitation lorem ipsum dolor</text>
+<rect x="1086.5" y="1806.6" width="201.9" height="46" rx="12" fill="#E2E8F0"/>
+<text x="1187.5" y="1834.1" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">Button</text>
+<rect x="136.4" y="1940.4" width="165.7" height="128" rx="4" fill="#E2E8F0"/>
+<text x="219.2" y="2009.4" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#475569" text-anchor="middle">LOGO</text>
+<text x="136.4" y="2106.3" font-family="Inter, Arial, sans-serif" font-size="14.4" font-weight="400" fill="#64748B">Sit amet consectetur adipiscing elit sed</text>
+<text x="136.4" y="2131.5" font-family="Inter, Arial, sans-serif" font-size="14.4" font-weight="400" fill="#64748B">Do eiusmod tempor incididunt ut labore et</text>
+<text x="495.9" y="1955" font-family="Inter, Arial, sans-serif" font-size="13.1" font-weight="700" fill="#1E293B">Dolore</text>
+<text x="495.9" y="1996" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">Magna</text>
+<text x="495.9" y="2031.6" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">Enim ad minim veniam</text>
+<text x="495.9" y="2067.2" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">Quis nostrud exer</text>
+<text x="495.9" y="2102.8" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">Lorem ipsum dolor</text>
+<text x="750.2" y="1955" font-family="Inter, Arial, sans-serif" font-size="13.1" font-weight="700" fill="#1E293B">Sit Amet</text>
+<text x="750.2" y="1996" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">Adipiscing elit</text>
+<text x="750.2" y="2031.6" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">Sed do eiusmod</text>
+<text x="750.2" y="2067.2" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">Tempor incidi</text>
+<text x="750.2" y="2102.8" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">Ut labore</text>
+<text x="750.2" y="2138.4" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">Et dolore</text>
+<text x="1004.5" y="1955" font-family="Inter, Arial, sans-serif" font-size="13.1" font-weight="700" fill="#1E293B">Magna Aliq</text>
+<rect x="1004.5" y="1979.4" width="18" height="18" rx="4" fill="#E2E8F0"/>
+<text x="1032.5" y="1992.8" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">Enim ad minim</text>
+<rect x="1004.5" y="2012.6" width="18" height="18" rx="4" fill="#E2E8F0"/>
+<text x="1032.5" y="2025.9" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">+000 00 000 0000</text>
+<rect x="1004.5" y="2045.7" width="18" height="18" rx="4" fill="#E2E8F0"/>
+<text x="1032.5" y="2059" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">Quis nostrud exercitation</text>
+<rect x="1004.5" y="2078.8" width="18" height="18" rx="4" fill="#E2E8F0"/>
+<text x="1032.5" y="2092.1" font-family="Inter, Arial, sans-serif" font-size="14.1" font-weight="400" fill="#64748B">Lorem ipsum dolor sit amet c</text>
+<rect x="1004.5" y="2119.9" width="38" height="38" rx="19" fill="#E2E8F0"/>
+<rect x="1016.5" y="2131.9" width="14" height="14" rx="3" fill="#94A3B8"/>
+<rect x="1050.5" y="2119.9" width="38" height="38" rx="19" fill="#E2E8F0"/>
+<rect x="1062.5" y="2131.9" width="14" height="14" rx="3" fill="#94A3B8"/>
+<rect x="1096.5" y="2119.9" width="38" height="38" rx="19" fill="#E2E8F0"/>
+<rect x="1108.5" y="2131.9" width="14" height="14" rx="3" fill="#94A3B8"/>
+<rect x="1142.5" y="2119.9" width="38" height="38" rx="19" fill="#E2E8F0"/>
+<rect x="1154.5" y="2131.9" width="14" height="14" rx="3" fill="#94A3B8"/>
+<rect x="1188.5" y="2119.9" width="38" height="38" rx="19" fill="#E2E8F0"/>
+<rect x="1200.5" y="2131.9" width="14" height="14" rx="3" fill="#94A3B8"/>
+<text x="136.4" y="2237.3" font-family="Inter, Arial, sans-serif" font-size="13.1" font-weight="400" fill="#64748B">Adipiscing elit sed do eiusmod tempor</text>
+<text x="1082.1" y="2237.3" font-family="Inter, Arial, sans-serif" font-size="13.1" font-weight="400" fill="#64748B">Incididunt ut</text>
+<text x="1186.8" y="2237.3" font-family="Inter, Arial, sans-serif" font-size="13.1" font-weight="400" fill="#64748B">Labore et dolore</text>
+</svg>
