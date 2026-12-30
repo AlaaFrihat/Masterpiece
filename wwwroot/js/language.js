@@ -3285,6 +3285,8 @@
     "We couldn't start the payment right now. Please try again in a moment.": "تعذّر بدء عملية الدفع الآن. حاول مرة أخرى بعد قليل.",
     "We couldn't start the payment. Please try again.": "تعذّر بدء عملية الدفع. حاول مرة أخرى.",
     "We couldn't reach the payment service. Please try again.": "تعذّر الوصول إلى خدمة الدفع. حاول مرة أخرى.",
+    "Your payment arrived after this order was cancelled. We will refund it; please don't pay again for the same order.":
+      "وصلت دفعتك بعد إلغاء هذا الطلب. سنعيد لك المبلغ، فلا تدفع مرة ثانية للطلب نفسه.",
     "We couldn't confirm your payment yet. If you were charged, your order will appear in My Orders shortly.": "لم نتمكن من تأكيد الدفع بعد. إذا تم الخصم من بطاقتك فسيظهر طلبك في صفحة طلباتي قريباً.",
     "Visa, Mastercard and Google Pay. Secure payment by Stripe.": "فيزا وماستركارد وGoogle Pay. دفع آمن عبر Stripe.",
     "Redirecting to PayPal…": "جارٍ تحويلك إلى PayPal…",

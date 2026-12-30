@@ -352,6 +352,7 @@
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.paid) {
+        if (paidTooLate(data)) return;
         const ctx = safeJson(localStorage.getItem(PENDING_PREFIX + orderNumber));
         localStorage.removeItem(PENDING_PREFIX + orderNumber);
         if (ctx) {
@@ -365,6 +366,15 @@
     } catch {}
     placeOrderButton.disabled = getItems().length === 0;
     showNotice("We couldn't confirm your payment yet. If you were charged, your order will appear in My Orders shortly.");
+  }
+
+  // The payment arrived after the order was cancelled: the cart stays, and the money goes back.
+  function paidTooLate(data) {
+    if (data.status !== "CANCELLED") return false;
+    localStorage.removeItem(PENDING_PREFIX + data.orderNumber);
+    placeOrderButton.disabled = getItems().length === 0;
+    showNotice("Your payment arrived after this order was cancelled. We will refund it; please don't pay again for the same order.");
+    return true;
   }
 
   async function handleStripeReturn() {
@@ -399,6 +409,7 @@
         const response = await fetch("/api/payments/stripe/confirm?session_id=" + encodeURIComponent(sessionId));
         const data = await response.json().catch(() => ({}));
         if (response.ok && data.paid) {
+          if (paidTooLate(data)) return;
           const raw = localStorage.getItem(PENDING_PREFIX + data.orderNumber);
           localStorage.removeItem(PENDING_PREFIX + data.orderNumber);
           const ctx = safeJson(raw);

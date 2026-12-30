@@ -128,11 +128,25 @@ public class StripePaymentService
         return (false, order);
     }
 
+    // The order was loaded before this request got its turn, so another request may have paid or cancelled it since.
+    // Call inside BeginExclusiveAsync, before deciding anything from the order's state.
+    private async Task<PaymentEntity?> RefreshAsync(OrderEntity order)
+    {
+        await _context.Entry(order).ReloadAsync();
+        var payment = await _context.Payments.FirstOrDefaultAsync(p => p.OrderId == order.OrderId);
+        if (payment != null) await _context.Entry(payment).ReloadAsync();
+        return payment;
+    }
+
+    /// <summary>Records the payment. If the order was already cancelled it stays cancelled, and the admin sees a refund due.</summary>
     public async Task MarkPaidAsync(OrderEntity order, string? providerReference, string? cardLastFour, string method = "CARD")
     {
+        await using var tx = await _context.BeginExclusiveAsync();
+        var payment = await RefreshAsync(order);
         if (order.OrderStatus == PendingStatus) order.OrderStatus = "PAID";
+        else if (order.OrderStatus == "CANCELLED")
+            _logger.LogWarning("Order {Order} was paid after it was cancelled; a refund is due.", order.OrderNumber);
 
-        var payment = await _context.Payments.FirstOrDefaultAsync(p => p.OrderId == order.OrderId);
         if (payment == null)
         {
             payment = new PaymentEntity { OrderId = order.OrderId, PaymentMethod = "CARD", Amount = order.TotalAmount };
@@ -143,15 +157,15 @@ public class StripePaymentService
         if (!string.IsNullOrEmpty(providerReference)) payment.ProviderReference = providerReference;
         if (!string.IsNullOrEmpty(cardLastFour) && cardLastFour.All(char.IsDigit)) payment.CardLastFour = cardLastFour;
         await _context.SaveChangesAsync();
+        await tx.CommitAsync();
     }
 
     /// <summary>Cancels an unpaid order, puts its stock back and expires the Stripe session. No-op if already paid.</summary>
     public async Task<bool> CancelUnpaidAsync(OrderEntity order)
     {
-        if (order.OrderStatus != PendingStatus) return false;
-
-        var payment = await _context.Payments.FirstOrDefaultAsync(p => p.OrderId == order.OrderId);
-        if (payment?.PaymentStatus == "PAID") return false;
+        await using var tx = await _context.BeginExclusiveAsync();
+        var payment = await RefreshAsync(order);
+        if (order.OrderStatus != PendingStatus || payment?.PaymentStatus == "PAID") return false;
 
         order.OrderStatus = "CANCELLED";
         foreach (var so in order.StoreOrders) so.FulfillmentStatus = "CANCELLED";
@@ -171,6 +185,7 @@ public class StripePaymentService
                     .SetProperty(i => i.UpdatedAt, DateTime.UtcNow));
         }
         await _context.SaveChangesAsync();
+        await tx.CommitAsync();
 
         if (IsConfigured && payment?.ProviderReference is { } sessionId && sessionId.StartsWith("cs_"))
         {

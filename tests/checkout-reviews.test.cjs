@@ -69,3 +69,18 @@ test("Only delivered items, explicit stars, retry after failure and edit",async(
   get("reviewComment").value="edited";await submit();
   assert.equal(values[2].target,2);assert.equal(values[2].comment,"edited");
 });
+test("A payment that arrives after the order was cancelled keeps the cart and shows no success",async()=>{
+  const c=ui(),cart=JSON.stringify({db_2:{name:"Fig",qty:1,price:15}});
+  c.localStorage.setItem("agrismartCart",cart);
+  c.location.search="?stripe_return=success&session_id=cs_test_1";
+  c.location.href="/Cart/Payment";
+  c.window.history=c.history={replaceState(){}};c.setTimeout=setTimeout;
+  c.get("paymentForm").querySelector=()=>({value:"cod"});
+  c.fetch=async url=>({ok:true,status:200,json:async()=>url.includes("/stripe/confirm")
+    ?{success:true,paid:true,status:"CANCELLED",orderNumber:"AG-LATE1"}:{}});
+  vm.runInNewContext(script("payment"),c);
+  for(let i=0;i<5;i++)await flush();
+  assert.equal(c.localStorage.getItem("agrismartCart"),cart);
+  assert.equal(c.localStorage.getItem("agrismartLastOrder"),null);
+  assert.match(c.get("paymentNotice").textContent||"",/after this order was cancelled/);
+});

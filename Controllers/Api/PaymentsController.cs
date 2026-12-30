@@ -138,7 +138,7 @@ public class PaymentsController : ControllerBase
         try
         {
             var (paid, _) = await _paypal.CaptureAsync(payment.ProviderReference, CurrentUserId);
-            return Ok(new { success = true, paid, orderNumber = order.OrderNumber });
+            return Ok(new { success = true, paid, orderNumber = order.OrderNumber, status = order.OrderStatus });
         }
         catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException)
         {
