@@ -1,4 +1,5 @@
 using AgrismartMVC.Models;
+using AgrismartMVC.Services;
 using static AgrismartMVC.Models.Fulfillment;
 
 int passed=0;
@@ -65,4 +66,19 @@ for(var i=0;i<4;i++)guard.Enter("ip2","a@x.test");
 Check(guard.Enter("ip2","a@x.test")==null,"Correct password resets the count");
 var spread=Enumerable.Range(0,40).Count(i=>guard.Enter("ip3","user"+i)==null);
 Check(spread==30,"One address cannot try many accounts");
+var nursery=new StoreEntity{Merchant=new MerchantEntity{ApprovalStatus="APPROVED"}};
+Check(nursery.Operates(),"Approved nursery handles its own orders");
+nursery.Merchant.ApprovalStatus="SUSPENDED";
+Check(!nursery.Operates(),"Suspended nursery cannot handle orders");
+Check(!Allowed("NEW","PACKING",true,false),"Admin does not pack for a working nursery");
+Check(Allowed("CANCELLED","REFUNDED",true,false) && !Allowed("CANCELLED","REFUNDED",false,false) &&
+    !Allowed("DELIVERED","REFUNDED",true,true),"Only admin confirms a refund, only after cancelling");
+var stored=Passwords.Hash("a long test phrase");
+Check(stored!=Passwords.Hash("a long test phrase") && stored.Length<=255,"Same password, different hash");
+Check(Passwords.Verify(stored,"a long test phrase")==(true,null) && !Passwords.Verify(stored,"other").Ok,"Verify new hash");
+var legacy=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData("a long test phrase"u8));
+var old=Passwords.Verify(legacy,"a long test phrase");
+Check(old.Ok && Passwords.Verify(old.Upgrade,"a long test phrase").Ok,"Old hash accepted and upgraded");
+Check(Passwords.Verify(legacy,"other")==(false,null) && Passwords.Verify(null,"x")==(false,null),"Wrong password and unknown account refused");
+Check(Passwords.Stamp(legacy)!=Passwords.Stamp(stored),"Password change ends old sessions");
 Console.WriteLine($"{passed} checks passed.");

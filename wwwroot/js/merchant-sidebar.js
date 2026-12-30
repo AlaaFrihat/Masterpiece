@@ -225,7 +225,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const desk={agrismartMerchantOrders:[],agrismartMerchantProducts:[]};
   const readArray=key=>desk[key]||[];
+  const ammanMonth=time=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Amman",year:"numeric",month:"2-digit"}).format(new Date(time));
   function receiveOrders(rows){
+    const revenue=document.getElementById("kpiTotalRevenue");
+    if(revenue)revenue.textContent="$"+rows
+      .filter(o=>o.status==="delivered"&&o.delivered&&ammanMonth(o.delivered)===ammanMonth(Date.now()))
+      .reduce((sum,o)=>sum+o.sales,0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
     desk.agrismartMerchantOrders=rows.map(o=>({...o,items:o.items.map(i=>i.name+" × "+i.qty).join(", ")}));
     window.dispatchEvent(new Event("agrismart:merchant-orders-change"));
   }
@@ -517,7 +522,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const start = performance.now();
     const duration = 1250;
     element.classList.add("merchant-count-in");
+    let shown = element.textContent;
     const frame = (now) => {
+      // The real figure arrived while counting. Leave it alone.
+      if (element.textContent !== shown) return;
       const progress = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
       const value = target * eased;
@@ -525,9 +533,9 @@ document.addEventListener("DOMContentLoaded", () => {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals,
       });
-      element.textContent = `${prefix}${formatted}${suffix}`;
+      element.textContent = progress < 1 ? `${prefix}${formatted}${suffix}` : original;
+      shown = element.textContent;
       if (progress < 1) requestAnimationFrame(frame);
-      else element.textContent = original;
     };
     requestAnimationFrame(frame);
   };

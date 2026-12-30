@@ -93,5 +93,23 @@ public class AgrismartDbContext : DbContext
             .HasOne(oi => oi.StoreOrder)
             .WithMany(so => so.Items)
             .HasForeignKey(oi => oi.StoreOrderId);
+
+        // Same rules as database/agrismart-database.sql. They only apply when a new database is created.
+        modelBuilder.Entity<UserEntity>().HasIndex(u => u.Email).IsUnique();
+        modelBuilder.Entity<RoleEntity>().HasIndex(r => r.RoleName).IsUnique();
+        modelBuilder.Entity<MerchantEntity>().HasIndex(m => m.UserId).IsUnique();
+        modelBuilder.Entity<OrderEntity>().HasIndex(o => o.OrderNumber).IsUnique();
+        modelBuilder.Entity<StoreOrderEntity>().HasIndex(so => new { so.OrderId, so.StoreId }).IsUnique();
+        modelBuilder.Entity<CouponEntity>().HasIndex(c => c.CouponCode).IsUnique();
+        modelBuilder.Entity<CartEntity>().HasIndex(c => c.UserId).IsUnique().HasFilter("[cart_status]=N'ACTIVE'");
+        modelBuilder.Entity<CartItemEntity>().HasIndex(ci => new { ci.CartId, ci.ProductId }).IsUnique();
+        modelBuilder.Entity<InventoryEntity>().ToTable(t =>
+            t.HasCheckConstraint("ck_inventory_quantity", "[quantity_on_hand]>=0"));
+
+        // SQL Server refuses to create tables with several cascade paths between them, and nothing in the store
+        // may vanish because its owner was deleted. Only a saved plant takes its photos and care log with it.
+        foreach (var key in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+            if (key.PrincipalEntityType.ClrType != typeof(UserPlantEntity))
+                key.DeleteBehavior = DeleteBehavior.Restrict;
     }
 }

@@ -35,11 +35,13 @@ public class OrderDeskController(AgrismartDbContext db) : ControllerBase
             .OrderByDescending(o=>o.CreatedAt).ToListAsync();
         var payments = await (from p in db.Payments join o in db.Orders on p.OrderId equals o.OrderId
                               where o.UserId==Uid orderby p.PaymentId descending
-                              select new {p.OrderId,p.PaymentMethod}).ToListAsync();
+                              select new {p.OrderId,p.PaymentMethod,p.PaymentStatus}).ToListAsync();
         var reviews = await db.Reviews.Where(r=>r.UserId==Uid).Select(r=>new{r.Kind,r.Target}).ToListAsync();
         return Ok(orders.Select(o=>{
             var method = payments.FirstOrDefault(p=>p.OrderId==o.OrderId)?.PaymentMethod.ToLowerInvariant() ?? o.CheckoutMethod?.ToLowerInvariant() ?? (o.OrderStatus=="PENDING_PAYMENT"?"online":"cod");
+            var paid = payments.FirstOrDefault(p=>p.OrderId==o.OrderId)?.PaymentStatus=="PAID";
             var items = o.StoreOrders.SelectMany(p=>p.Items.Select(i=>new {
+                refund=!paid || p.Stage()!="CANCELLED"?null:p.Latest()?.RefundedAt==null?"due":"done",
                 i.OrderItemId,i.ProductId,p.StoreOrderId,storeName=p.Store?.StoreName,
                 name=i.ProductNameSnapshot, image=i.Product?.ImageUrl, qty=i.Quantity,price=i.UnitPriceSnapshot,
                 warehouse=p.Store!.IsWarehouse,pickup=Utc(p.Latest()?.PickedUp),due=Utc(p.Latest()?.DueAt),carrier=p.Latest()?.Carrier,tracking=p.Latest()?.Reference,
@@ -67,7 +69,7 @@ public class OrderDeskController(AgrismartDbContext db) : ControllerBase
         var rows=parts.Select(p=>new{
             id=p.Order!.OrderNumber,part=p.StoreOrderId,expected=p.Stage(),status=State(p.Stage()),
             phone=p.Order.ShipToPhoneSnapshot,customer=p.Order.ShipToNameSnapshot,city=p.Order.ShipToCitySnapshot,
-            amount=p.StoreTotal,p.PlatformCommission,p.CommissionPercent,p.CreatedAt,items=p.Items.Select(i=>new{name=i.ProductNameSnapshot,qty=i.Quantity})
+            amount=p.StoreTotal,sales=p.StoreSubtotal-p.DiscountAmount,delivered=Utc(p.Latest()?.Delivered),p.PlatformCommission,p.CommissionPercent,p.CreatedAt,items=p.Items.Select(i=>new{name=i.ProductNameSnapshot,qty=i.Quantity})
         });
         var policy=await Operations.Read(db);
         return Ok(new{account,rows,policy.Commission,policy.Pickup});
@@ -79,7 +81,7 @@ public class OrderDeskController(AgrismartDbContext db) : ControllerBase
         var policy=await Operations.Read(db);
         var orders=await db.Orders.AsNoTracking().AsSplitQuery()
             .Where(o=>!(o.User!.Email=="demo@agrismart.com" && (o.OrderNumber=="AGR-76190" || o.OrderNumber=="AGR-84021")))
-            .Include(o=>o.StoreOrders).ThenInclude(p=>p.Store)
+            .Include(o=>o.StoreOrders).ThenInclude(p=>p.Store).ThenInclude(s=>s!.Merchant)
             .Include(o=>o.StoreOrders).ThenInclude(p=>p.Items)
             .Include(o=>o.StoreOrders).ThenInclude(p=>p.Shipments)
             .OrderByDescending(o=>o.CreatedAt).ToListAsync();
@@ -97,8 +99,10 @@ public class OrderDeskController(AgrismartDbContext db) : ControllerBase
                     var sh=p.Latest();
                     return new{
                         part=p.StoreOrderId,warehouse=p.Store!.IsWarehouse,store=p.Store.StoreName,
+                        suspended=!p.Store.IsWarehouse && !p.Store.Operates(),
                         stage=p.Stage(),p.PlatformCommission,total=p.StoreTotal,discount=p.DiscountAmount,shipping=p.ShippingAmount,tax=p.TaxAmount,
-                        payment=o.OrderStatus=="REFUNDED"?"REFUNDED":pay?.PaymentStatus??
+                        payment=o.OrderStatus=="REFUNDED"?"REFUNDED":
+                            pay?.PaymentStatus=="PAID" && p.Stage()=="CANCELLED"?(sh?.RefundedAt==null?"REFUND_DUE":"REFUNDED"):pay?.PaymentStatus??
                             (method=="COD"?sh?.Collected==true?"COLLECTED":p.Stage()=="CANCELLED"?"VOID":"UNCOLLECTED":"PENDING"),
                         carrier=sh?.Carrier,reference=sh?.Reference,ready=Utc(sh?.ReadyAt),pickup=Utc(sh?.PickedUp),
                         due=Utc(sh?.DueAt),delivered=Utc(sh?.Delivered),closed=Utc(sh?.ClosedAt),reason=sh?.Reason,
@@ -128,15 +132,21 @@ public class OrderDeskController(AgrismartDbContext db) : ControllerBase
         if(customerCancel && order.CustomerCancellation==false)return Forbid();
         var selected=customerCancel?order.StoreOrders:order.StoreOrders.Where(p=>p.StoreOrderId==input.Part).ToList();
         if(selected.Count==0) return NotFound();
-        if(!customerCancel && !admin && !(User.IsInRole("MERCHANT") && selected[0].Store is
-            {IsWarehouse:false,StoreStatus:"ACTIVE",Merchant:{ApprovalStatus:"APPROVED"} merchant} && merchant.UserId==Uid))
+        var store=selected[0].Store!;
+        var standIn=admin && !customerCancel && !store.IsWarehouse && !store.Operates();
+        if(!customerCancel && !admin && !(User.IsInRole("MERCHANT") && !store.IsWarehouse && store.Operates() &&
+            store.Merchant!.UserId==Uid))
             return NotFound();
-        if(order.OrderStatus is not ("PAID" or "PARTIALLY_FULFILLED" or "COMPLETED") ||
+        if(!(order.OrderStatus is "PAID" or "PARTIALLY_FULFILLED" or "COMPLETED" ||
+                order.OrderStatus=="CANCELLED" && input.Status=="REFUNDED") ||
             selected.Any(p=>p.Stage()!=input.Expected)) return Conflict();
-        if(!customerCancel && !Fulfillment.Allowed(input.Expected,input.Status,admin,selected[0].Store!.IsWarehouse))
+        if(!customerCancel && !Fulfillment.Allowed(input.Expected,input.Status,admin,store.IsWarehouse || standIn))
             return Forbid();
-        if(input.Status=="CANCELLED" && ((order.CheckoutMethod??"COD")!="COD" ||
-            await db.Payments.AnyAsync(p=>p.OrderId==order.OrderId))) return Conflict();
+        var payment=await db.Payments.AsNoTracking().Where(p=>p.OrderId==order.OrderId)
+            .OrderByDescending(p=>p.PaymentId).FirstOrDefaultAsync();
+        var online=(order.CheckoutMethod??"COD")!="COD" || payment!=null;
+        // Only the admin can cancel a paid part, and only for a nursery that cannot deliver it. The refund is then due.
+        if(input.Status=="CANCELLED" && online && !(standIn && payment?.PaymentStatus=="PAID")) return Conflict();
         var now=DateTime.UtcNow;
         foreach(var part in selected){
             var sh=part.Latest();
@@ -170,13 +180,11 @@ public class OrderDeskController(AgrismartDbContext db) : ControllerBase
                     sh.Status=part.FulfillmentStatus="IN_TRANSIT";
                     break;
                 case "COLLECT":
-                    if(sh.Collected || (order.CheckoutMethod??"COD")!="COD" ||
-                        await db.Payments.AnyAsync(x=>x.OrderId==order.OrderId))return Conflict();
+                    if(sh.Collected || online)return Conflict();
                     sh.Collected=true;
                     break;
                 case "DELIVERED":
-                    if(input.Collected && ((order.CheckoutMethod??"COD")!="COD" ||
-                        await db.Payments.AnyAsync(x=>x.OrderId==order.OrderId)))return BadRequest();
+                    if(input.Collected && online)return BadRequest();
                     sh.Collected=input.Collected;
                     sh.Delivered=now;
                     sh.Status=part.FulfillmentStatus="DELIVERED";
@@ -188,6 +196,12 @@ public class OrderDeskController(AgrismartDbContext db) : ControllerBase
                     sh.Status="RETURNED";
                     sh.ClosedAt=now;
                     // Returned stock requires inspection. Don't issue a refund or restock automatically.
+                    break;
+                case "REFUNDED":
+                    if(payment?.PaymentStatus!="PAID" || sh.RefundedAt!=null)return Conflict();
+                    if(string.IsNullOrWhiteSpace(input.Reference)||input.Reference.Length>120)return BadRequest();
+                    sh.RefundedAt=now;
+                    sh.RefundReference=input.Reference.Trim();
                     break;
                 case "CANCELLED":
                     sh.Status=part.FulfillmentStatus="CANCELLED";

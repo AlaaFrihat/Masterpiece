@@ -505,7 +505,7 @@
           copy,
           "span",
           "account-order-category",
-          [item.storeName,orderStatus(item.state==="packing"?"processing":item.state),item.carrier,item.tracking].filter(Boolean).join(" · "),
+          [item.storeName,orderStatus(item.state==="packing"?"processing":item.state),item.refund && (item.refund==="due"?(isArabic()?"سيُعاد المبلغ":"Refund pending"):(isArabic()?"أُعيد المبلغ":"Refunded")),item.carrier,item.tracking].filter(Boolean).join(" · "),
         );
         addText(
           copy,

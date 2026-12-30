@@ -181,7 +181,7 @@
       image.loading = "lazy";
       const copy = document.createElement("div");
       copy.className = "tracking-product-copy";
-      text(copy, "small", "", [item.storeName,label(item.state),item.carrier,item.tracking,item.due && !["delivered","cancelled","returned"].includes(item.state)?date(item.due):""].filter(Boolean).join(" · "));
+      text(copy, "small", "", [item.storeName,label(item.state),item.refund && (document.documentElement.lang==="ar"?{due:"سيُعاد المبلغ",done:"أُعيد المبلغ"}:{due:"Refund pending",done:"Refunded"})[item.refund],item.carrier,item.tracking,item.due && !["delivered","cancelled","returned"].includes(item.state)?date(item.due):""].filter(Boolean).join(" · "));
       text(copy, "strong", "", item.name || "Product");
       text(copy, "span", "", `Quantity: ${Number(item.qty) || 0}`);
       info.append(image, copy);

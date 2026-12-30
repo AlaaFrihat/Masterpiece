@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using AgrismartMVC.Models;
+using AgrismartMVC.Services;
 
 namespace AgrismartMVC.Data;
 
@@ -36,6 +37,8 @@ public static class DbInitializer
             IF COL_LENGTH('dbo.Shipments','ClosedAt') IS NULL ALTER TABLE dbo.Shipments ADD ClosedAt datetime2 NULL;
             IF COL_LENGTH('dbo.Shipments','Reason') IS NULL ALTER TABLE dbo.Shipments ADD Reason nvarchar(500) NULL;
             IF COL_LENGTH('dbo.Shipments','Collected') IS NULL ALTER TABLE dbo.Shipments ADD Collected bit NOT NULL DEFAULT 0;
+            IF COL_LENGTH('dbo.Shipments','RefundedAt') IS NULL ALTER TABLE dbo.Shipments ADD RefundedAt datetime2 NULL;
+            IF COL_LENGTH('dbo.Shipments','RefundReference') IS NULL ALTER TABLE dbo.Shipments ADD RefundReference nvarchar(120) NULL;
             """);
         context.Database.ExecuteSqlRaw("""
             IF COL_LENGTH('dbo.Merchants','DecisionReason') IS NULL
@@ -126,18 +129,16 @@ CREATE TABLE dbo.PlantCareLogs (
         // 2. Seed Users
         if (!context.Users.Any())
         {
-            static string Hash(string value) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                System.Text.Encoding.UTF8.GetBytes(value))).ToLowerInvariant();
             static string RandomPassword() => Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(12));
 
             // Never start with a known admin password. Set Seed:AdminPassword (user secrets or environment) or
             // use the random one below. It goes to the console only, because logs may be stored.
-            if (string.IsNullOrWhiteSpace(adminPassword) || adminPassword.Length < 8 || PublishedPasswords.Contains(Hash(adminPassword)))
+            if (string.IsNullOrWhiteSpace(adminPassword) || adminPassword.Length < 8 || Passwords.IsPublished(adminPassword))
             {
                 adminPassword = RandomPassword();
                 Console.WriteLine($"New database. Admin password, shown once: {adminPassword}  Change it in My account > Password.");
             }
-            var adminHash = Hash(adminPassword);
+            var adminHash = Passwords.Hash(adminPassword);
             var adminUser = new UserEntity
             {
                 Email = "admin@agrismart.com",
@@ -158,7 +159,7 @@ CREATE TABLE dbo.PlantCareLogs (
             {
                 Email = "trader@agrismart.com",
                 FullName = "Al-Rawabi Botanical Nursery",
-                PasswordHash = development ? PublishedPasswords.Merchant : Hash(RandomPassword()),
+                PasswordHash = development ? PublishedPasswords.Merchant : Passwords.Hash(RandomPassword()),
                 Phone = "+962 7 9811 2233",
                 AccountStatus = "ACTIVE"
             };
@@ -166,7 +167,7 @@ CREATE TABLE dbo.PlantCareLogs (
             {
                 Email = "demo@agrismart.com",
                 FullName = "Agrismart Demo Customer",
-                PasswordHash = development ? PublishedPasswords.Customer : Hash(RandomPassword()),
+                PasswordHash = development ? PublishedPasswords.Customer : Passwords.Hash(RandomPassword()),
                 Phone = "+962 7 7613 5123",
                 AccountStatus = "ACTIVE"
             };

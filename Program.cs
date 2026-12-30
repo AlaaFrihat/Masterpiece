@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using AgrismartMVC.Data;
@@ -25,6 +26,18 @@ builder.Services
         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+        // A session ends when its password changes or its account is no longer active.
+        options.Events.OnValidatePrincipal = async ctx =>
+        {
+            var hash = long.TryParse(ctx.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
+                ? await ctx.HttpContext.RequestServices.GetRequiredService<AgrismartDbContext>().Users
+                    .Where(u => u.UserId == id && u.AccountStatus == "ACTIVE").Select(u => u.PasswordHash)
+                    .SingleOrDefaultAsync(ctx.HttpContext.RequestAborted)
+                : null;
+            if (hash != null && ctx.Principal!.FindFirstValue(Passwords.StampClaim) == Passwords.Stamp(hash)) return;
+            ctx.RejectPrincipal();
+            await ctx.HttpContext.SignOutAsync(ctx.Scheme.Name);
+        };
         options.Events.OnRedirectToLogin = ctx =>
         {
             if (ctx.Request.Path.StartsWithSegments("/api"))
@@ -51,10 +64,21 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-// Limit AI chat calls per signed-in user so the local model cannot be flooded.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    // Messages to the admin, with attachments up to 10 MB: 5 every 10 minutes per user or visitor address.
+    options.AddPolicy("contact", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? "ip:" + httpContext.Connection.RemoteIpAddress,
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0
+            }));
+    // Limit AI chat calls per signed-in user so the local model cannot be flooded.
     options.AddPolicy("ai-chat", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)

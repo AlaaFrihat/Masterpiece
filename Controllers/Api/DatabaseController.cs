@@ -38,13 +38,6 @@ public class DatabaseController : ControllerBase
     private long? CurrentUserId =>
         long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
 
-    private static string ComputeSha256(string input)
-    {
-        using var sha256 = System.Security.Cryptography.SHA256.Create();
-        var bytes = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(input));
-        return Convert.ToHexString(bytes).ToLowerInvariant();
-    }
-
     private static string PrimaryRole(IEnumerable<string> roles)
     {
         var set = roles.Select(r => r.ToUpperInvariant()).ToHashSet();
@@ -59,7 +52,8 @@ public class DatabaseController : ControllerBase
         {
             new(ClaimTypes.NameIdentifier, user.UserId.ToString()),
             new(ClaimTypes.Email, user.Email),
-            new(ClaimTypes.Name, user.FullName)
+            new(ClaimTypes.Name, user.FullName),
+            new(Passwords.StampClaim, Passwords.Stamp(user.PasswordHash))
         };
         claims.AddRange(roles.Select(r => new Claim(ClaimTypes.Role, r.ToUpperInvariant())));
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -612,15 +606,23 @@ public class DatabaseController : ControllerBase
     private async Task<(UserEntity? user, List<string> roles)> FindActiveUserAsync(string email, string password)
     {
         var cleanEmail = email.Trim().ToLowerInvariant();
-        var passwordHash = ComputeSha256(password);
 
         var user = await _context.Users
             .Include(u => u.UserRoles)
                 .ThenInclude(ur => ur.Role)
             .FirstOrDefaultAsync(u => u.Email.ToLower() == cleanEmail && u.AccountStatus == "ACTIVE");
 
-        if (user == null || !string.Equals(user.PasswordHash, passwordHash, StringComparison.OrdinalIgnoreCase))
-            return (null, new List<string>());
+        var (ok, upgrade) = Passwords.Verify(user?.PasswordHash, password);
+        if (user == null || !ok) return (null, new List<string>());
+        if (upgrade != null)
+        {
+            // Only replace the hash that was just checked: the password may be changing on another device.
+            var old = user.PasswordHash;
+            await _context.Users.Where(u => u.UserId == user.UserId && u.PasswordHash == old)
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.PasswordHash, upgrade));
+            await _context.Entry(user).ReloadAsync();
+            if (!Passwords.Verify(user.PasswordHash, password).Ok) return (null, new List<string>());
+        }
 
         var roles = user.UserRoles.Where(ur => ur.Role != null).Select(ur => ur.Role!.RoleName).ToList();
         return (user, roles);
@@ -634,7 +636,7 @@ public class DatabaseController : ControllerBase
             return BadRequest(new { success = false, message = "Email and password are required." });
         if (request.Password.Length < 8)
             return BadRequest(new { success = false, message = "Password must be at least 8 characters." });
-        if (PublishedPasswords.Contains(ComputeSha256(request.Password)))
+        if (Passwords.IsPublished(request.Password))
             return BadRequest(new { success = false, message = "This password is publicly known. Choose another one." });
 
         try
@@ -659,7 +661,7 @@ public class DatabaseController : ControllerBase
                 Email = email,
                 FullName = !string.IsNullOrWhiteSpace(request.Name) ? request.Name.Trim() : email,
                 Phone = request.Phone,
-                PasswordHash = ComputeSha256(request.Password),
+                PasswordHash = Passwords.Hash(request.Password),
                 AccountStatus = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
@@ -704,15 +706,16 @@ public class DatabaseController : ControllerBase
         if (user == null) return Unauthorized(new { success = false, message = "Please sign in again." });
 
         if (_guard.Enter(ClientAddress, user.Email) is { } wait) return TooManyAttempts(wait);
-        if (!string.Equals(user.PasswordHash, ComputeSha256(request.CurrentPassword), StringComparison.OrdinalIgnoreCase))
+        if (!Passwords.Verify(user.PasswordHash, request.CurrentPassword).Ok)
             return BadRequest(new { success = false, code = "current", message = "The current password is incorrect." });
         _guard.Succeeded(ClientAddress, user.Email);
 
-        var next = ComputeSha256(request.NewPassword);
-        if (next == user.PasswordHash.ToLowerInvariant() || PublishedPasswords.Contains(next))
+        if (request.NewPassword == request.CurrentPassword || Passwords.IsPublished(request.NewPassword))
             return BadRequest(new { success = false, code = "reused", message = "Choose a new password that is not the old or demo one." });
-        user.PasswordHash = next;
+        user.PasswordHash = Passwords.Hash(request.NewPassword);
         await _context.SaveChangesAsync();
+        // Every session opened with the old password ends now. Keep this one.
+        await SignInAsync(user, User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList());
         return Ok(new { success = true });
     }
 

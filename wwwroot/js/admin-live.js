@@ -9,7 +9,7 @@
     IN_TRANSIT:["In transit","قيد التوصيل"],DELIVERED:["Delivered","تم التسليم"],RETURNED:["Returned","مرتجع"],
     CANCELLED:["Cancelled","ملغي"],FAILED:["Delivery failed","تعذّر التسليم"],LATE:["Overdue","متأخر"],
     COD:["Cash on delivery","الدفع عند الاستلام"],PAID:["Paid","مدفوع"],PENDING:["Pending","معلّق"],
-    REFUNDED:["Refunded","مسترد"],COLLECTED:["Collected","تم التحصيل"],UNCOLLECTED:["Not collected","غير محصّل"],
+    REFUNDED:["Refunded","مسترد"],REFUND_DUE:["Refund due","مبلغ مستحق الإرجاع"],COLLECTED:["Collected","تم التحصيل"],UNCOLLECTED:["Not collected","غير محصّل"],
     VOID:["Void","ملغي"],CARD:["Card","بطاقة"],PENDING_PAYMENT:["Awaiting payment","بانتظار الدفع"]
   };
   const title=v=>stageNames[v]?t(...stageNames[v]):v;
@@ -90,6 +90,9 @@
         add(sourceBox,"span",p.warehouse?t("AgriSmart warehouse","مستودع أجري سمارت"):p.store,p.warehouse?"pill warehouse":"pill");
         add(sourceBox,"p",title(p.stage)+" · "+title(p.payment));
         add(sourceBox,"strong",money(p.total));
+        if(p.suspended && !["DELIVERED","CANCELLED","RETURNED"].includes(p.stage))
+          add(sourceBox,"span",t("Nursery suspended: you handle this part","المشتل معلّق: التجهيز عليك"),"pill late");
+        if(p.payment==="REFUND_DUE")add(sourceBox,"span",title("REFUND_DUE"),"pill late");
         if(overdue(p))add(sourceBox,"span",title("LATE"),"pill late");
         for(const item of p.items)add(items,"p",item.qty+" × "+item.name+" · "+money(item.qty*item.price));
         if(p.discount)add(items,"small",t("Discount ","الخصم ")+money(p.discount));
@@ -100,10 +103,12 @@
         const actions=add(box,"div","","actions");
         const invoice=add(actions,"a",t("Invoice","فاتورة"));
         invoice.href="/Admin/Invoice?part="+p.part;invoice.target="_blank";invoice.rel="noopener";
-        if(["PENDING_PAYMENT","CANCELLED","REFUNDED"].includes(o.orderStatus))continue;
         const next=(status,label,style)=>button(actions,label,()=>change(o,p,status,label),style);
-        if(p.warehouse && ["NEW","ACCEPTED"].includes(p.stage))next("PACKING",t("Start packing","بدء التجهيز"),"primary");
-        if(p.warehouse && p.stage==="PACKING")next("READY",t("Mark ready","جاهز للاستلام"),"primary");
+        if(p.payment==="REFUND_DUE")next("REFUNDED",t("Confirm refund","تأكيد إرجاع المبلغ"),"primary");
+        if(["PENDING_PAYMENT","CANCELLED","REFUNDED"].includes(o.orderStatus))continue;
+        const mine=p.warehouse||p.suspended;
+        if(mine && ["NEW","ACCEPTED"].includes(p.stage))next("PACKING",t("Start packing","بدء التجهيز"),"primary");
+        if(mine && p.stage==="PACKING")next("READY",t("Mark ready","جاهز للاستلام"),"primary");
         if(["READY","FAILED"].includes(p.stage)){
           next("ASSIGN",p.carrier?t("Edit carrier","تعديل الشركة"):t("Assign carrier","تعيين شركة توصيل"),"primary");
           if(p.carrier&&p.reference)next("IN_TRANSIT",t("Confirm pickup","تأكيد استلام الشركة"));
@@ -114,7 +119,7 @@
         }
         if(p.stage==="DELIVERED" && p.payment==="UNCOLLECTED")next("COLLECT",t("Confirm collection","تأكيد التحصيل"));
         if(["FAILED","IN_TRANSIT","DELIVERED"].includes(p.stage))next("RETURNED",t("Record return","تسجيل مرتجع"));
-        if(o.method==="COD" && ["NEW","ACCEPTED","PACKING","READY"].includes(p.stage))next("CANCELLED",t("Cancel part","إلغاء الجزء"));
+        if((o.method==="COD" || p.suspended && p.payment==="PAID") && ["NEW","ACCEPTED","PACKING","READY"].includes(p.stage))next("CANCELLED",t("Cancel part","إلغاء الجزء"));
       }
     }
   }
@@ -141,6 +146,11 @@
         p.due?new Date(Date.parse(p.due)+10800000).toISOString().slice(0,16):"","datetime-local");
     }
     if(["CANCELLED","RETURNED","FAILED"].includes(status))field("reason",t("Reason","السبب"));
+    if(status==="CANCELLED"&&p.payment==="PAID")add(form,"p",t("This part is paid. The site does not refund it: send the amount back in Stripe or PayPal, then press Confirm refund.","هذا الجزء مدفوع. الموقع لا يُرجع المبلغ: أرجعه من Stripe أو PayPal، ثم اضغط «تأكيد إرجاع المبلغ»."));
+    if(status==="REFUNDED"){
+      add(form,"p",t("Send the amount back in Stripe or PayPal first. This only records it.","أرجع المبلغ من Stripe أو PayPal أولًا. هذه الخطوة تسجّله فقط."));
+      field("reference",t("Refund number from Stripe or PayPal","رقم عملية الإرجاع من Stripe أو PayPal"));
+    }
     if(status==="RETURNED")add(form,"p",t("This records a return. Refund and stock inspection are separate.","هذا يسجّل المرتجع. رد المبلغ وفحص البضاعة خطوتان منفصلتان."));
     if(status==="DELIVERED"&&o.method==="COD")field("collected",t("Payment collected for this part","تم تحصيل مبلغ هذا الجزء"),"","checkbox");
     const error=add(form,"p");error.role="alert";

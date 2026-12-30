@@ -6,6 +6,9 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Compile Include="../Data/PublishedPasswords.cs" />
+    <Compile Include="../Services/Passwords.cs" />
     <Compile Include="../Models/Shipping.cs" />
     <Compile Include="../Models/Operations.cs" />
     <Compile Include="../Models/DatabaseEntities.cs" />

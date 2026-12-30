@@ -111,6 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
       form.dataset.busy="1";
       try{
         const res=await fetch("/api/support",{method:"POST",body:data});
+        if(res.status===429){showToast(isAr?"أرسلت عدة رسائل. انتظر 10 دقائق ثم أعد المحاولة.":"You sent several messages. Wait 10 minutes, then try again.");return;}
         if(!res.ok)throw Error();
         newTicketId=(await res.json()).id;
         await reload();

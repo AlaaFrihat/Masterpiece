@@ -604,8 +604,9 @@ GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ux_carts_one_active_per_user' AND object_id = OBJECT_ID(N'dbo.Carts'))
     CREATE UNIQUE INDEX ux_carts_one_active_per_user ON dbo.Carts(user_id) WHERE cart_status = N'ACTIVE';
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_products_store_status' AND object_id = OBJECT_ID(N'dbo.Products'))
-    CREATE UNIQUE INDEX UX_CategorySlug ON dbo.Categories(slug) WHERE slug IS NOT NULL;
     CREATE INDEX ix_products_store_status ON dbo.Products(store_id, product_status) INCLUDE (category_id, product_name, retail_price);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_CategorySlug' AND object_id = OBJECT_ID(N'dbo.Categories'))
+    CREATE UNIQUE INDEX UX_CategorySlug ON dbo.Categories(slug) WHERE slug IS NOT NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_orders_user_created' AND object_id = OBJECT_ID(N'dbo.Orders'))
     CREATE INDEX ix_orders_user_created ON dbo.Orders(user_id, created_at DESC) INCLUDE (order_status, total_amount);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_store_orders_store_status' AND object_id = OBJECT_ID(N'dbo.StoreOrders'))
@@ -656,6 +657,8 @@ IF COL_LENGTH('dbo.Shipments','DueAt') IS NULL ALTER TABLE dbo.Shipments ADD Due
 IF COL_LENGTH('dbo.Shipments','ClosedAt') IS NULL ALTER TABLE dbo.Shipments ADD ClosedAt datetime2 NULL;
 IF COL_LENGTH('dbo.Shipments','Reason') IS NULL ALTER TABLE dbo.Shipments ADD Reason nvarchar(500) NULL;
 IF COL_LENGTH('dbo.Shipments','Collected') IS NULL ALTER TABLE dbo.Shipments ADD Collected bit NOT NULL DEFAULT 0;
+IF COL_LENGTH('dbo.Shipments','RefundedAt') IS NULL ALTER TABLE dbo.Shipments ADD RefundedAt datetime2 NULL;
+IF COL_LENGTH('dbo.Shipments','RefundReference') IS NULL ALTER TABLE dbo.Shipments ADD RefundReference nvarchar(120) NULL;
 GO
 IF OBJECT_ID('dbo.OperationsHistory','U') IS NULL
  CREATE TABLE dbo.OperationsHistory(Revision int NOT NULL PRIMARY KEY, Editor bigint NOT NULL, SavedUtc datetime2 NOT NULL, Document nvarchar(max) NOT NULL);

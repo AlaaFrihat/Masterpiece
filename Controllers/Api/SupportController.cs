@@ -4,6 +4,7 @@ using AgrismartMVC.Data;
 using AgrismartMVC.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgrismartMVC.Controllers.Api;
@@ -35,7 +36,7 @@ public class SupportController(AgrismartDbContext db):ControllerBase
 
     public record Message([Required,MaxLength(200)]string Sender,[Required,EmailAddress,MaxLength(320)]string Email,
         [Required,MaxLength(300)]string Subject,[Required,MaxLength(8000)]string Body,IFormFile? Attachment);
-    [HttpPost,AllowAnonymous,RequestSizeLimit(11000000)]
+    [HttpPost,AllowAnonymous,RequestSizeLimit(11000000),EnableRateLimiting("contact")]
     public async Task<IActionResult> Create([FromForm] Message input)
     {
         var ticket=new SupportTicket{Sender=input.Sender,Email=input.Email,Subject=input.Subject,Message=input.Body};

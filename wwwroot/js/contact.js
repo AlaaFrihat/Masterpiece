@@ -32,15 +32,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if(button?.disabled)return;
     if(button)button.disabled=true;
     const ar=document.documentElement.lang==="ar";
+    let limited=false;
     try{
       const res=await fetch("/api/support",{method:"POST",body:values});
+      limited=res.status===429;
       if(!res.ok)throw Error();
       const {id}=await res.json();
       status.className="contact-form-note is-success";
       status.textContent=(ar?"تم حفظ الرسالة لدى الإدارة برقم ":"Message saved for admin · #")+id;
     }catch{
       status.className="contact-form-note is-error";
-      status.textContent=ar?"تعذّر حفظ الرسالة. تحقق من الحقول والمرفق وأعد المحاولة.":"Could not save. Check fields and attachment, then retry.";
+      status.textContent=limited?(ar?"أرسلت عدة رسائل. انتظر 10 دقائق ثم أعد المحاولة.":"You sent several messages. Wait 10 minutes, then try again."):ar?"تعذّر حفظ الرسالة. تحقق من الحقول والمرفق وأعد المحاولة.":"Could not save. Check fields and attachment, then retry.";
       return;
     }finally{if(button)button.disabled=false;status.hidden=false;}
 
