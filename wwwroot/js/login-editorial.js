@@ -34,6 +34,10 @@
     document.documentElement.lang = ar ? "ar" : "en";
     document.documentElement.dir = ar ? "rtl" : "ltr";
     translatable.forEach((el) => { el.textContent = ar ? el.dataset.ar : el.dataset.en; });
+    document.querySelectorAll("[data-ar-label]").forEach((el) => {
+      el.dataset.enLabel ??= el.getAttribute("aria-label");
+      el.setAttribute("aria-label", ar ? el.dataset.arLabel : el.dataset.enLabel);
+    });
     document.title = ar ? "أجري سمارت - تسجيل الدخول" : "Agrismart - Login";
     document.getElementById("toggle-pwd").setAttribute("aria-label", ar ? "إظهار كلمة المرور" : "Show password");
     document.querySelectorAll(".le-h1").forEach((h) => h.classList.toggle("ar", ar));

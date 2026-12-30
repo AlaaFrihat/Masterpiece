@@ -69,6 +69,10 @@
       if (["registrationHeading", "registrationDescription", "registrationSubmitText"].includes(el.id)) return;
       el.textContent = ar ? el.dataset.ar : el.dataset.en;
     });
+    document.querySelectorAll("[data-ar-label]").forEach((el) => {
+      el.dataset.enLabel ??= el.getAttribute("aria-label");
+      el.setAttribute("aria-label", ar ? el.dataset.arLabel : el.dataset.enLabel);
+    });
     document.title = ar ? "أجري سمارت - إنشاء حساب" : "Agrismart - Create account";
     document.querySelectorAll(".le-h1").forEach((h) => h.classList.toggle("ar", ar));
     $("togglePasswordBtn").setAttribute("aria-label", ar ? "إظهار كلمة المرور" : "Show password");

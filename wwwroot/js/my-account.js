@@ -68,6 +68,10 @@
         ? savedProfile.addresses
         : defaultAddresses,
   };
+  // Older profiles saved these lists in Arabic; the form options hold English values.
+  const english = (value) => window.AgrismartLanguage?.toEnglish(value) ?? value;
+  profile.gender = english(profile.gender);
+  profile.addresses.forEach((address) => { address.country = english(address.country); });
 
   function setValues() {
     const setVal = (id, val) => {

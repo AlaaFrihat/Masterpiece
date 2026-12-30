@@ -1,4 +1,4 @@
-#ops{--line:#dbe8df;--leaf:#08743f;--paper:#fff;--soft:#eef7ef;--ink:#103a2e;--muted:#50675f;color:var(--ink);max-width:1540px;margin:auto;padding-bottom:60px}
+#ops{--line:#dbe8df;--leaf:#08743f;--paper:#fff;--soft:#eef7ef;--ink:#103a2e;--muted:#50675f;color:var(--ink);max-width:min(1540px,100%);margin:auto;padding-bottom:60px}
 [data-theme=dark] #ops{--paper:#152e27;--soft:#1c4034;--line:#365348;--leaf:#81d99d;--ink:#ecfff4;--muted:#afc7bc}
 #ops [hidden]{display:none!important}
 #ops :is(.ops-heading,.ops-actions,.ops-row,#opsTabs){display:flex;align-items:center;flex-wrap:wrap;gap:12px}

@@ -40,7 +40,7 @@
           </div>
 
           <form id="createAccountForm" novalidate>
-            <div class="le-sg two le-fe" style="--i: 2" id="roleSelectorGroup" role="group" aria-label="Account type">
+            <div class="le-sg two le-fe" style="--i: 2" id="roleSelectorGroup" role="group" aria-label="Account type" data-ar-label="نوع الحساب">
               <div class="le-si" id="leIndicator"></div>
               <button type="button" class="on" id="role-personal" aria-pressed="true" aria-controls="businessFields">
                 <span class="le-icon" aria-hidden="true">potted_plant</span><span data-ar="حساب شخصي">Personal</span>
@@ -89,10 +89,10 @@
             </div>
             <div class="le-strength le-fe" style="--i: 6">
               <div class="le-strength-row"><span data-ar="قوة كلمة المرور">Password strength</span><span id="passwordStrengthValue" aria-live="polite"></span></div>
-              <div class="le-bars" id="passwordStrengthMeter" role="progressbar" aria-label="Password strength" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+              <div class="le-bars" id="passwordStrengthMeter" role="progressbar" aria-label="Password strength" data-ar-label="قوة كلمة المرور" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
                 <span class="reg-pwd-segment"></span><span class="reg-pwd-segment"></span><span class="reg-pwd-segment"></span><span class="reg-pwd-segment"></span>
               </div>
-              <ul class="le-rules" aria-label="Password requirements">
+              <ul class="le-rules" aria-label="Password requirements" data-ar-label="شروط كلمة المرور">
                 <li data-password-rule="length"><i aria-hidden="true">○</i><span data-ar="8 أحرف على الأقل">At least 8 characters</span></li>
                 <li data-password-rule="case"><i aria-hidden="true">○</i><span data-ar="أحرف كبيرة وصغيرة">Upper and lower case</span></li>
                 <li data-password-rule="number"><i aria-hidden="true">○</i><span data-ar="رقم واحد">One number</span></li>
@@ -121,12 +121,12 @@
                 <label for="businessType"><span data-ar="نوع النشاط *">Business type *</span></label>
                 <select id="businessType" name="businessType" required disabled>
                   <option value="">—</option>
-                  <option>Plant nursery</option>
-                  <option>Garden center</option>
-                  <option>Plant shop</option>
-                  <option>Online store</option>
-                  <option>Plant wholesaler</option>
-                  <option>Other</option>
+                  <option value="Plant nursery" data-ar="مشتل نباتات">Plant nursery</option>
+                  <option value="Garden center" data-ar="مركز حدائق">Garden center</option>
+                  <option value="Plant shop" data-ar="محل نباتات">Plant shop</option>
+                  <option value="Online store" data-ar="متجر إلكتروني">Online store</option>
+                  <option value="Plant wholesaler" data-ar="تاجر جملة">Plant wholesaler</option>
+                  <option value="Other" data-ar="أخرى">Other</option>
                 </select>
               </div>
 
@@ -140,10 +140,10 @@
                 <label for="businessCountry"><span data-ar="الدولة *">Country *</span></label>
                 <select id="businessCountry" name="businessCountry" required disabled>
                   <option value="">—</option>
-                  <option>Jordan</option>
-                  <option>Saudi Arabia</option>
-                  <option>United Arab Emirates</option>
-                  <option>Other</option>
+                  <option value="Jordan" data-ar="الأردن">Jordan</option>
+                  <option value="Saudi Arabia" data-ar="السعودية">Saudi Arabia</option>
+                  <option value="United Arab Emirates" data-ar="الإمارات">United Arab Emirates</option>
+                  <option value="Other" data-ar="أخرى">Other</option>
                 </select>
               </div>
 
@@ -169,9 +169,9 @@
                 <label for="businessModel"><span data-ar="نموذج البيع">Sales model</span></label>
                 <select id="businessModel" name="businessModel"  disabled>
                   <option value="">—</option>
-                  <option>Retail</option>
-                  <option>Wholesale</option>
-                  <option>Retail and wholesale</option>
+                  <option value="Retail" data-ar="تجزئة">Retail</option>
+                  <option value="Wholesale" data-ar="جملة">Wholesale</option>
+                  <option value="Retail and wholesale" data-ar="تجزئة وجملة">Retail and wholesale</option>
                 </select>
               </div>
 
@@ -179,9 +179,9 @@
                 <label for="businessBranches"><span data-ar="عدد الفروع">Store locations</span></label>
                 <select id="businessBranches" name="businessBranches"  disabled>
                   <option value="">—</option>
-                  <option>One location</option>
-                  <option>2–5 locations</option>
-                  <option>6 or more locations</option>
+                  <option value="One location" data-ar="فرع واحد">One location</option>
+                  <option value="2–5 locations" data-ar="2–5 فروع">2–5 locations</option>
+                  <option value="6 or more locations" data-ar="6 فروع أو أكثر">6 or more locations</option>
                 </select>
               </div>
 
@@ -213,10 +213,10 @@
                 <label for="businessYears"><span data-ar="سنوات العمل">Years in business</span></label>
                 <select id="businessYears" name="businessYears"  disabled>
                   <option value="">—</option>
-                  <option>New business</option>
-                  <option>1–3 years</option>
-                  <option>4–7 years</option>
-                  <option>8+ years</option>
+                  <option value="New business" data-ar="نشاط جديد">New business</option>
+                  <option value="1–3 years" data-ar="1–3 سنوات">1–3 years</option>
+                  <option value="4–7 years" data-ar="4–7 سنوات">4–7 years</option>
+                  <option value="8+ years" data-ar="8 سنوات أو أكثر">8+ years</option>
                 </select>
               </div>
 
@@ -224,10 +224,10 @@
                 <label for="wholesaleVolume"><span data-ar="طلبات الجملة الشهرية المتوقعة">Expected monthly wholesale orders</span></label>
                 <select id="wholesaleVolume" name="wholesaleVolume"  disabled>
                   <option value="">—</option>
-                  <option>1–5 orders</option>
-                  <option>6–20 orders</option>
-                  <option>21–50 orders</option>
-                  <option>50+ orders</option>
+                  <option value="1–5 orders" data-ar="1–5 طلبات">1–5 orders</option>
+                  <option value="6–20 orders" data-ar="6–20 طلبًا">6–20 orders</option>
+                  <option value="21–50 orders" data-ar="21–50 طلبًا">21–50 orders</option>
+                  <option value="50+ orders" data-ar="أكثر من 50 طلبًا">50+ orders</option>
                 </select>
               </div>
               <fieldset class="le-cats wide">
@@ -329,7 +329,7 @@
 
         <div class="le-art-top le-fe" style="--i: 1">
           <span data-ar="البوابة / إنشاء حساب">Portal / Register</span>
-          <button type="button" class="le-lang" id="leLang" aria-label="Switch language">
+          <button type="button" class="le-lang" id="leLang" aria-label="Switch language" data-ar-label="تغيير اللغة">
             <span class="le-icon" aria-hidden="true">language</span><span>EN | AR</span>
           </button>
         </div>

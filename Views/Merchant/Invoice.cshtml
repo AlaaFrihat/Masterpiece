@@ -1,5 +1,19 @@
 @model AgrismartMVC.Models.StoreOrderEntity
-@{ Layout = null; }
+@{
+    Layout = null;
+    var stage = Model?.Order is null ? "" : Model.Stage() switch
+    {
+        "NEW" => "New · جديد",
+        "PACKING" => "Packing · قيد التجهيز",
+        "READY" => "Ready for pickup · جاهز للاستلام",
+        "IN_TRANSIT" => "In transit · قيد التوصيل",
+        "DELIVERED" => "Delivered · تم التسليم",
+        "FAILED" => "Delivery failed · تعذّر التسليم",
+        "RETURNED" => "Returned · مرتجع",
+        "CANCELLED" => "Cancelled · ملغي",
+        var other => other
+    };
+}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AgriSmart · @Model?.Order?.OrderNumber</title>
@@ -14,7 +28,7 @@ button,a{color:white;background:#07583d;padding:10px 15px;border:0;border-radius
 <h1>Order unavailable · الطلب غير متاح</h1>
 }else{
 <h1>@Model.Store?.StoreName · @order.OrderNumber</h1>
-<p>@order.CreatedAt.ToString("yyyy-MM-dd") · @Model.Stage()</p>
+<p>@order.CreatedAt.ToString("yyyy-MM-dd") · @stage</p>
 <p>@order.ShipToNameSnapshot · @order.ShipToPhoneSnapshot<br>@order.DeliveryRegion @order.ShipToCitySnapshot · @order.ShipToAddressSnapshot</p>
 <table><thead><tr><th>Product · المنتج</th><th>Qty · العدد</th><th>Unit · السعر</th><th>Total · المجموع</th></tr></thead><tbody>
 @foreach(var item in Model.Items){
