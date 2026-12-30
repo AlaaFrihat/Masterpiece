@@ -11,10 +11,10 @@ namespace AgrismartMVC.Controllers.Api;
 public class OrderDeskController(AgrismartDbContext db) : ControllerBase
 {
     long Uid => long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-    static string State(string value) => value switch {
+    internal static string State(string value) => value switch {
         "IN_TRANSIT" => "transit", "ACCEPTED" => "packing", _ => value.ToLowerInvariant()
     };
-    static string Overall(OrderEntity o)
+    internal static string Overall(OrderEntity o)
     {
         if(o.OrderStatus is "PENDING_PAYMENT" or "CANCELLED" or "REFUNDED") return State(o.OrderStatus);
         var states = o.StoreOrders.Select(p => State(p.Stage())).ToList();
@@ -69,7 +69,7 @@ public class OrderDeskController(AgrismartDbContext db) : ControllerBase
         var rows=parts.Select(p=>new{
             id=p.Order!.OrderNumber,part=p.StoreOrderId,expected=p.Stage(),status=State(p.Stage()),
             phone=p.Order.ShipToPhoneSnapshot,customer=p.Order.ShipToNameSnapshot,city=p.Order.ShipToCitySnapshot,
-            amount=p.StoreTotal,sales=p.StoreSubtotal-p.DiscountAmount,delivered=Utc(p.Latest()?.Delivered),p.PlatformCommission,p.CommissionPercent,p.CreatedAt,items=p.Items.Select(i=>new{name=i.ProductNameSnapshot,qty=i.Quantity})
+            amount=p.StoreTotal,sales=p.StoreSubtotal-p.DiscountAmount,delivered=Utc(p.Latest()?.Delivered??(p.FulfillmentStatus=="DELIVERED"?p.CreatedAt:null)),p.PlatformCommission,p.CommissionPercent,p.CreatedAt,items=p.Items.Select(i=>new{name=i.ProductNameSnapshot,qty=i.Quantity})
         });
         var policy=await Operations.Read(db);
         return Ok(new{account,rows,policy.Commission,policy.Pickup});

@@ -42,7 +42,7 @@ public class OperationsController(AgrismartDbContext db, StripePaymentService st
         var history=await (from h in db.OperationsHistory join u in db.Users on h.Editor equals u.UserId
                            orderby h.Revision descending select new{h.Revision,u.FullName,h.SavedUtc}).Take(10).ToListAsync();
         var stores=await db.Stores.Where(s=>!s.IsWarehouse).Select(s=>new{s.MerchantId,s.StoreName,s.Merchant!.ApprovalStatus}).ToListAsync();
-        var totals=await db.StoreOrders.Where(x=>x.FulfillmentStatus=="DELIVERED" &&
+        var totals=await db.StoreOrders.Where(StatsController.NotSeeded).Where(x=>x.FulfillmentStatus=="DELIVERED" &&
             x.Order!.OrderStatus!="REFUNDED" && x.Order.OrderStatus!="CANCELLED" &&
             !x.Shipments.Any(s=>s.Status=="RETURNED")).GroupBy(x=>x.Store!.IsWarehouse)
             .Select(g=>new { warehouse=g.Key, sales=g.Sum(x=>x.StoreSubtotal-x.DiscountAmount),

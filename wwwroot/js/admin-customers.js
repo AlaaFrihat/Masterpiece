@@ -1,112 +1,106 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const customers = [
-    {
-      name: "Sarah Mansour",
-      email: "sarah.m@botanicmail.com",
-      tier: "vip",
-      tierLabel: "Emerald VIP",
-      spend: "$540.00",
-      orders: "11 Orders fulfilled",
-      room: "Living Room · Foliage",
-      health: "9/9 Alive",
-      initials: "SM",
-    },
-    {
-      name: "Tariq Haddad",
-      email: "tariq.h@ammanstore.jo",
-      tier: "gold",
-      tierLabel: "Gold Planter",
-      spend: "$315.50",
-      orders: "6 Orders fulfilled",
-      room: "Workspace · Bonsai",
-      health: "4/5 Alive",
-      initials: "TH",
-    },
-    {
-      name: "Lina Al-Husseini",
-      email: "lina.plantnook@gmail.com",
-      tier: "vip",
-      tierLabel: "Emerald VIP",
-      spend: "$892.00",
-      orders: "18 Orders fulfilled",
-      room: "Terrace · Exotic Palms",
-      health: "14/14 Alive",
-      initials: "LH",
-    },
-    {
-      name: "Omar Qasim",
-      email: "omar.qasim@outlook.com",
-      tier: "sprout",
-      tierLabel: "New Sprout",
-      spend: "$89.00",
-      orders: "1 Order fulfilled",
-      room: "Bedroom · Air Purifying",
-      health: "1/1 Alive",
-      initials: "OQ",
-    },
-  ];
-
-
-
+  const F = window.AgrismartFigures;
+  const { t, number, money, esc, set } = F;
   const customerRows = document.getElementById("customerRows");
-  const renderCustomers = (list) => {
-    if (!customerRows) return;
-    customerRows.innerHTML = list
-      .map(
-        (customer, index) =>
-          `<tr><td><div class="customer-identity"><span class="customer-avatar avatar-${index}">${customer.initials}</span><span><strong>${customer.name}${customer.tier === "vip" ? " ★" : ""}</strong><small>${customer.email}</small></span></div></td><td><span class="tier-chip ${customer.tier}">${customer.tier === "vip" ? "★ " : customer.tier === "gold" ? "☆ " : "🌱 "}${customer.tierLabel}</span></td><td><strong>${customer.spend}</strong><small>${customer.orders}</small></td><td>${customer.room}</td><td><div class="health-score"><i><em style="width:${customer.health.startsWith("4/") ? "80%" : "100%"}"></em></i><strong>${customer.health}</strong></div></td><td><button type="button" class="btn-customer-coupon" data-customer-name="${customer.name}" data-customer-email="${customer.email}" title="Issue Coupon for ${customer.name}">🏷️ Issue Coupon</button></td></tr>`,
-      )
-      .join("");
-  };
-
-  renderCustomers(customers);
-
-  const applyCustomerFilters = () => {
-    const searchEl = document.getElementById("profileSearch");
-    const tierEl = document.getElementById("tierFilter");
-    if (!searchEl || !tierEl) return;
-    const search = searchEl.value.trim().toLowerCase();
-    const tier = tierEl.value;
-    renderCustomers(
-      customers.filter(
-        (customer) =>
-          (tier === "all" || customer.tier === tier) &&
-          `${customer.name} ${customer.email} ${customer.room}`
-            .toLowerCase()
-            .includes(search),
-      ),
-    );
-  };
-
   const profileSearchEl = document.getElementById("profileSearch");
-  if (profileSearchEl) {
-    profileSearchEl.addEventListener("input", applyCustomerFilters);
-  }
+  const tierFilterEl = document.getElementById("tierFilter");
+  const PAGE = 10;
+  const DAYS_30 = 30 * 86400000;
+  let customers = [];
+  let totals = null;
+  let page = 0;
+  let recentOnly = false;
 
-  const globalSearchEl = document.getElementById("globalCustomerSearch");
-  if (globalSearchEl) {
-    globalSearchEl.addEventListener("input", (event) => {
-      if (profileSearchEl) profileSearchEl.value = event.target.value;
-      applyCustomerFilters();
+  const levels = () => ({
+    canopy: ["vip", t("★ Canopy", "★ كانوبي")],
+    bloom: ["gold", t("☆ Bloom", "☆ بلوم")],
+    sprout: ["sprout", t("🌱 Sprout", "🌱 سبراوت")],
+    seedling: ["sprout", t("Seedling", "سيدلنغ")],
+  });
+  const cityName = (city) => (city ? t(city, totals.regions[city] || city) : "—");
+  const matching = () => {
+    const search = (profileSearchEl?.value || "").trim().toLowerCase();
+    const level = tierFilterEl?.value || "all";
+    return customers.filter((c) =>
+      (level === "all" || c.level === level) &&
+      (!recentOnly || (c.lastOrder && Date.now() - new Date(c.lastOrder) < DAYS_30)) &&
+      `${c.name} ${c.email} ${c.phone || ""} ${c.city || ""}`.toLowerCase().includes(search));
+  };
+
+  function renderCustomers() {
+    if (!customerRows || !totals) return;
+    const list = matching();
+    const pages = Math.max(1, Math.ceil(list.length / PAGE));
+    page = Math.min(page, pages - 1);
+    const names = levels();
+    customerRows.innerHTML = list.slice(page * PAGE, page * PAGE + PAGE).map((c, index) => {
+      const [style, label] = names[c.level];
+      const initials = c.name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+      return `<tr><td><div class="customer-identity"><span class="customer-avatar avatar-${index % 4}">${esc(initials)}</span><span><strong>${esc(c.name)}</strong><small>${esc(c.email)}</small></span></div></td><td><span class="tier-chip ${style}">${label}</span></td><td><strong>${money(c.spent)}</strong><small>${t(`Delivered orders: ${c.orders}`, `الطلبات المسلّمة: ${c.orders}`)}</small></td><td>${esc(cityName(c.city))}</td><td>${F.dateTime(c.lastOrder)}</td><td><button type="button" class="btn-customer-coupon" data-customer-name="${esc(c.name)}" data-customer-email="${esc(c.email)}">🏷️ ${t("Issue Coupon", "إصدار كوبون")}</button></td></tr>`;
+    }).join("") || `<tr><td colspan="6">${t("No matching customers", "لا يوجد عملاء مطابقون")}</td></tr>`;
+
+    const first = list.length ? page * PAGE + 1 : 0;
+    const last = Math.min(list.length, (page + 1) * PAGE);
+    set("customerCount", t(`Showing ${first}–${last} of ${list.length}`, `عرض ${first}–${last} من ${list.length}`));
+    const nav = document.getElementById("customerPages");
+    nav.replaceChildren();
+    const go = (label, target, disabled) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.disabled = disabled;
+      button.addEventListener("click", () => { page = target; renderCustomers(); });
+      nav.append(button);
+    };
+    if (pages > 1) {
+      go(t("Previous", "السابق"), page - 1, page === 0);
+      go(t("Next", "التالي"), page + 1, page === pages - 1);
+    }
+
+    const buyers = customers.filter((c) => c.orders);
+    const repeat = buyers.filter((c) => c.orders > 1).length;
+    const joined = customers.filter((c) => Date.now() - new Date(c.joined) < DAYS_30).length;
+    const closed = totals.returned + totals.delivered;
+    set("customersTotal", number(customers.length));
+    set("customersNew", t(`Joined in the last 30 days: ${joined}`, `انضموا خلال آخر 30 يومًا: ${joined}`));
+    set("customersRepeat", buyers.length ? Math.round((100 * repeat) / buyers.length) + "%" : "—");
+    set("customersRepeatNote", t(`${repeat} of ${buyers.length} buyers`, `${repeat} من ${buyers.length} مشترين`));
+    set("customersReturns", closed ? number((100 * totals.returned) / closed, 1) + "%" : "—");
+    set("customersReturnsNote", t(`Returned deliveries: ${totals.returned}`, `التوصيلات المُرجعة: ${totals.returned}`));
+    document.querySelectorAll("[data-level-count]").forEach((el) => {
+      el.textContent = number(customers.filter((c) => c.level === el.dataset.levelCount).length);
     });
   }
+  F.load("customers").then((data) => {
+    totals = data;
+    customers = data.rows;
+    renderCustomers();
+  }).catch(() => notify(t("Could not load the customers. Reload the page.", "تعذّر تحميل العملاء. أعد تحميل الصفحة.")));
+  F.onLanguage(renderCustomers);
 
-  const tierFilterEl = document.getElementById("tierFilter");
-  if (tierFilterEl) {
-    tierFilterEl.addEventListener("change", applyCustomerFilters);
-  }
-
+  const applyCustomerFilters = () => {
+    page = 0;
+    renderCustomers();
+  };
+  profileSearchEl?.addEventListener("input", applyCustomerFilters);
+  document.getElementById("globalCustomerSearch")?.addEventListener("input", (event) => {
+    if (profileSearchEl) profileSearchEl.value = event.target.value;
+    applyCustomerFilters();
+  });
+  const paintTabs = (tier) =>
+    document.querySelectorAll(".profile-tabs button[data-tier]").forEach((tab) => tab.classList.toggle("active", tab.dataset.tier === tier));
+  tierFilterEl?.addEventListener("change", () => {
+    recentOnly = false;
+    paintTabs(tierFilterEl.value);
+    applyCustomerFilters();
+  });
   document.querySelectorAll(".profile-tabs button[data-tier]").forEach((button) =>
     button.addEventListener("click", () => {
-      document
-        .querySelectorAll(".profile-tabs button[data-tier]")
-        .forEach((tab) => tab.classList.remove("active"));
-      button.classList.add("active");
-      const tier = button.dataset.tier === "vip" ? "vip" : "all";
-      if (tierFilterEl) tierFilterEl.value = tier;
+      recentOnly = button.dataset.tier === "recent";
+      tierFilterEl.value = recentOnly ? "all" : button.dataset.tier;
+      paintTabs(button.dataset.tier);
       applyCustomerFilters();
-    }),
-  );
+    }));
 
   const notify = (text) => {
     const toast = document.getElementById("customerToast");
@@ -116,51 +110,15 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => toast.classList.remove("show"), 2400);
   };
 
-  const vipPerksEl = document.getElementById("vipPerks");
-  if (vipPerksEl) {
-    vipPerksEl.addEventListener("click", () =>
-      notify("VIP care perks are ready to issue to selected members."),
-    );
-  }
-
-  const moreFiltersEl = document.getElementById("moreFilters");
-  if (moreFiltersEl) {
-    moreFiltersEl.addEventListener("click", () =>
-      notify("Choose a club tier or room preference to refine profiles."),
-    );
-  }
-
-  document.querySelectorAll(".doctor-case button").forEach((button) =>
-    button.addEventListener("click", () =>
-      notify(`Care response prepared: ${button.textContent.trim()}`),
-    ),
-  );
-
   const exportCohortEl = document.getElementById("exportCohort");
   if (exportCohortEl) {
     exportCohortEl.addEventListener("click", () => {
-      const csv = [
-        "Name,Email,Tier,Customer Lifetime Value,Orders,Room Preference,Plant Health",
-        ...customers.map((customer) =>
-          [
-            customer.name,
-            customer.email,
-            customer.tierLabel,
-            customer.spend,
-            customer.orders,
-            customer.room,
-            customer.health,
-          ]
-            .map((value) => `"${value}"`)
-            .join(","),
-        ),
-      ].join("\n");
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      link.download = "agrismart-customer-cohort.csv";
-      link.click();
-      URL.revokeObjectURL(link.href);
-      notify("Customer cohort CSV exported.");
+      const names = levels();
+      F.csv("agrismart-customers.csv", [
+        [t("Name", "الاسم"), t("Email", "البريد"), t("Level", "المستوى"), t("Purchases", "المشتريات"), t("Delivered orders", "الطلبات المسلّمة"), t("City", "المدينة"), t("Last order", "آخر طلب")],
+        ...matching().map((c) => [c.name, c.email, names[c.level][1], c.spent, c.orders, c.city || "", c.lastOrder ? c.lastOrder.slice(0, 10) : ""]),
+      ]);
+      notify(t("Customers exported", "تم تصدير العملاء"));
     });
   }
 
@@ -193,33 +151,7 @@ document.addEventListener("DOMContentLoaded", () => {
     adminCouponUserSelect.innerHTML = "";
 
     const userMap = new Map();
-    // Add built-in customers
-    customers.forEach((c) => {
-      userMap.set(c.email.toLowerCase(), { name: c.name, email: c.email });
-    });
-
-    // Add demo users & stored accounts if available
-    try {
-      const stored = JSON.parse(localStorage.getItem("agrismartUsers") || "[]");
-      if (Array.isArray(stored)) {
-        stored.forEach((u) => {
-          if (u.email && !userMap.has(u.email.toLowerCase())) {
-            userMap.set(u.email.toLowerCase(), { name: u.name || u.email, email: u.email });
-          }
-        });
-      }
-    } catch { /* ignore */ }
-
-    // Always ensure current customer accounts exist
-    if (!userMap.has("sarah.m@botanicmail.com")) {
-      userMap.set("sarah.m@botanicmail.com", { name: "Sarah Mansour", email: "sarah.m@botanicmail.com" });
-    }
-    if (!userMap.has("alaafrihat52@gmail.com")) {
-      userMap.set("alaafrihat52@gmail.com", { name: "Alaa Frihat", email: "alaafrihat52@gmail.com" });
-    }
-    if (!userMap.has("demo@agrismart.com")) {
-      userMap.set("demo@agrismart.com", { name: "Agrismart Demo User", email: "demo@agrismart.com" });
-    }
+    customers.forEach((c) => userMap.set(c.email.toLowerCase(), { name: c.name, email: c.email }));
 
     userMap.forEach((u) => {
       const opt = document.createElement("option");
@@ -286,7 +218,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((c) => {
         const isUserTarget = c.targetType === "user" && c.targetEmail;
         const targetHtml = isUserTarget
-          ? `<div class="coupon-customer-cell"><span class="coupon-user-avatar">👤</span><div><strong>${c.targetName || c.targetEmail}</strong><small>${c.targetEmail}</small></div></div>`
+          ? `<div class="coupon-customer-cell"><span class="coupon-user-avatar">👤</span><div><strong>${esc(c.targetName || c.targetEmail)}</strong><small>${esc(c.targetEmail)}</small></div></div>`
           : `<span class="coupon-global-pill">🌐 All Customers (Global)</span>`;
 
         const discountHtml = c.discountType === "fixed"
@@ -297,29 +229,29 @@ document.addEventListener("DOMContentLoaded", () => {
         const statusClass = c.status === "active" ? "status-active" : "status-paused";
         const statusLabel = c.status === "active" ? "● Active" : "⏸ Paused";
         const issuerBadge = c.createdBy === "merchant"
-          ? `<span class="issuer-chip merchant-chip" title="${c.creatorName}">🏪 Nursery Partner</span>`
-          : `<span class="issuer-chip admin-chip" title="${c.creatorName}">👑 Admin Console</span>`;
+          ? `<span class="issuer-chip merchant-chip" title="${esc(c.creatorName)}">🏪 Nursery Partner</span>`
+          : `<span class="issuer-chip admin-chip" title="${esc(c.creatorName)}">👑 Admin Console</span>`;
 
         return `
-          <tr data-coupon-code="${c.code}">
+          <tr data-coupon-code="${esc(c.code)}">
             <td>
               <div class="coupon-code-pill-wrap">
-                <code class="coupon-code-pill">${c.code}</code>
-                <button type="button" class="btn-copy-code" data-code="${c.code}" title="Copy coupon code">📋</button>
+                <code class="coupon-code-pill">${esc(c.code)}</code>
+                <button type="button" class="btn-copy-code" data-code="${esc(c.code)}" title="Copy coupon code">📋</button>
               </div>
             </td>
             <td>${discountHtml}</td>
             <td>${targetHtml}</td>
             <td><small class="min-spend-val">${minSpendText}</small></td>
-            <td><small class="expiry-val">${c.expiryDate || "No Expiry"}</small></td>
+            <td><small class="expiry-val">${esc(c.expiryDate || "No Expiry")}</small></td>
             <td>${issuerBadge}</td>
             <td><span class="coupon-status-chip ${statusClass}">${statusLabel}</span></td>
             <td>
               <div class="coupon-actions-cell">
-                <button type="button" class="btn-toggle-coupon" data-action="toggle" data-code="${c.code}" title="${c.status === "active" ? "Pause coupon" : "Activate coupon"}">
+                <button type="button" class="btn-toggle-coupon" data-action="toggle" data-code="${esc(c.code)}" title="${c.status === "active" ? "Pause coupon" : "Activate coupon"}">
                   ${c.status === "active" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7V5Z"/></svg>'}
                 </button>
-                <button type="button" class="btn-delete-coupon" data-action="delete" data-code="${c.code}" title="Delete coupon">
+                <button type="button" class="btn-delete-coupon" data-action="delete" data-code="${esc(c.code)}" title="Delete coupon">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
                 </button>
               </div>

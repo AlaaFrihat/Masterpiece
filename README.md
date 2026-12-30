@@ -65,7 +65,7 @@ database/      SQL script and ERD
 
 ## 📌 Project status
 
-This is a portfolio project. Login, orders, payments, cart and coupons run against the database. Some merchant and admin dashboard widgets (such as analytics and wallet) still show sample data.
+This is a portfolio project. Login, orders, payments, cart and coupons run against the database. The admin and merchant figures are counted from delivered orders. To try them with more data, run `database/sample-data-add.sql`; `database/sample-data-remove.sql` takes it out again.
 
 ## 👤 Author
 

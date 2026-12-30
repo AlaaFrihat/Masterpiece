@@ -1,203 +1,143 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const rooms = [
-    [
-      "Indoor Living Room",
-      "Large Statement Floor Plants",
-      "$42,100",
-      28.4,
-      "4.8%",
-      "Ficus Lyrata (Fiddle Leaf)",
-      "$84.50",
-      "⌂",
-    ],
-    [
-      "Workspace & Studio",
-      "Low Maintenance & Air Purifying",
-      "$34,800",
-      23.5,
-      "5.6%",
-      "ZZ Raven & Snake Plant",
-      "$48.20",
-      "▤",
-    ],
-    [
-      "Outdoor Patio & Balcony",
-      "Sun Tolerant & Citrus Foliage",
-      "$28,500",
-      19.2,
-      "3.9%",
-      "Dwarf Olive Tree & Citrus",
-      "$92.00",
-      "☼",
-    ],
-    [
-      "Bedroom Sanctuary",
-      "Night Oxygenating Plants",
-      "$24,200",
-      16.3,
-      "4.2%",
-      "Snake Plant Laurentii",
-      "$42.10",
-      "▱",
-    ],
-    [
-      "Bathroom & Spa",
-      "Humidity Lovers & Ferns",
-      "$18,650",
-      12.6,
-      "4.6%",
-      "Boston Fern & Calathea",
-      "$34.90",
-      "♧",
-    ],
-  ];
-  document.getElementById("roomRows").innerHTML = rooms
-    .map(
-      (r, i) =>
-        `<tr><td><div class="room-cell"><span class="room-icon ${i === 2 ? "amber" : ""}">${r[7]}</span><span><strong>${r[0]}</strong><small>${r[1]}</small></span></div></td><td><strong>${r[2]}</strong></td><td><div class="share-cell"><i><em style="width:${r[3]}%"></em></i>${r[3]}%</div></td><td><span class="conversion">● ${r[4]}</span></td><td><span class="top-specimen"><span class="specimen-thumb">🌿</span>${r[5]}</span></td><td>${r[6]}</td></tr>`,
-    )
-    .join("");
-  const varieties = [
-    [
-      "Fiddle Leaf Fig (Large)",
-      "SKU: AGR-FLF-09 · 182 units sold",
-      "$18,400",
-      "94% Turnover",
-    ],
-    [
-      "Monstera Deliciosa (Mature)",
-      "SKU: AGR-MON-04 · 245 units sold",
-      "$15,200",
-      "88% Turnover",
-    ],
-    [
-      "Peace Lily Supreme",
-      "SKU: AGR-PCL-12 · 288 units sold",
-      "$12,100",
-      "92% Turnover",
-    ],
-    [
-      "Snake Plant Laurentii",
-      "SKU: AGR-SNK-01 · 310 units sold",
-      "$9,800",
-      "79% Turnover",
-    ],
-    [
-      "White Cascade Orchid",
-      "SKU: AGR-ORC-88 · 65 units sold",
-      "$8,450",
-      "96% Turnover",
-    ],
-  ];
-  document.getElementById("varietyRows").innerHTML = varieties
-    .map(
-      (v, i) =>
-        `<div class="variety-row"><span class="plant-thumb">${["🪴", "🌱", "🌿", "♧", "✿"][i]}</span><span class="variety-name">${v[0]} <b class="rank">Rank #${i + 1}</b><small>${v[1]}</small></span><span class="variety-value">${v[2]}<small>${v[3]}</small></span></div>`,
-    )
-    .join("");
-  const channels = [
-    ["Instagram Botanical Reels", "54,200 Rev", "ROAS 5.8×", 86],
-    ["Google Search “Buy Plants Amman”", "41,800 Rev", "ROAS 4.6×", 68],
-    ["Loyalty & Plant Care Referrals", "32,150 Rev", "ROAS 14.2×", 91],
-    ["Seasonal Repotting Newsletter", "20,100 Rev", "ROAS 22.0×", 74],
-  ];
-  document.getElementById("channelRows").innerHTML = channels
-    .map(
-      (c) =>
-        `<div class="channel-row"><span>● ${c[0]}<br><small>Conv. efficiency &amp; CAC</small></span><strong>${c[1]} <small>${c[2]}</small></strong><i><em style="width:${c[3]}%"></em></i></div>`,
-    )
-    .join("");
+  const F = window.AgrismartFigures;
+  const { t, number, money, esc, name, set } = F;
+  const byId = (id) => document.getElementById(id);
+  const sort = document.querySelector(".room-tools select");
+  const custom = byId("customRange");
+  let query = "period=30d";
+  let series = "sales";
+  let data = null;
+  let request = 0;
 
   const toast = (message) => {
-    const el = document.getElementById("analyticsToast");
+    const el = byId("analyticsToast");
     el.textContent = message;
     el.classList.add("show");
     window.setTimeout(() => el.classList.remove("show"), 2300);
   };
-  document
-    .querySelectorAll(".analytics-period [data-period]")
-    .forEach((button) =>
-      button.addEventListener("click", () => {
-        document
-          .querySelectorAll(".analytics-period button")
-          .forEach((item) => item.classList.toggle("active", item === button));
-        toast(`Showing sample analytics: ${button.dataset.period}`);
-      }),
-    );
+  const empty = () => `<p>${t("No delivered sales in this period", "لا مبيعات مسلّمة في هذه الفترة")}</p>`;
+  const categories = () => [...data.report.categories].sort((a, b) => b[sort.value] - a[sort.value]);
+
+  function drawCategories() {
+    byId("roomRows").innerHTML = categories().map((c) =>
+      `<tr><td><div class="room-cell"><strong>${esc(name(c))}</strong></div></td><td><strong>${money(c.sales)}</strong></td><td><div class="share-cell"><i><em style="width:${c.share}%"></em></i>${c.share}%</div></td><td>${t(`Units sold: ${c.units}`, `القطع المباعة: ${c.units}`)}</td><td>${t("Best seller:", "الأكثر مبيعًا:")} ${esc(name(c.top))}</td><td>${t("Average order", "متوسط الطلب")} ${money(c.average)}</td></tr>`).join("");
+    set("roomTotal", money(data.report.sales));
+  }
+
+  function drawChart() {
+    const rows = data.report.series;
+    const shown = (v) => (series === "sales" || series === "fees" ? money(v) : number(v));
+    const values = rows.map((r) => r[series]);
+    const prior = series === "sales" && data.report.previousSales != null ? rows.map((r) => r.previous) : null;
+    const max = Math.max(0, ...values, ...(prior || []));
+    const line = F.points(values, max, 1100, 300);
+    document.querySelector(".current-line").setAttribute("points", line);
+    document.querySelector(".area-fill").setAttribute("points", `0,300 ${line} 1100,300`);
+    document.querySelector(".prior-line").setAttribute("points", prior ? F.points(prior, max, 1100, 300) : "");
+    byId("chartLabels").innerHTML = F.labels(rows, 6);
+    set("legendCurrent", t(`This period (${shown(values.reduce((a, b) => a + b, 0))})`, `هذه الفترة (${shown(values.reduce((a, b) => a + b, 0))})`));
+    byId("legendPriorWrap").hidden = !prior;
+    if (prior) set("legendPrior", t(`Previous period (${money(data.report.previousSales)})`, `الفترة السابقة (${money(data.report.previousSales)})`));
+    const best = Math.max(...values);
+    byId("chartPeak").hidden = !best;
+    if (best) {
+      const when = F.bucket(rows[values.indexOf(best)].day, rows);
+      set("chartPeak", t(`Best: ${shown(best)} on ${when}`, `الأعلى: ${shown(best)} في ${when}`));
+    }
+  }
+
+  function draw() {
+    if (!data) return;
+    const r = data.report;
+    const days = Math.round((new Date(r.to) - new Date(r.from)) / 86400000) + 1;
+    set("mSales", money(r.sales));
+    set("mSalesChange", F.change(r.sales, r.previousSales));
+    set("mDaily", money(r.sales / days));
+    set("mAverage", money(r.average));
+    set("mAverageChange", F.change(r.average, r.previousAverage));
+    set("mOrders", number(r.orders));
+    set("mFees", money(r.fees));
+    set("mUnits", number(r.units));
+    set("mReturns", r.returnRate == null ? "—" : r.returnRate + "%");
+    set("mReturned", number(r.returned));
+    set("analyticsCaption", t(
+      `${F.day(r.from)} – ${F.day(r.to)} · Delivered sales, after discounts, without shipping and tax`,
+      `${F.day(r.from)} – ${F.day(r.to)} · المبيعات المسلّمة بعد الخصم، دون التوصيل والضريبة`));
+
+    const c = data.customers;
+    set("customerAverage", money(c.average));
+    set("customerCount", t(`Customers with a delivered order: ${c.buyers}`, `العملاء الذين استلموا طلبًا: ${c.buyers}`));
+    set("customerRepeat", c.buyers ? Math.round((100 * c.repeat) / c.buyers) + "%" : "—");
+    set("customerRepeatNote", t(`Bought more than once: ${c.repeat}`, `اشتروا أكثر من مرة: ${c.repeat}`));
+    byId("channelRows").innerHTML = r.sellers.length
+      ? r.sellers.map((s) => `<div class="channel-row"><span>● ${esc(name(s))}<br><small>${t(`Orders: ${s.orders}`, `الطلبات: ${s.orders}`)}</small></span><strong>${money(s.sales)} <small>${s.share}%</small></strong><i><em style="width:${s.share}%"></em></i></div>`).join("")
+      : empty();
+    byId("varietyRows").innerHTML = r.products.length
+      ? r.products.map((p, i) => `<div class="variety-row"><span class="variety-name">${esc(name(p))} <b class="rank">#${i + 1}</b><small>${t(`Units sold: ${p.units}`, `القطع المباعة: ${p.units}`)}</small></span><span class="variety-value">${money(p.sales)}<small>${t(`${p.share}% of sales`, `${p.share}% من المبيعات`)}</small></span></div>`).join("")
+      : empty();
+    drawCategories();
+    drawChart();
+  }
+
+  async function refresh() {
+    const id = ++request;
+    try {
+      const next = await F.load("admin?" + query);
+      if (id !== request) return;
+      data = next;
+      draw();
+    } catch {
+      if (id === request) toast(t("Could not load the figures. Try again.", "تعذّر تحميل الأرقام. حاول مرة أخرى."));
+    }
+  }
+  refresh();
+  F.onLanguage(draw);
+
+  document.querySelectorAll(".analytics-period [data-period]").forEach((button) =>
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".analytics-period button").forEach((item) => item.classList.toggle("active", item === button));
+      custom.hidden = button.dataset.period !== "custom";
+      if (!custom.hidden) {
+        const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Amman" }).format(new Date());
+        byId("customFrom").max = byId("customTo").max = today;
+        byId("customFrom").value ||= data?.report.from || today;
+        byId("customTo").value ||= today;
+        return;
+      }
+      query = "period=" + button.dataset.period;
+      refresh();
+    }));
+  custom.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const [from, to] = [byId("customFrom").value, byId("customTo").value];
+    if (from > to) return toast(t("The start date must come before the end date.", "يجب أن يسبق تاريخ البداية تاريخ النهاية."));
+    query = `period=custom&from=${from}&to=${to}`;
+    refresh();
+  });
   document.querySelectorAll(".series-tabs [data-series]").forEach((button) =>
     button.addEventListener("click", () => {
-      document
-        .querySelectorAll(".series-tabs button")
-        .forEach((item) => item.classList.toggle("active", item === button));
-      toast(`${button.textContent} view selected`);
-    }),
-  );
-  document
-    .getElementById("forecastToggle")
-    ?.addEventListener("change", (event) => {
-      document.querySelector(".forecast-line").style.display = event.target
-        .checked
-        ? ""
-        : "none";
-      document.querySelector(".legend-forecast").parentElement.style.opacity =
-        event.target.checked ? "1" : ".45";
-    });
-  document
-    .getElementById("adminSearch")
-    ?.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && event.target.value.trim())
-        toast("Search is ready to connect to your analytics data");
-    });
-  document.getElementById("exportAnalytics")?.addEventListener("click", () => {
-    const csv = [
-      [
-        "Room",
-        "Gross Revenue",
-        "Share of Sales",
-        "Conversion Rate",
-        "Top Specimen",
-        "AOV",
-      ],
-      ...rooms.map((r) => [r[0], r[2], `${r[3]}%`, r[4], r[5], r[6]]),
+      document.querySelectorAll(".series-tabs button").forEach((item) => item.classList.toggle("active", item === button));
+      series = button.dataset.series;
+      if (data) drawChart();
+    }));
+  sort.addEventListener("change", () => data && drawCategories());
+
+  byId("exportAnalytics")?.addEventListener("click", () => {
+    if (!data) return;
+    const r = data.report;
+    F.csv(`agrismart-analytics-${r.from}-${r.to}.csv`, [
+      [t("From", "من"), r.from, t("To", "إلى"), r.to],
+      [t("Delivered sales", "المبيعات المسلّمة"), r.sales, t("Commission", "العمولة"), r.fees, t("Delivered orders", "الطلبات المسلّمة"), r.orders],
       [],
-      ["Top variety", "SKU / units", "Revenue", "Turnover"],
-      ...varieties,
-    ]
-      .map((row) =>
-        row
-          .map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`)
-          .join(","),
-      )
-      .join("\n");
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(
-      new Blob([csv], { type: "text/csv;charset=utf-8" }),
-    );
-    link.download = "agrismart-analytics-revenue.csv";
-    link.click();
-    URL.revokeObjectURL(link.href);
-    toast("Analytics dossier exported");
-  });
-  const sort = document.querySelector(".room-tools select");
-  sort?.addEventListener("change", () => {
-    const sorted = [...rooms];
-    if (sort.value.includes("Conversion"))
-      sorted.sort((a, b) => parseFloat(b[4]) - parseFloat(a[4]));
-    else if (sort.value.includes("AOV"))
-      sorted.sort(
-        (a, b) => parseFloat(b[6].slice(1)) - parseFloat(a[6].slice(1)),
-      );
-    else
-      sorted.sort(
-        (a, b) =>
-          parseFloat(b[2].replace(/[$,]/g, "")) -
-          parseFloat(a[2].replace(/[$,]/g, "")),
-      );
-    document.getElementById("roomRows").innerHTML = sorted
-      .map(
-        (r, i) =>
-          `<tr><td><div class="room-cell"><span class="room-icon ${r[7] === "☼" ? "amber" : ""}">${r[7]}</span><span><strong>${r[0]}</strong><small>${r[1]}</small></span></div></td><td><strong>${r[2]}</strong></td><td><div class="share-cell"><i><em style="width:${r[3]}%"></em></i>${r[3]}%</div></td><td><span class="conversion">● ${r[4]}</span></td><td><span class="top-specimen"><span class="specimen-thumb">🌿</span>${r[5]}</span></td><td>${r[6]}</td></tr>`,
-      )
-      .join("");
+      [t("Day", "اليوم"), t("Sales", "المبيعات"), t("Commission", "العمولة"), t("Orders", "الطلبات"), t("Units", "القطع")],
+      ...r.series.map((s) => [s.day, s.sales, s.fees, s.orders, s.units]),
+      [],
+      [t("Category", "التصنيف"), t("Sales", "المبيعات"), "%", t("Units", "القطع"), t("Average order", "متوسط الطلب")],
+      ...categories().map((c) => [name(c), c.sales, c.share, c.units, c.average]),
+      [],
+      [t("Product", "المنتج"), t("Sales", "المبيعات"), t("Units", "القطع")],
+      ...r.products.map((p) => [name(p), p.sales, p.units]),
+    ]);
+    toast(t("Report exported", "تم تصدير التقرير"));
   });
 });

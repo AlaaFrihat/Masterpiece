@@ -29,7 +29,7 @@
         <section class="admin-section" data-panel="overview">
           <div class="ag-page-head">
             <div>
-              <h1><span>Welcome back,</span> <em>Sarah</em></h1>
+              <h1><span>Welcome back,</span> <em id="welcomeName"></em></h1>
               <p>Platform overview across all nurseries.</p>
             </div>
             <div class="ag-actions">
@@ -39,8 +39,8 @@
                 <button type="button">This Month</button>
               </div>
               <button type="button" class="ag-btn" id="exportButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg><span>Export report</span></button>
-              <button type="button" class="ag-btn ag-btn--icon dispatch-action" title="Quick Dispatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span class="ag-sr">Quick Dispatch</span></button>
-              <button type="button" class="ag-btn ag-btn--primary" id="addPlantButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add new plant</span></button>
+              <a class="ag-btn ag-btn--icon" href="/Admin/Live" title="Live dispatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span class="ag-sr">Live dispatch</span></a>
+              <a class="ag-btn ag-btn--primary" id="addPlantButton" href="/Admin/Inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add new plant</span></a>
             </div>
           </div>
 
@@ -54,58 +54,55 @@
 
           <section class="metric-grid">
           <article class="metric">
-            <div><small>Total Gross Sales</small><strong>$48,920.50</strong></div>
+            <div><small>Delivered sales</small><strong id="salesTotal">—</strong></div>
             <span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span>
-            <footer><b>↗ +18.4%</b><small>vs. last month</small></footer>
+            <footer><b id="salesChange">—</b><small>vs. previous period</small></footer>
           </article>
           <article class="metric">
-            <div><small>Active Plant Orders</small><strong>142</strong></div>
+            <div><small>Active Plant Orders</small><strong id="ordersOpen">—</strong></div>
             <span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span>
-            <footer><b class="amber">18 awaiting packaging</b><small>12 in transit</small></footer>
+            <footer><b class="amber" id="ordersWaiting">—</b><small id="ordersTransit">—</small></footer>
           </article>
           <article class="metric">
-            <div><small>Botanical Inventory</small><strong id="statUnits">— <em>units</em></strong></div>
+            <div><small>Botanical Inventory</small><strong id="statUnits">—</strong></div>
             <span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-9 6-14 15-14 0 9-5 14-12 14H5z"/><path d="M5 19c3-5 6-7 10-9"/></svg></span>
-            <footer><b id="statSkus">— SKUs</b><small id="statRooms">— Room Categories</small></footer>
+            <footer><b id="statSkus">—</b><small id="statRooms">—</small></footer>
           </article>
           <article class="metric">
-            <div><small>Customer Experience</small><strong>4.9 <em>/ 5.0</em></strong></div>
+            <div><small>Customer Experience</small><strong id="ratingAverage">—</strong></div>
             <span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>
-            <footer><b class="stars">★★★★★</b><small>520 reviews this month</small></footer>
+            <footer><b class="stars" id="ratingStars"></b><small id="ratingCount">—</small></footer>
           </article>
           </section>
 
           <div class="ag-split">
             <article class="ag-card sales-panel">
               <div class="ag-card-head">
-                <h2>Sales &amp; Seasonal Nursery Growth</h2>
+                <h2>Sales over time</h2>
                 <div class="tabs">
-                  <button type="button" class="active">Revenue</button>
-                  <button type="button">Specimens Sold</button>
-                  <button type="button">By Season</button>
+                  <button type="button" class="active" data-series="sales">Revenue</button>
+                  <button type="button" data-series="units">Units sold</button>
+                  <button type="button" data-series="orders">Orders</button>
                 </div>
               </div>
               <div class="chart">
-                <span class="peak">● Today Peak: $3,480.00</span>
+                <span class="peak" id="salesPeak">—</span>
                 <svg viewBox="0 0 700 220" preserveAspectRatio="none" role="img" aria-label="Platform revenue">
                   <path class="base" d="M0 200H700" />
                   <path class="gridlines" d="M0 100H700" />
-                  <polygon class="area" points="0,220 0,150 140,118 280,130 420,86 560,44 700,62 700,220" />
-                  <polyline class="line" points="0,150 140,118 280,130 420,86 560,44 700,62" />
+                  <polygon class="area" points="" />
+                  <polyline class="line" points="" />
                 </svg>
-                <div class="chart-labels"><span>01 Sep</span><span>07 Sep</span><span>14 Sep</span><span>21 Sep</span><span>28 Sep</span><span>Today</span></div>
+                <div class="chart-labels" id="salesLabels"></div>
               </div>
             </article>
 
             <article class="ag-card categories-panel">
               <div class="ag-card-head">
-                <h2>Top Categories by Room</h2>
+                <h2>Sales by category</h2>
                 <a href="/Admin/Categories">View All →</a>
               </div>
-              <div class="category"><span>Indoor Living Room <b>42%</b></span><i><em style="width: 42%"></em></i></div>
-              <div class="category"><span>Workspace &amp; Study <b>28%</b></span><i><em style="width: 28%"></em></i></div>
-              <div class="category"><span>Bedroom (Low-Light) <b>18%</b></span><i><em style="width: 18%"></em></i></div>
-              <div class="category"><span>Bathroom (Tropicals) <b>12%</b></span><i><em style="width: 12%"></em></i></div>
+              <div id="categoryShares" class="figure-list"></div>
             </article>
           </div>
 
@@ -127,12 +124,8 @@
 
             <article class="ag-card feedback-panel">
               <div class="ag-card-head"><h2>Recent feedback</h2></div>
-              <div class="feedback">
-                <span class="stars">★★★★★</span>
-                <p>“I am very satisfied with Agrismart’s plant delivery service. The packaging was moss-hydrated, perfectly protected, and the foliage arrived without a single bruised leaf!”</p>
-                <small><strong>Kristin Watson</strong> · <span>22 mins ago</span></small>
-              </div>
-              <a class="manage-reviews" href="/Admin/Customers">Manage Customer Reviews (520) →</a>
+              <div id="latestFeedback" class="figure-list"></div>
+              <a class="manage-reviews" id="reviewsLink" href="/Admin/Customers">—</a>
             </article>
           </div>
 
@@ -142,31 +135,11 @@
 
     <div class="toast" id="adminToast" role="status"></div>
 
-    <div class="modal" id="plantModal" hidden>
-      <div class="modal-card">
-        <button class="modal-close" id="closePlantModal">×</button>
-        <h2>Add a new plant</h2>
-        <p>Use this quick action to prepare a new catalogue entry.</p>
-        <label>
-          Plant name
-          <input id="newPlantName" placeholder="e.g. Monstera Deliciosa" />
-        </label>
-        <label>
-          Price
-          <input id="newPlantPrice" type="number" placeholder="25.00" />
-        </label>
-        <button class="admin-primary" id="savePlant">Save plant</button>
-      </div>
-    </div>
-
     <script src="~/js/theme.js"></script>
     <script src="~/js/language.js"></script>
     <script src="~/js/header.js"></script>
     <script src="~/js/admin-auth.js"></script>
-    <script src="~/js/stock-manager.js"></script>
-    <script src="~/js/admin-plants-seed.js"></script>
-    <script src="~/js/admin-nurseries-seed.js"></script>
-    <script src="~/js/admin-stats.js"></script>
+    <script src="~/js/figures.js"></script>
     <script src="~/js/admin-dashboard.js"></script>
     <script src="~/js/admin-number-motion.js"></script>
   </body>

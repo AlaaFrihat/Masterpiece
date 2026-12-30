@@ -526,7 +526,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const frame = (now) => {
       // The real figure arrived while counting. Leave it alone.
       if (element.textContent !== shown) return;
-      const progress = Math.min(1, (now - start) / duration);
+      const progress = Math.max(0, Math.min(1, (now - start) / duration));
       const eased = 1 - Math.pow(1 - progress, 3);
       const value = target * eased;
       const formatted = value.toLocaleString(undefined, {

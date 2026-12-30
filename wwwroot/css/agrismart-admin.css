@@ -136,12 +136,6 @@ html[dir="rtl"] .ag-admin th { letter-spacing: 0; }
 .analytics-period { display: flex; flex-wrap: wrap; gap: 8px; }
 .ag-admin .analytics-period button { min-height: 38px; padding: 0 16px; border: 1px solid var(--ag-border); border-radius: 999px; background: var(--ag-surface); font-size: 13px; font-weight: 600; }
 .ag-admin .analytics-period button.active { border-color: var(--ag-fill); background: var(--ag-fill); color: var(--ag-on-fill); }
-.forecast-toggle { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 16px; border: 1px solid var(--ag-border); border-radius: 999px; background: var(--ag-surface); font-size: 13px; font-weight: 700; cursor: pointer; }
-.forecast-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.forecast-toggle i { position: relative; width: 36px; height: 20px; border-radius: 999px; background: var(--ag-border-strong); }
-.forecast-toggle i::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
-.forecast-toggle input:checked + i { background: var(--ag-primary); }
-.forecast-toggle input:checked + i::after { inset-inline-start: 18px; }
 .analytics-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .analytics-metric { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border: 1px solid var(--ag-border); border-radius: 28px; background: var(--ag-surface); }
 .analytics-metric header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -158,11 +152,9 @@ html[dir="rtl"] .analytics-metric > strong { text-align: right; }
 .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .chart-legend i { width: 14px; height: 3px; border-radius: 2px; background: var(--ag-primary-text); }
 .chart-legend .legend-prior { background: var(--ag-ink-3); opacity: 0.5; }
-.chart-legend .legend-forecast { background: var(--ag-gold); }
 .chart-legend b { padding: 3px 10px; border-radius: 999px; background: var(--ag-tint); color: var(--ag-primary-text); }
 .ag-admin .chart svg.revenue-chart { height: 280px; min-height: 280px; }
 .ag-admin .revenue-chart .prior-line { fill: none; stroke: var(--ag-ink-3); stroke-width: 2; stroke-dasharray: 2 6; vector-effect: non-scaling-stroke; }
-.ag-admin .revenue-chart .forecast-line { fill: none; stroke: var(--ag-gold); stroke-width: 3; stroke-dasharray: 8 6; vector-effect: non-scaling-stroke; }
 .ag-admin .revenue-chart .current-line { fill: none; }
 .chart-labels b { color: var(--ag-ink-2); }
 .ag-halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
@@ -179,7 +171,6 @@ html[dir="rtl"] .analytics-metric > strong { text-align: right; }
 .channel-row i { grid-column: 1 / -1; }
 .channel-row i, .share-cell i { display: block; height: 10px; overflow: hidden; border-radius: 999px; background: var(--ag-line); }
 .channel-row em, .share-cell em { display: block; height: 10px; border-radius: 999px; background: var(--ag-primary); }
-.referral-strip { padding: 10px 14px; border-radius: 16px; background: var(--ag-tint); font-size: 13px; }
 .ag-admin .room-tools select { min-height: 40px; padding: 0 12px; border: 1.5px solid var(--ag-border-strong); border-radius: 999px; background: var(--ag-surface); font-size: 13px; font-weight: 600; }
 .ag-admin .room-table, .room-table tbody { display: block; }
 .room-table tbody { display: flex; flex-direction: column; gap: 16px; }
@@ -194,10 +185,6 @@ html[dir="rtl"] .analytics-metric > strong { text-align: right; }
 .room-cell small { color: var(--ag-ink-3); font-size: 12px; }
 .share-cell { display: flex; align-items: center; gap: 10px; font-weight: 800; }
 .share-cell i { flex: 1; }
-.room-table td:nth-child(4)::after { content: " conversion"; }
-.room-table td:nth-child(6)::before { content: "AOV "; }
-html[dir="rtl"] .room-table td:nth-child(4)::after { content: " تحويل"; }
-html[dir="rtl"] .room-table td:nth-child(6)::before { content: "متوسط الطلب "; }
 .room-total { padding-top: 12px; border-top: 1px solid var(--ag-line); color: var(--ag-ink-2); }
 .variety-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
 .variety-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--ag-bg); }
@@ -206,7 +193,6 @@ html[dir="rtl"] .room-table td:nth-child(6)::before { content: "متوسط ال�
 .variety-name small, .variety-value small { display: block; color: var(--ag-ink-3); font-size: 12px; font-weight: 500; }
 .variety-name .rank { padding: 1px 8px; border-radius: 999px; background: var(--ag-tint); color: var(--ag-primary-text); font-size: 11px; white-space: nowrap; }
 .variety-value { text-align: end; font-weight: 800; white-space: nowrap; }
-.variety-note { color: var(--ag-ink-3); font-size: 13px; }
 @media (max-width: 1180px) {
 .analytics-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ag-halves { grid-template-columns: minmax(0, 1fr); }
@@ -221,3 +207,8 @@ html[dir="rtl"] .room-table td:nth-child(6)::before { content: "متوسط ال�
 .attention-panel .alert-list > div { min-height: 64px; }
 .attention-panel .alert-action { flex: 0 0 auto; min-height: 40px; padding-inline: 18px; text-decoration: none; white-space: nowrap; }
 .analytics-content :is(footer b, .channel-row strong, .channel-row strong small, .ltv-card small, .variety-value) { unicode-bidi: plaintext; }
+.figure-list { display: flex; flex-direction: column; gap: 14px; }
+.figure-list > p, .variety-list > p, .channel-list > p { color: var(--ag-ink-3); }
+.custom-range:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; }
+.ag-admin .custom-range input { min-height: 46px; padding: 0 14px; border: 1.5px solid var(--ag-border-strong); border-radius: 999px; background: var(--ag-surface); }
+.ltv-card > span > span { display: block; }

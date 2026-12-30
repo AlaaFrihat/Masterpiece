@@ -29,108 +29,107 @@
         <div class="ag-page-head">
           <div>
             <h1><span>Analytics &amp;</span> <em>revenue</em></h1>
-            <p>Sample dashboard figures for the selected period</p>
+            <p id="analyticsCaption">Delivered sales, after discounts, without shipping and tax</p>
           </div>
           <div class="ag-actions">
             <div class="analytics-period" role="group" aria-label="Analytics date range">
-              <button type="button" data-period="7 Days">7 Days</button>
-              <button type="button" class="active" data-period="Last 30 Days">Last 30 Days</button>
-              <button type="button" data-period="This Quarter">This Quarter</button>
-              <button type="button" data-period="YTD">YTD</button>
-              <button type="button" data-period="Custom">Custom</button>
+              <button type="button" data-period="7d">7 Days</button>
+              <button type="button" class="active" data-period="30d">Last 30 Days</button>
+              <button type="button" data-period="quarter">This Quarter</button>
+              <button type="button" data-period="year">YTD</button>
+              <button type="button" data-period="custom">Custom</button>
             </div>
-            <label class="forecast-toggle"><span>Forecast AI</span><input type="checkbox" id="forecastToggle" checked /><i></i></label>
-            <button type="button" class="ag-btn" id="exportAnalytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg><span>Export dossier</span></button>
+            <form class="custom-range" id="customRange" hidden>
+              <input type="date" id="customFrom" aria-label="From" required />
+              <input type="date" id="customTo" aria-label="To" required />
+              <button type="submit" class="ag-btn"><span>Show</span></button>
+            </form>
+            <button type="button" class="ag-btn" id="exportAnalytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg><span>Export report</span></button>
           </div>
         </div>
 
         <section class="analytics-metrics" aria-label="Revenue metrics">
           <article class="analytics-metric">
-            <header><small>GROSS PLANT SALES</small><span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span></header>
-            <strong>$148,250.00</strong>
-            <footer><span class="growth">↗ +22.4%</span><small>vs prior 30 days</small><div>Live Run-rate <b>$4.94k/day</b></div></footer>
+            <header><small>DELIVERED SALES</small><span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span></header>
+            <strong id="mSales">—</strong>
+            <footer><span class="growth" id="mSalesChange">—</span><small>vs. previous period</small><div><span>Daily average</span> <b id="mDaily">—</b></div></footer>
           </article>
           <article class="analytics-metric">
             <header><small>AVERAGE ORDER VALUE</small><span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span></header>
-            <strong>$58.40</strong>
-            <footer><span class="growth">↗ +$6.20</span><small>Bundle Attach 41%</small><div>Top Pair <b>Pot &amp; Perlite Soil</b></div></footer>
+            <strong id="mAverage">—</strong>
+            <footer><span class="growth" id="mAverageChange">—</span><small>vs. previous period</small><div><span>Delivered orders</span> <b id="mOrders">—</b></div></footer>
           </article>
           <article class="analytics-metric">
-            <header><small>FULFILLMENT MARGIN</small><span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span></header>
-            <strong>34.2%</strong>
-            <footer><span class="growth">+3.8%</span><small>Eco-Packaging Savings</small><div>Cold-Chain Route <b>Optimal (98.4%)</b></div></footer>
+            <header><small>PLATFORM COMMISSION</small><span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span></header>
+            <strong id="mFees">—</strong>
+            <footer><small>From nursery sales, at the rate saved with each order</small><div><span>Units sold</span> <b id="mUnits">—</b></div></footer>
           </article>
           <article class="analytics-metric">
-            <header><small>RETURN / DAMAGED RATE</small><span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-9 6-14 15-14 0 9-5 14-12 14H5z"/><path d="M5 19c3-5 6-7 10-9"/></svg></span></header>
-            <strong class="healthy">0.6%</strong>
-            <footer><span class="growth">↓ −0.4%</span><small>Moss hydro-wrap</small><div>Industry Benchmark <b>3.8% avg</b></div></footer>
+            <header><small>RETURN RATE</small><span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-9 6-14 15-14 0 9-5 14-12 14H5z"/><path d="M5 19c3-5 6-7 10-9"/></svg></span></header>
+            <strong class="healthy" id="mReturns">—</strong>
+            <footer><small>Of the deliveries in this period</small><div><span>Returned deliveries</span> <b id="mReturned">—</b></div></footer>
           </article>
         </section>
 
         <section class="ag-card trajectory-panel">
           <div class="ag-card-head">
-            <h2>Revenue &amp; Seasonal Botanical Trajectory</h2>
+            <h2>Sales over time</h2>
             <div class="series-tabs tabs">
-              <button type="button" class="active" data-series="revenue">Total Revenue</button>
-              <button type="button" data-series="margin">Gross Margin ($)</button>
-              <button type="button" data-series="units">Plant Units (Vol)</button>
-              <button type="button" data-series="rooms">Room Breakdown</button>
+              <button type="button" class="active" data-series="sales">Revenue</button>
+              <button type="button" data-series="fees">Commission</button>
+              <button type="button" data-series="units">Units sold</button>
+              <button type="button" data-series="orders">Orders</button>
             </div>
           </div>
           <div class="chart-legend">
-            <span><i class="legend-current"></i> Current 30 Days ($148,250)</span>
-            <span><i class="legend-prior"></i> Prior Period ($121,100)</span>
-            <span><i class="legend-forecast"></i> Forecast Arc</span>
-            <b>Peak 1: Autumn Promo Deal (Oct 12)</b>
-            <b>Peak 2: Weekend Repotting Surge</b>
+            <span><i class="legend-current"></i> <span id="legendCurrent">—</span></span>
+            <span id="legendPriorWrap"><i class="legend-prior"></i> <span id="legendPrior">—</span></span>
+            <b id="chartPeak">—</b>
           </div>
           <div class="chart">
-            <svg class="revenue-chart" viewBox="0 0 1100 300" preserveAspectRatio="none" role="img" aria-label="Revenue grows through the month with two seasonal peaks">
+            <svg class="revenue-chart" viewBox="0 0 1100 300" preserveAspectRatio="none" role="img" aria-label="Sales over time">
               <path class="base" d="M0 295H1100" />
               <path class="gridlines" d="M0 70H1100M0 145H1100M0 220H1100" />
-              <polyline class="prior-line" points="0,272 205,228 410,207 610,190 815,160 1000,138" />
-              <polygon class="area area-fill" points="0,300 0,250 150,199 280,152 390,126 520,145 660,72 760,83 870,91 1000,37 1000,300" />
-              <polyline class="line current-line" points="0,250 150,199 280,152 390,126 520,145 660,72 760,83 870,91 1000,37" />
-              <path class="forecast-line" d="M1000 37 L1090 12" />
+              <polyline class="prior-line" points="" />
+              <polygon class="area area-fill" points="" />
+              <polyline class="line current-line" points="" />
             </svg>
-            <div class="chart-labels"><span>Day 1 (Oct 01)</span><span>Day 6</span><span>Day 12 (Autumn Launch)</span><span>Day 18</span><span>Day 24 (Weekend Surge)</span><span>Day 30 (Today)</span><b>Forecast (+7d)</b></div>
+            <div class="chart-labels" id="chartLabels"></div>
           </div>
         </section>
 
         <div class="ag-halves">
           <article class="ag-card roi-panel">
-            <div class="ag-card-head"><h2>Acquisition &amp; Channel ROI</h2></div>
+            <div class="ag-card-head"><h2>Customers and nurseries</h2></div>
             <div class="ltv-card">
-              <span>ESTIMATED LTV<strong>$210.00</strong><small>3.6 Repeat Orders/yr</small></span>
-              <span>BLENDED CAC<strong>$18.50</strong><small>LTV:CAC = 11.3×</small></span>
+              <span><span>AVERAGE SPEND PER CUSTOMER</span><strong id="customerAverage">—</strong><small id="customerCount">—</small></span>
+              <span><span>REPEAT CUSTOMERS</span><strong id="customerRepeat">—</strong><small id="customerRepeatNote">—</small></span>
             </div>
             <div id="channelRows" class="channel-list"></div>
-            <div class="referral-strip">Referral organic lift at record peak <b>Boost Rewards</b></div>
           </article>
 
           <article class="ag-card room-panel">
             <div class="ag-card-head">
-              <h2>Sales by room collection</h2>
+              <h2>Sales by category</h2>
               <div class="room-tools">
-                <select aria-label="Sort room revenue">
-                  <option>Sort: Revenue</option>
-                  <option>Sort: Conversion</option>
-                  <option>Sort: AOV</option>
+                <select aria-label="Sort categories">
+                  <option value="sales">Sort: Revenue</option>
+                  <option value="units">Sort: Units sold</option>
+                  <option value="average">Sort: Average order</option>
                 </select>
               </div>
             </div>
             <table class="room-table"><tbody id="roomRows"></tbody></table>
-            <p class="room-total">Total Room Sales: <b>$148,250</b></p>
+            <p class="room-total"><span>Total sales:</span> <b id="roomTotal">—</b></p>
           </article>
         </div>
 
         <article class="ag-card varieties-panel">
           <div class="ag-card-head">
-            <h2>Top Earning Botanical Varieties</h2>
+            <h2>Best-selling products</h2>
             <a href="/Admin/Inventory">Full Catalog →</a>
           </div>
           <div id="varietyRows" class="variety-list"></div>
-          <p class="variety-note">Turnover benchmark across 62 botanical live SKUs: <b>87.4% Avg Active Velocity</b></p>
         </article>
       </main>
     </div>
@@ -145,6 +144,7 @@
     <script src="~/js/language.js"></script>
     <script src="~/js/header.js"></script>
     <script src="~/js/admin-auth.js"></script>
+    <script src="~/js/figures.js"></script>
     <script src="~/js/admin-analytics.js"></script>
     <script src="~/js/admin-number-motion.js"></script>
   </body>

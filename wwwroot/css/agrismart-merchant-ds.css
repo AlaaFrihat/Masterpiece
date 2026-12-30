@@ -267,7 +267,6 @@ html body .ag-payout small { display: block; color: var(--ag-ink-3); font-size: 
 @media (max-width: 560px) {
   html body .ag-balance { padding: 22px; }
   html body .ag-balance .ag-balance-value { font-size: 36px; }
-  html body .ag-line-labels span { display: none; }
 }
 
 /* ---------- Account ---------- */

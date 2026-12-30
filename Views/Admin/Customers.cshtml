@@ -103,45 +103,28 @@
       <main class="admin-content">
         <section class="customers-heading">
           <div>
-            <p>
-              COMMUNITY &amp; CARE OPS <span>●</span> Real-time sync: Active
-            </p>
             <h1 class="ag-title"><span data-ar="العملاء">Customers &amp;</span> <em data-ar="والتقييمات">reviews</em></h1>
-            <span
-              >Manage nursery patrons, track household plant survival rates,
-              triage botanical diagnosis queries, and curate live storefront
-              community unboxing proof.</span
-            >
+            <span>Customer accounts, what they bought, coupons, messages and reviews.</span>
           </div>
           <div>
-            <button id="exportCohort">&#8681; Export Cohort CSV</button><button class="vip-action coupon-action" id="openAdminCouponBtn">&#127991; Create User Coupon</button><button class="vip-action" id="vipPerks">
-              ▤ Issue VIP Care Perks
-            </button>
+            <button id="exportCohort">&#8681; Export customers (CSV)</button><button class="vip-action coupon-action" id="openAdminCouponBtn">&#127991; Create User Coupon</button>
           </div>
         </section>
         <section class="customer-metrics">
           <article>
-            <small>ACTIVE PLANT LOVERS</small><strong>3,840</strong>
-            <footer>
-              <b>↑ +14% this month</b><span>320 new this week</span>
-            </footer>
+            <small>CUSTOMERS</small><strong id="customersTotal">—</strong>
+            <footer><span id="customersNew">—</span></footer>
           </article>
           <article>
-            <small>REPEAT PLANT BUYERS</small><strong>48.6%</strong>
-            <footer>
-              <b class="retention">✿ High Retention</b
-              ><span>2.4× industry average</span>
-            </footer>
+            <small>REPEAT CUSTOMERS</small><strong id="customersRepeat">—</strong>
+            <footer><span id="customersRepeatNote">—</span></footer>
           </article>
           <article>
             <small>Reviews · التقييمات</small><strong id="reviewKpi">—</strong>
           </article>
           <article>
-            <small>30-DAY PLANT WARRANTY</small><strong>0.8%</strong>
-            <footer>
-              <b class="claim">● 2 Claims Pending</b
-              ><span>99.2% Survival Rate</span>
-            </footer>
+            <small>RETURN RATE</small><strong id="customersReturns">—</strong>
+            <footer><span id="customersReturnsNote">—</span></footer>
           </article>
         </section>
         <section class="customer-columns">
@@ -149,17 +132,13 @@
             <article class="customer-panel profiles-panel">
               <div class="customer-panel-head">
                 <div>
-                  <h2>Botanical Customer Profiles</h2>
-                  <p>
-                    Customer loyalty, purchase history, and plant health at a
-                    glance.
-                  </p>
+                  <h2>Customer accounts</h2>
+                  <p>Purchases are delivered orders, after discounts, without shipping and tax.</p>
                 </div>
                 <div class="profile-tabs">
-                  <span>3,840 Records</span
-                  ><button class="active" data-tier="all">All Profiles</button
-                  ><button data-tier="vip">VIP Emerald</button
-                  ><button data-tier="recent">Recent Orders</button>
+                  <button class="active" data-tier="all">All customers</button
+                  ><button data-tier="canopy">Canopy</button
+                  ><button data-tier="recent">Ordered in the last 30 days</button>
                 </div>
               </div>
               <div class="customer-filters">
@@ -168,26 +147,21 @@
                     id="profileSearch"
                     placeholder="Search name, email, phone, city…" /></label
                 ><select id="tierFilter">
-                  <option value="all">Club Tier: All</option>
-                  <option value="vip">Emerald VIP</option>
-                  <option value="gold">Gold Planter</option>
-                  <option value="sprout">New Sprout</option></select
-                ><select>
-                  <option>Room: All</option>
-                  <option>Living Room</option>
-                  <option>Workspace</option>
-                  <option>Terrace</option></select
-                ><button id="moreFilters">☷ More Filters</button>
+                  <option value="all">Level: All</option>
+                  <option value="canopy">Canopy</option>
+                  <option value="bloom">Bloom</option>
+                  <option value="sprout">Sprout</option>
+                  <option value="seedling">Seedling</option></select>
               </div>
               <div class="customer-table-wrap">
                 <table class="customer-table">
                   <thead>
                     <tr>
                       <th>Customer</th>
-                      <th>Loyalty Tier</th>
-                      <th>Purchases &amp; LTV</th>
-                      <th>Living Space Preference</th>
-                      <th>Botanical Health Score</th>
+                      <th>Level</th>
+                      <th>Purchases</th>
+                      <th>City</th>
+                      <th>Last order</th>
                       <th>Action</th>
                     </tr>
                   </thead>
@@ -195,11 +169,8 @@
                 </table>
               </div>
               <div class="customer-table-foot">
-                <span>Showing 4 of 3,840 active plant caregivers</span>
-                <div>
-                  <button>Previous</button><button class="active">1</button
-                  ><button>2</button><button>3</button><button>Next</button>
-                </div>
+                <span id="customerCount">—</span>
+                <div id="customerPages"></div>
               </div>
             </article>
             <article class="customer-panel coupons-panel" id="couponsPanel">
@@ -293,90 +264,20 @@
           <aside class="customer-aside">
             <article class="customer-panel loyalty-panel">
               <div class="customer-panel-head">
-                <h2>♧ Green Thumb Club</h2>
-                <small>Tier Rules v2.1</small>
+                <h2>♧ Customer levels</h2>
               </div>
-              <p>
-                Patrons earn Chlorophyll Points with every purchase, unboxing
-                review, and seasonal potting soil recharge.
-              </p>
+              <p>Spending counts orders from the last 12 months.</p>
               <div class="loyalty-tier">
-                <strong>● Canopy (Level 4) <b>142 VIPs</b></strong
-                ><small
-                  >Spend &gt; $1,000 / yr
-                  <em>Free Nursery Doctor Visits</em></small
-                >
+                <strong><span>Canopy (Level 4)</span> <b data-level-count="canopy">—</b></strong><small>Spent more than $1,000</small>
               </div>
               <div class="loyalty-tier">
-                <strong>● Bloom (Level 3) <b>618 Members</b></strong
-                ><small
-                  >Spend $400–$999
-                  <em>15% Soil &amp; Nutrient Discount</em></small
-                >
+                <strong><span>Bloom (Level 3)</span> <b data-level-count="bloom">—</b></strong><small>Spent $400 to $1,000</small>
               </div>
               <div class="loyalty-tier">
-                <strong>● Sprout (Level 2) <b>1,420 Members</b></strong
-                ><small
-                  >2+ Completed Orders <em>Seasonal Repotting E-Book</em></small
-                >
+                <strong><span>Sprout (Level 2)</span> <b data-level-count="sprout">—</b></strong><small>Two or more delivered orders</small>
               </div>
               <div class="loyalty-tier muted-tier">
-                <strong>● Seedling (Level 1) <b>1,660 Members</b></strong
-                ><small
-                  >New Registered Caregiver
-                  <em>Starter Fertilizer Sample</em></small
-                >
-              </div>
-              <button class="rule-button">
-                ⚙ Configure Loyalty Rule Engine
-              </button>
-            </article>
-            <article class="customer-panel doctor-panel">
-              <div class="customer-panel-head">
-                <h2>✚ Plant Doctor Queue</h2>
-                <span>3 Pending</span>
-              </div>
-              <p>
-                Urgent patron inquiries requiring botanical triage to maintain
-                the 30-day health guarantee.
-              </p>
-              <div class="doctor-case">
-                <div>
-                  <strong>Yellow leaf inquiry on Monstera</strong
-                  ><em>Chlorosis?</em>
-                </div>
-                <small>From: Rania K. · Order #AG-8821</small>
-                <p>▧ Leaf photo attached (Underside dry)</p>
-                <footer>
-                  <span>18m waiting</span><button>Reply Diagnosis</button>
-                </footer>
-              </div>
-              <div class="doctor-case">
-                <div>
-                  <strong>Repotting advice for ZZ Plant</strong
-                  ><em class="advice">Care Advice</em>
-                </div>
-                <small>From: Zaid M. · Order #AG-8410</small>
-                <p>▧ Rootbound inquiry for 12-inch terracotta</p>
-                <footer>
-                  <span>45m waiting</span
-                  ><button class="secondary">Send Repot Guide</button>
-                </footer>
-              </div>
-              <div class="doctor-case">
-                <div>
-                  <strong>Calathea leaf curling in dry office</strong
-                  ><em class="humidity">Humidity &lt;30%</em>
-                </div>
-                <small>From: Noor S. · Order #AG-8799</small>
-                <p>Indoor humidity concern · Workspace collection</p>
-                <footer>
-                  <span>1h 12m waiting</span
-                  ><button>Dispatch Humidifier Tip</button>
-                </footer>
-              </div>
-              <div class="on-call">
-                ♧ Botanist On-Call: Dr. Haneen <b>Online</b>
+                <strong><span>Seedling (Level 1)</span> <b data-level-count="seedling">—</b></strong><small>New customer</small>
               </div>
             </article>
           </aside>
@@ -483,6 +384,7 @@
     <script src="~/js/language.js"></script>
     <script src="~/js/header.js"></script>
     <script src="~/js/admin-auth.js"></script>
+    <script src="~/js/figures.js"></script>
     <script src="~/js/admin-customers.js"></script>
     <script src="~/js/admin-number-motion.js"></script>
   </body>

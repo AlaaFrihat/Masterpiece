@@ -1,11 +1,15 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const getLang = () =>
-    localStorage.getItem("agrismartLanguage") ||
-    localStorage.getItem("agrismartAdminLang") ||
-    "en";
+  const F = window.AgrismartFigures;
+  const { t, number, money, esc, name, set } = F;
+  const byId = (id) => document.getElementById(id);
+  const periods = ["today", "7d", "month"];
+  let period = "7d";
+  let series = "sales";
+  let data = null;
+  let request = 0;
 
   const toast = (text) => {
-    const el = document.getElementById("adminToast");
+    const el = byId("adminToast");
     if (!el) return;
     el.textContent = text;
     el.classList.add("show");
@@ -14,377 +18,144 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const session = window.AgrismartAdmin?.session();
-  if (session && document.getElementById("adminName")) {
-    document.getElementById("adminName").textContent =
-      session.name || "Sarah Alaa";
+  if (session?.name) {
+    if (byId("adminName")) byId("adminName").textContent = session.name;
+    byId("welcomeName").textContent = session.name.split(" ")[0];
   }
 
-  const rows = [
-    [
-      "#AG-8941",
-      "Layla Al-Khatib",
-      "Fiddle Leaf Fig (L) + Terracotta Pot",
-      "Amman, Abdoun",
-      "$45.00",
-      "Moss Hydrated",
-      "green",
-    ],
-    [
-      "#AG-8940",
-      "Tariq Mansour",
-      "Monstera Deliciosa + Self-Watering Base",
-      "Dubai, Marina",
-      "$62.50",
-      "In Transit (Courier)",
-      "blue",
-    ],
-    [
-      "#AG-8939",
-      "Nour Haddad",
-      "Sansevieria Laurentii + Bedroom Low-light",
-      "Amman, Dabouq",
-      "$28.99",
-      "Delivered",
-      "green",
-    ],
-    [
-      "#AG-8938",
-      "Zaid Qasim",
-      "Cascade White Orchid + Gift Wrap",
-      "Riyadh, Olaya",
-      "$54.00",
-      "Prep Station 2",
-      "amber",
-    ],
-  ];
+  const states = () => ({
+    new: ["amber", t("New", "جديد")],
+    packing: ["amber", t("Preparing", "قيد التجهيز")],
+    ready: ["amber", t("Ready to ship", "جاهز للشحن")],
+    transit: ["blue", t("On the way", "في الطريق")],
+    delivered: ["green", t("Delivered", "تم التسليم")],
+    failed: ["amber", t("Delivery failed", "تعذّر التسليم")],
+    returned: ["amber", t("Returned", "مُرجع")],
+    cancelled: ["amber", t("Cancelled", "ملغى")],
+    refunded: ["amber", t("Refunded", "تم رد المبلغ")],
+  });
+  const itemsText = (order) => order.items.map((i) => `${i.name} × ${i.qty}`).join(", ");
 
-  const renderShipments = (list) => {
-    const tbody = document.getElementById("shipmentRows");
-    if (!tbody) return;
-    tbody.innerHTML = list
-      .map(
-        (row) => `
-      <tr>
-        <td><strong>${row[0]}</strong></td>
-        <td><span class="customer-avatar">${row[1]
-          .split(" ")
-          .map((v) => v[0])
-          .join("")}</span>${row[1]}</td>
-        <td>${row[2]}</td>
-        <td>⌖ ${row[3]}</td>
-        <td><strong>${row[4]}</strong></td>
-        <td><span class="status-pill ${row[6]}">● ${row[5]}</span></td>
-        <td><button class="row-action" aria-label="Open order" title="View Order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></td>
-      </tr>
-    `,
-      )
-      .join("");
-  };
-
-  renderShipments(rows);
-
-  // Inventory numbers come from the same plant list and stock counts the inventory page uses.
-  const stats = window.AgrismartAdminStats;
-  const renderStats = () => {
-    if (!stats) return;
-    const s = stats.summary();
-    const isAr = getLang() === "ar";
-    const units = document.getElementById("statUnits");
-    const skus = document.getElementById("statSkus");
-    const rooms = document.getElementById("statRooms");
-    if (units) units.innerHTML = `${s.units.toLocaleString("en-US")} <em>${isAr ? "قطعة" : "units"}</em>`;
-    if (skus) skus.textContent = isAr ? `${s.skus} صنفاً` : `${s.skus} SKUs`;
-    if (rooms) rooms.textContent = isAr ? `${s.rooms.length} فئات للغرف` : `${s.rooms.length} Room Categories`;
-  };
-  renderStats();
-  // language.js fires this event before the page finishes switching, so wait a moment.
-  window.addEventListener("agrismart:languagechange", () => setTimeout(renderStats, 60));
-
-  // "Needs your attention": the few things an admin can act on today, each counted from its own source
-  // (nursery applications, stock levels, orders still waiting in the table below).
-  const renderAttention = () => {
-    const list = document.getElementById("attentionList");
-    const count = document.getElementById("attentionCount");
-    if (!list) return;
-    const isAr = getLang() === "ar";
+  function drawAttention() {
     const items = [];
+    const open = data.report.open;
+    const add = (tone, icon, title, sub, href, action) => items.push({ tone, icon, title, sub, href, action });
+    if (data.pendingNurseries)
+      add("amber", "⏳", t(`New nursery applications: ${data.pendingNurseries}`, `طلبات مشاتل جديدة: ${data.pendingNurseries}`),
+        t("Waiting for your approval", "بانتظار موافقتك"), "/Admin/Settings", t("Review", "راجع"));
+    if (open.failed)
+      add("red", "!", t(`Failed deliveries: ${open.failed}`, `توصيلات متعذّرة: ${open.failed}`),
+        t("Send again or return", "أعد الإرسال أو سجّل الإرجاع"), "/Admin/Live", t("Open orders", "افتح الطلبات"));
+    if (open.ready)
+      add("amber", "▣", t(`Ready to ship: ${open.ready}`, `جاهزة للشحن: ${open.ready}`),
+        t("Assign a carrier", "عيّن شركة التوصيل"), "/Admin/Live", t("Open orders", "افتح الطلبات"));
+    data.stock.low.forEach((p) =>
+      add(p.stock ? "amber" : "red", "!", `${name(p)}: ${p.stock ? t(`${p.stock} left`, `بقي ${p.stock}`) : t("sold out", "نفدت الكمية")}`,
+        t("Restock the warehouse", "أعد تعبئة المستودع"), "/Admin/Inventory", t("Open inventory", "افتح المخزون")));
+    set("attentionCount", items.length ? t(`${items.length} to review`, `للمراجعة: ${items.length}`) : t("All clear", "كل شيء تمام"));
+    byId("attentionList").innerHTML = items.length
+      ? items.map((it) => `<div><b class="alert-icon ${it.tone}">${it.icon}</b><span><strong>${esc(it.title)}</strong><small>${esc(it.sub)}</small></span><a class="ag-btn ag-btn--primary alert-action" href="${it.href}">${esc(it.action)}</a></div>`).join("")
+      : `<div><b class="alert-icon green">✓</b><span><strong>${t("Nothing needs your attention right now", "لا شيء يحتاج انتباهك الآن")}</strong></span></div>`;
+  }
 
-    if (stats) {
-      const pending = stats.nurseries().pending;
-      if (pending > 0) {
-        items.push({
-          tone: "amber",
-          icon: "⏳",
-          title: isAr ? (pending === 1 ? "طلب تسجيل مشتل جديد" : `${pending} طلبات تسجيل مشاتل جديدة`) : `${pending} new nursery application${pending === 1 ? "" : "s"}`,
-          sub: isAr ? "بانتظار مراجعة الرخصة" : "Waiting for licence review",
-          href: "/Admin/Nurseries",
-          action: isAr ? "راجع" : "Review",
-        });
-      }
-      stats.summary().critical.slice(0, 2).forEach((plant) => {
-        const soldOut = plant.stock === 0;
-        items.push({
-          tone: soldOut ? "red" : "amber",
-          icon: "!",
-          title: isAr
-            ? `${plant.name}: ${soldOut ? "نفدت الكمية" : `بقي ${plant.stock}`}`
-            : `${plant.name}: ${soldOut ? "sold out" : `${plant.stock} left`}`,
-          sub: isAr ? "أعد التخزين قبل الطلب القادم" : "Restock before the next order",
-          href: "/Admin/Inventory",
-          action: isAr ? "افتح المخزون" : "Open inventory",
-        });
-      });
-    }
+  function drawChart() {
+    const rows = data.report.series;
+    const values = rows.map((r) => r[series]);
+    const max = Math.max(0, ...values);
+    const line = F.points(values, max, 700, 220);
+    document.querySelector(".sales-panel .line").setAttribute("points", line);
+    document.querySelector(".sales-panel .area").setAttribute("points", `0,220 ${line} 700,220`);
+    byId("salesLabels").innerHTML = F.labels(rows, 6);
+    const best = rows[values.indexOf(max)];
+    const shown = series === "sales" ? money(max) : number(max);
+    set("salesPeak", max
+      ? t(`● Best: ${shown} on ${F.bucket(best.day, rows)}`, `● الأعلى: ${shown} في ${F.bucket(best.day, rows)}`)
+      : t("No delivered sales in this period", "لا مبيعات مسلّمة في هذه الفترة"));
+  }
 
-    const waiting = rows.filter((r) => r[6] === "amber").length;
-    if (waiting > 0) {
-      items.push({
-        tone: "amber",
-        icon: "▣",
-        title: isAr ? (waiting === 1 ? "طلب واحد بانتظار الشحن" : `${waiting} طلبات بانتظار الشحن`) : `${waiting} order${waiting === 1 ? "" : "s"} waiting to ship`,
-        sub: isAr ? "ما زالت في محطة التجهيز" : "Still at the prep station",
-        href: "/Admin/Live",
-        action: isAr ? "افتح الطلبات" : "Open orders",
-      });
-    }
-
-    if (count) {
-      count.textContent = items.length
-        ? isAr
-          ? items.length === 1 ? "عنصر واحد يحتاج إجراء" : items.length === 2 ? "عنصران يحتاجان إجراء" : `${items.length} عناصر تحتاج إجراء`
-          : `${items.length} action item${items.length === 1 ? "" : "s"}`
-        : isAr ? "كل شيء تمام" : "All clear";
-    }
-    const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    list.innerHTML = items.length
-      ? items
-          .map(
-            (it) => `<div><b class="alert-icon ${it.tone}">${it.icon}</b><span><strong>${esc(it.title)}</strong><small>${esc(it.sub)}</small></span><a class="ag-btn ag-btn--primary alert-action" href="${it.href}">${esc(it.action)}</a></div>`,
-          )
-          .join("")
-      : `<div><b class="alert-icon green">✓</b><span><strong>${isAr ? "لا شيء يحتاج انتباهك الآن" : "Nothing needs your attention right now"}</strong></span></div>`;
-  };
-  renderAttention();
-  window.addEventListener("agrismart:languagechange", () => setTimeout(renderAttention, 60));
-
-  // Range Switcher Data
-  const rangeData = {
-    Today: {
-      sales: "$3,480.00",
-      orders: "18",
-      peak: "● Today Peak: $3,480.00",
-      growth: "+4.2%",
-    },
-    "Last 7 Days": {
-      sales: "$48,920.50",
-      orders: "142",
-      peak: "● 7-Day Peak: $8,940.00",
-      growth: "+18.4%",
-    },
-    "This Month": {
-      sales: "$148,250.00",
-      orders: "520",
-      peak: "● Month Peak: $14,200.00",
-      growth: "+24.1%",
-    },
-  };
-
-  window.addEventListener("agrismart:rangechange", (e) => {
-    const range = e.detail?.range;
-    const data = rangeData[range];
+  function draw() {
     if (!data) return;
+    const r = data.report;
+    set("salesTotal", money(r.sales));
+    set("salesChange", F.change(r.sales, r.previousSales));
+    set("ordersOpen", number(r.open.total));
+    set("ordersWaiting", t(`To prepare: ${r.open.waiting}`, `بانتظار التجهيز: ${r.open.waiting}`));
+    set("ordersTransit", t(`On the way: ${r.open.transit}`, `في الطريق: ${r.open.transit}`));
+    byId("statUnits").innerHTML = `${number(data.stock.units)} <em>${t("units", "قطعة")}</em>`;
+    set("statSkus", t(`Products: ${data.stock.products}`, `المنتجات: ${data.stock.products}`));
+    set("statRooms", t(`Categories: ${data.stock.categories}`, `التصنيفات: ${data.stock.categories}`));
+    byId("ratingAverage").innerHTML = r.rating.count ? `${number(r.rating.average, 1)} <em>/ 5.0</em>` : "—";
+    set("ratingStars", "★".repeat(Math.round(r.rating.average || 0)));
+    set("ratingCount", t(`Reviews: ${r.rating.count}`, `التقييمات: ${r.rating.count}`));
 
-    const salesEl = document.querySelector(
-      ".metric-grid article:nth-child(1) strong",
-    );
-    const ordersEl = document.querySelector(
-      ".metric-grid article:nth-child(2) strong",
-    );
-    const growthEl = document.querySelector(
-      ".metric-grid article:nth-child(1) footer b",
-    );
-    const peakEl = document.querySelector(".chart .peak");
+    byId("categoryShares").innerHTML = r.categories.length
+      ? r.categories.slice(0, 5).map((c) => `<div class="category"><span>${esc(name(c))} <b>${c.share}%</b></span><i><em style="width: ${c.share}%"></em></i></div>`).join("")
+      : `<p>${t("No delivered sales in this period", "لا مبيعات مسلّمة في هذه الفترة")}</p>`;
 
-    if (salesEl) salesEl.textContent = data.sales;
-    if (ordersEl) ordersEl.textContent = data.orders;
-    if (growthEl) growthEl.textContent = `↗ ${data.growth}`;
-    if (peakEl) peakEl.textContent = data.peak;
+    const labels = states();
+    byId("shipmentRows").innerHTML = data.recent.length
+      ? data.recent.map((o) => {
+          const [tone, label] = labels[o.status] || ["amber", o.status];
+          return `<tr><td><strong dir="ltr">${esc(o.id)}</strong></td><td>${esc(o.customer)}</td><td>${o.items.map((i) => `<div><span>${esc(name(i))}</span> <bdi>× ${i.qty}</bdi></div>`).join("")}</td><td>${esc(o.city)}</td><td><strong>${money(o.total)}</strong></td><td><span class="status-pill ${tone}">● ${esc(label)}</span></td><td></td></tr>`;
+        }).join("")
+      : `<tr><td colspan="7">${t("No orders yet", "لا توجد طلبات بعد")}</td></tr>`;
 
-    const isAr = getLang() === "ar";
-    toast(`${isAr ? "تم تحديث البيانات إلى:" : "Viewing range:"} ${range}`);
-  });
+    byId("latestFeedback").innerHTML = r.rating.latest.length
+      ? r.rating.latest.slice(0, 2).map((v) => `<div class="feedback"><span class="stars">${"★".repeat(v.rating)}</span><p dir="auto">${esc(v.comment)}</p><small><strong>${esc(v.kind === "product" ? v.label : v.kind === "packing" ? t("Packaging", "التغليف") : t("Delivery", "التوصيل"))}</strong> · <span>${F.dateTime(v.updated)}</span></small></div>`).join("")
+      : `<p>${t("No reviews yet", "لا توجد تقييمات بعد")}</p>`;
+    set("reviewsLink", t(`Manage reviews (${r.rating.count}) →`, `إدارة التقييمات (${r.rating.count}) ←`));
+    drawAttention();
+    drawChart();
+  }
 
-  // Chart Tabs
-  document.querySelectorAll(".sales-panel .tabs button").forEach((tab) => {
+  async function refresh() {
+    const id = ++request;
+    try {
+      const next = await F.load("admin?period=" + period);
+      if (id !== request) return;
+      data = next;
+      draw();
+    } catch {
+      if (id === request) toast(t("Could not load the figures. Try again.", "تعذّر تحميل الأرقام. حاول مرة أخرى."));
+    }
+  }
+  refresh();
+  F.onLanguage(draw);
+
+  document.querySelectorAll(".range-switch button").forEach((button, i) =>
+    button.addEventListener("click", () => {
+      period = periods[i];
+      refresh();
+    }));
+
+  document.querySelectorAll(".sales-panel .tabs button").forEach((tab) =>
     tab.addEventListener("click", () => {
-      document
-        .querySelectorAll(".sales-panel .tabs button")
-        .forEach((b) => b.classList.remove("active"));
-      tab.classList.add("active");
-      const text = tab.textContent.trim();
-      const peakEl = document.querySelector(".chart .peak");
-      const isAr = getLang() === "ar";
+      document.querySelectorAll(".sales-panel .tabs button").forEach((b) => b.classList.toggle("active", b === tab));
+      series = tab.dataset.series;
+      if (data) drawChart();
+    }));
 
-      if (text.includes("Specimens") || text.includes("الشتلات")) {
-        if (peakEl)
-          peakEl.textContent = isAr
-            ? "● ذروة المبيعات: 182 شتلة اليوم"
-            : "● Today Volume: 182 specimens";
-      } else if (text.includes("Season") || text.includes("الموسم")) {
-        if (peakEl)
-          peakEl.textContent = isAr
-            ? "● موسم الخريف: نمو +32% في النباتات الداخلية"
-            : "● Autumn Cycle: +32% Foliage Growth";
-      } else {
-        if (peakEl)
-          peakEl.textContent = isAr
-            ? "● ذروة اليوم: $3,480.00"
-            : "● Today Peak: $3,480.00";
-      }
-      toast(`${tab.textContent.trim()} ${isAr ? "محدد" : "view selected"}`);
-    });
+  byId("exportButton")?.addEventListener("click", () => {
+    if (!data) return;
+    const r = data.report;
+    const labels = states();
+    F.csv(`agrismart-report-${r.from}-${r.to}.csv`, [
+      [t("From", "من"), r.from, t("To", "إلى"), r.to],
+      [t("Delivered sales", "المبيعات المسلّمة"), r.sales],
+      [],
+      [t("Day", "اليوم"), t("Sales", "المبيعات"), t("Orders", "الطلبات"), t("Units", "القطع")],
+      ...r.series.map((s) => [s.day, s.sales, s.orders, s.units]),
+      [],
+      [t("Order", "الطلب"), t("Customer", "العميل"), t("Items", "المنتجات"), t("City", "المدينة"), t("Total", "الإجمالي"), t("Status", "الحالة")],
+      ...data.recent.map((o) => [o.id, o.customer, itemsText(o), o.city, o.total, labels[o.status]?.[1] || o.status]),
+    ]);
+    toast(t("Report exported", "تم تصدير التقرير"));
   });
 
-  // Quick Dispatch Action
-  const dispatchBtn = document.querySelector(".dispatch-action");
-  if (dispatchBtn) {
-    dispatchBtn.addEventListener("click", () => {
-      rows.forEach((r) => {
-        if (r[6] === "amber") {
-          r[5] = "In Transit (Courier)";
-          r[6] = "blue";
-        }
-      });
-      renderShipments(rows);
-      renderAttention();
-      const isAr = getLang() === "ar";
-      toast(
-        isAr
-          ? "تم إرسال الشحنات الجاهزة مع المناديب"
-          : "Dispatched queued orders to courier vans",
-      );
+  byId("adminSearch")?.addEventListener("input", (event) => {
+    const term = event.target.value.toLowerCase();
+    document.querySelectorAll("#shipmentRows tr").forEach((row) => {
+      row.hidden = !row.textContent.toLowerCase().includes(term);
     });
-  }
-
-  // Export CSV
-  const exportBtn = document.getElementById("exportButton");
-  if (exportBtn) {
-    exportBtn.addEventListener("click", () => {
-      const csv = [
-        "Order ID,Customer,Item,Location,Amount,Status",
-        ...rows.map((row) => row.map((value) => `"${value}"`).join(",")),
-      ].join("\n");
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      link.download = "agrismart-shipments.csv";
-      link.click();
-      URL.revokeObjectURL(link.href);
-      const isAr = getLang() === "ar";
-      toast(
-        isAr ? "تم تصدير تقرير الشحنات بنجاح" : "Report exported successfully",
-      );
-    });
-  }
-
-  // Live Feed Table Refresh
-  const refreshTableBtn = document.querySelector(
-    ".table-tools button:nth-child(2)",
-  );
-  if (refreshTableBtn) {
-    refreshTableBtn.addEventListener("click", () => {
-      renderShipments(rows);
-      toast(
-        getLang() === "ar"
-          ? "تم تحديث سجل الشحنات المباشر"
-          : "Live shipments feed refreshed",
-      );
-    });
-  }
-
-  // Search in Dashboard
-  const searchInput = document.getElementById("adminSearch");
-  if (searchInput) {
-    searchInput.addEventListener("input", (event) => {
-      const term = event.target.value.toLowerCase();
-      document.querySelectorAll("#shipmentRows tr").forEach((row) => {
-        row.hidden = !row.textContent.toLowerCase().includes(term);
-      });
-    });
-  }
-
-  // Modal: Add Plant
-  const modal = document.getElementById("plantModal");
-  const addPlantBtn = document.getElementById("addPlantButton");
-  const closePlantModalBtn = document.getElementById("closePlantModal");
-  const savePlantBtn = document.getElementById("savePlant");
-
-  if (addPlantBtn && modal) {
-    addPlantBtn.addEventListener("click", () => {
-      modal.hidden = false;
-      document.getElementById("newPlantName")?.focus();
-    });
-  }
-
-  if (closePlantModalBtn && modal) {
-    closePlantModalBtn.addEventListener("click", () => {
-      modal.hidden = true;
-    });
-  }
-
-  if (savePlantBtn && modal) {
-    savePlantBtn.addEventListener("click", () => {
-      const nameInput = document.getElementById("newPlantName");
-      const priceInput = document.getElementById("newPlantPrice");
-      const name = nameInput?.value.trim();
-      const numPrice = parseFloat(priceInput?.value.trim() || 25);
-      const price = `$${numPrice.toFixed(2)}`;
-
-      if (!name) return;
-
-      try {
-        const stored = localStorage.getItem("agrismartAdminPlants");
-        let plants = [];
-        if (stored) {
-          plants = JSON.parse(stored);
-        }
-        if (!Array.isArray(plants) || !plants.length) {
-          // Nothing saved yet: start from the full starting list, not a two-plant stub,
-          // so adding one plant here does not shrink the inventory page.
-          plants = stats ? stats.plants() : [];
-        }
-
-        // Add new plant to the top of the inventory
-        plants.unshift([
-          name,
-          "Botanical Specimen",
-          "Indoor Room",
-          "Foliage Plants",
-          "High",
-          "1x/wk",
-          price,
-          "25 in stock",
-          "NEW",
-          0,
-          false,
-          numPrice
-        ]);
-
-        localStorage.setItem("agrismartAdminPlants", JSON.stringify(plants));
-        window.dispatchEvent(new Event("agrismart:admin-plants-change"));
-      } catch (e) {
-        console.warn("Could not persist plant to inventory:", e);
-      }
-
-      modal.hidden = true;
-      if (nameInput) nameInput.value = "";
-      if (priceInput) priceInput.value = "";
-
-      const isAr = getLang() === "ar";
-      toast(
-        isAr
-          ? `تمت إضافة "${name}" (${price}) إلى قائمة المخزون والمنتجات بنجاح`
-          : `Saved ${name} (${price}) to inventory & catalogue`,
-      );
-    });
-  }
+  });
 });

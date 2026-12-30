@@ -270,53 +270,48 @@
         <section class="ag-page-head">
           <div>
             <h1><span class="ag-en">Wallet &amp; <em>payouts</em></span><span class="ag-ar" lang="ar">المحفظة <em>والأرباح</em></span></h1>
-            <p>Track earnings and transfer money to your account.</p>
+            <p>What you earned from delivered orders.</p>
           </div>
         </section>
 
         <div class="ag-wallet-top">
           <section class="ag-balance">
-            <span>Available balance</span>
-            <strong class="ag-balance-value" id="walletAvailableBalance">$1,240.00</strong>
+            <span>Net earnings</span>
+            <strong class="ag-balance-value" id="walletNetEarnings">—</strong>
             <p>
-              <span>Pending clearance:</span> <b id="walletPendingBalance">$320.00</b>
-              · <span>All-Time Dispatched</span>: <b id="walletLifetimeSales">$6,890.00</b>
+              <span>Orders not delivered yet:</span> <b id="walletPendingBalance">—</b>
             </p>
             <div class="ag-actions">
-              <button class="ag-btn ag-btn--primary" id="openWithdrawModalBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M15 13h3M3 10h18"/></svg><span>Request payout</span></button>
-              <button class="ag-btn ag-btn--ghost" id="openTaxStatementModalBtn" type="button">Tax statement</button>
+              <a class="ag-btn ag-btn--primary" href="/Merchant/Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M15 13h3M3 10h18"/></svg><span>Ask about your payout</span></a>
             </div>
           </section>
 
           <section class="ag-box ag-commission">
             <h2>Commission &amp; net earnings</h2>
-            <div class="ag-row"><span>Gross fulfilled sales</span><strong id="walletGrossFulfilledSales">$1,240.00</strong></div>
-            <div class="ag-row"><span>Agrismart fee (5%)</span><strong class="is-minus" id="walletPlatformFee">-$62.00</strong></div>
-            <div class="ag-row"><span>CliQ transfer fee</span><strong>$0.00</strong></div>
-            <div class="ag-row ag-row--total"><span>Net earnings</span><strong id="walletNetAvailable">$1,178.00</strong></div>
+            <div class="ag-row"><span>Delivered sales</span><strong id="walletGrossSales">—</strong></div>
+            <div class="ag-row"><span>AgriSmart commission</span><strong class="is-minus" id="walletPlatformFee">—</strong></div>
+            <div class="ag-row"><span>Current commission rate</span><strong id="walletRate">—</strong></div>
+            <div class="ag-row ag-row--total"><span>Net earnings</span><strong id="walletNetTotal">—</strong></div>
             <div class="ag-payout">
-              <p><span id="walletPayoutMethod">CliQ Instant Transfer (Jordan)</span> · <strong id="walletCliqAlias">RAWABI-PLANTS</strong></p>
-              <small><span id="walletBankName">Arab Bank · Amman Gardens Branch</span> · <bdi id="walletIban">JO89 ARAB 0000 0000 1234 5678 9012</bdi></small>
+              <small>Payouts are not recorded in the site yet. AgriSmart arranges the amount and the date with you.</small>
             </div>
           </section>
         </div>
 
         <section class="table-card">
           <div class="ag-card-head">
-            <h2>Payout transactions</h2>
+            <h2>Delivered orders</h2>
             <button class="ag-btn ag-btn--secondary" id="exportWalletCsvBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Export statement (CSV)</span></button>
           </div>
           <div class="table-responsive">
             <table class="merchant-table">
               <thead>
                 <tr>
-                  <th>Reference #</th>
-                  <th>Date &amp; Time</th>
-                  <th>Transaction Type</th>
-                  <th>Gross Volume</th>
-                  <th data-i18n="Fee (8%)">Fee (8%)</th>
-                  <th>Net Credited / Paid</th>
-                  <th>Status</th>
+                  <th>Order</th>
+                  <th>Delivered on</th>
+                  <th>Sales</th>
+                  <th>Commission</th>
+                  <th>Net</th>
                 </tr>
               </thead>
               <tbody id="walletTransactionsBody"></tbody>
@@ -326,425 +321,6 @@
       </div>
     </main>
 
-    <!-- Modal: Request Withdrawal -->
-    <div
-      class="modal-overlay"
-      id="withdrawModal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="withdrawTitle"
-    >
-      <div class="modal-dialog">
-        <div class="modal-header">
-          <h3 class="modal-title" id="withdrawTitle">
-            💸 Request Payout Transfer
-          </h3>
-          <button class="modal-close" id="closeWithdrawModalBtn" type="button"><i class="ag-ico ag-ico--x" aria-hidden="true"></i></button>
-        </div>
-        <form id="withdrawForm">
-          <div class="modal-body">
-            <div class="form-group-merchant">
-              <label for="withdrawAmount">Withdrawal Amount ($)</label>
-              <input
-                type="number"
-                id="withdrawAmount"
-                min="20"
-                step="10"
-                max="1240"
-                value="300"
-                required
-              />
-              <small id="withdrawBalanceHint" style="color: var(--m-text-muted)">Available balance: $0.00 (Minimum withdrawal: $20.00)</small>
-              <p id="withdrawNotice" class="merchant-wallet-notice" role="status" hidden></p>
-            </div>
-            <div class="form-group-merchant">
-              <label for="withdrawMethod">Transfer Destination</label>
-              <select id="withdrawMethod" required>
-                <option selected>
-                  CliQ Instant Transfer (Alias: RAWABI-PLANTS)
-                </option>
-                <option>Direct Bank Wire (Arab Bank - JO89 ARAB...)</option>
-                <option>
-                  Cash Pickup at Agrismart Logistics Center (Amman)
-                </option>
-              </select>
-            </div>
-            <div class="form-group-merchant">
-              <label for="withdrawNote">Reference Note (Optional)</label>
-              <input
-                type="text"
-                id="withdrawNote"
-                placeholder="e.g. Nursery Bi-weekly Wages"
-              />
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button
-              class="btn-merchant btn-merchant--outline"
-              id="cancelWithdrawBtn"
-              type="button"
-            >
-              Cancel
-            </button>
-            <button class="btn-merchant btn-merchant--primary" type="submit">
-              Execute Transfer
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Modal: Official Monthly Tax & Financial Settlement Statement -->
-    <div
-      class="modal-overlay"
-      id="taxStatementModal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="taxStatementTitle"
-    >
-      <div class="modal-dialog" style="max-width: 720px; width: 92%">
-        <div class="modal-header">
-          <h3 class="modal-title" id="taxStatementTitle">
-            📄 Official Financial &amp; Tax Settlement Statement
-          </h3>
-          <button
-            class="modal-close"
-            id="closeTaxStatementModalBtn"
-            type="button"
-          ><i class="ag-ico ag-ico--x" aria-hidden="true"></i></button>
-        </div>
-        <div
-          class="modal-body"
-          id="taxStatementPrintArea"
-          style="
-            background: var(--m-surface);
-            color: var(--m-text);
-            padding: 1.75rem;
-            border-radius: 8px;
-          "
-        >
-          <!-- Official Letterhead -->
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: flex-start;
-              border-bottom: 2px solid #047857;
-              padding-bottom: 1.25rem;
-              margin-bottom: 1.25rem;
-              flex-wrap: wrap;
-              gap: 1rem;
-            "
-          >
-            <div>
-              <h2
-                style="
-                  margin: 0 0 0.25rem;
-                  font-size: 1.3rem;
-                  color: var(--m-primary-dark);
-                  font-weight: 800;
-                "
-              >
-                AGRISMART BOTANICAL TECHNOLOGIES
-              </h2>
-              <p
-                style="
-                  margin: 0;
-                  font-size: 0.85rem;
-                  color: var(--m-text-muted);
-                "
-              >
-                Merchant Settlement &amp; Tax Invoicing Registry · Amman, Jordan
-              </p>
-            </div>
-            <div style="text-align: right">
-              <span
-                style="
-                  display: inline-block;
-                  background: rgba(16, 185, 81, 0.15);
-                  border: 1px solid #10b951;
-                  color: #10b951;
-                  font-weight: 700;
-                  font-size: 0.8rem;
-                  padding: 4px 10px;
-                  border-radius: 999px;
-                "
-                >OFFICIAL SETTLEMENT</span
-              >
-              <div
-                style="
-                  font-size: 0.85rem;
-                  color: var(--m-text-muted);
-                  margin-top: 0.35rem;
-                "
-              >
-                Ref: <strong>TAX-STMT-2026-05</strong>
-              </div>
-            </div>
-          </div>
-
-          <!-- Nursery Legal Info -->
-          <div
-            style="
-              display: grid;
-              grid-template-columns: 1fr 1fr;
-              gap: 1rem;
-              margin-bottom: 1.5rem;
-              font-size: 0.9rem;
-              background: var(--m-surface-alt);
-              padding: 1rem;
-              border-radius: 8px;
-              border: 1px solid var(--m-border);
-            "
-          >
-            <div>
-              <div style="color: var(--m-text-muted); font-size: 0.8rem">
-                BENEFICIARY NURSERY:
-              </div>
-              <strong style="font-size: 1rem; color: var(--m-text)"
-                >Al-Rawabi Botanical Nursery</strong
-              >
-              <div
-                style="
-                  font-size: 0.85rem;
-                  color: var(--m-text-muted);
-                  margin-top: 2px;
-                "
-              >
-                Wasfi Al-Tal St, Gardens, Amman
-              </div>
-            </div>
-            <div>
-              <div style="font-size: 0.85rem; color: var(--m-text)">
-                <strong>CR Reg:</strong> JO-REG-88291
-              </div>
-              <div style="font-size: 0.85rem; color: var(--m-text)">
-                <strong>Tax ID:</strong> TAX-99214-JO
-              </div>
-              <div style="font-size: 0.85rem; color: var(--m-text)">
-                <strong>Statement Cycle:</strong> May 1 – May 31, 2026
-              </div>
-            </div>
-          </div>
-
-          <!-- Financial Breakdown Table -->
-          <table
-            style="
-              width: 100%;
-              border-collapse: collapse;
-              margin-bottom: 1.5rem;
-              font-size: 0.88rem;
-            "
-          >
-            <thead>
-              <tr
-                style="
-                  background: var(--m-surface-alt);
-                  border-bottom: 2px solid var(--m-border);
-                  text-align: left;
-                "
-              >
-                <th style="padding: 8px 12px; color: var(--m-text)">
-                  Description / Category
-                </th>
-                <th
-                  style="
-                    padding: 8px 12px;
-                    text-align: right;
-                    color: var(--m-text);
-                  "
-                >
-                  Orders
-                </th>
-                <th
-                  style="
-                    padding: 8px 12px;
-                    text-align: right;
-                    color: var(--m-text);
-                  "
-                >
-                  Amount
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr style="border-bottom: 1px solid var(--m-border)">
-                <td style="padding: 8px 12px">
-                  Foliage &amp; Exotic Plants Fulfilled
-                </td>
-                <td style="padding: 8px 12px; text-align: right">18</td>
-                <td
-                  style="padding: 8px 12px; text-align: right; font-weight: 600"
-                >
-                  $780.00
-                </td>
-              </tr>
-              <tr style="border-bottom: 1px solid var(--m-border)">
-                <td style="padding: 8px 12px">
-                  Mediterranean Bonsai &amp; Outdoor Trees
-                </td>
-                <td style="padding: 8px 12px; text-align: right">4</td>
-                <td
-                  style="padding: 8px 12px; text-align: right; font-weight: 600"
-                >
-                  $320.00
-                </td>
-              </tr>
-              <tr style="border-bottom: 1px solid var(--m-border)">
-                <td style="padding: 8px 12px">Artisan Pots &amp; Substrates</td>
-                <td style="padding: 8px 12px; text-align: right">11</td>
-                <td
-                  style="padding: 8px 12px; text-align: right; font-weight: 600"
-                >
-                  $140.00
-                </td>
-              </tr>
-              <tr
-                style="
-                  border-bottom: 2px solid var(--m-border);
-                  background: var(--m-surface-alt);
-                "
-              >
-                <td style="padding: 10px 12px; font-weight: 700">
-                  Gross Merchant Fulfillment Total
-                </td>
-                <td
-                  style="
-                    padding: 10px 12px;
-                    text-align: right;
-                    font-weight: 700;
-                  "
-                >
-                  33
-                </td>
-                <td
-                  style="
-                    padding: 10px 12px;
-                    text-align: right;
-                    font-weight: 800;
-                    color: var(--m-primary-dark);
-                  "
-                >
-                  $1,240.00
-                </td>
-              </tr>
-              <tr
-                style="border-bottom: 1px solid var(--m-border); color: #ef4444"
-              >
-                <td style="padding: 8px 12px">
-                  Agrismart Platform Service Commission (5%)
-                </td>
-                <td style="padding: 8px 12px; text-align: right">-</td>
-                <td
-                  style="padding: 8px 12px; text-align: right; font-weight: 600"
-                >
-                  -$62.00
-                </td>
-              </tr>
-              <tr
-                style="border-bottom: 1px solid var(--m-border); color: #10b951"
-              >
-                <td style="padding: 8px 12px">
-                  Jordan Central Bank CliQ Transfer Fee (Subsidized)
-                </td>
-                <td style="padding: 8px 12px; text-align: right">-</td>
-                <td
-                  style="padding: 8px 12px; text-align: right; font-weight: 600"
-                >
-                  $0.00
-                </td>
-              </tr>
-              <tr
-                style="
-                  background: rgba(16, 185, 81, 0.1);
-                  border-top: 2px solid #10b951;
-                "
-              >
-                <td
-                  style="
-                    padding: 12px;
-                    font-weight: 800;
-                    font-size: 1.02rem;
-                    color: var(--m-primary-dark);
-                  "
-                >
-                  NET PAYABLE TO NURSERY
-                </td>
-                <td
-                  style="
-                    padding: 12px;
-                    text-align: right;
-                    font-weight: 700;
-                    color: var(--m-primary-dark);
-                  "
-                >
-                  -
-                </td>
-                <td
-                  style="
-                    padding: 12px;
-                    text-align: right;
-                    font-weight: 900;
-                    font-size: 1.2rem;
-                    color: var(--m-primary-dark);
-                  "
-                >
-                  $1,178.00
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          <!-- Official Seal Stamp -->
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              border-top: 1px dashed var(--m-border);
-              padding-top: 1rem;
-              font-size: 0.82rem;
-              color: var(--m-text-muted);
-            "
-          >
-            <div>
-              <div>Issued by: Agrismart Financial Operations</div>
-              <div>Settlement Method: CliQ Instant (RAWABI-PLANTS)</div>
-            </div>
-            <div
-              style="
-                border: 2px solid #10b951;
-                color: #10b951;
-                padding: 4px 12px;
-                border-radius: 6px;
-                font-weight: 800;
-                text-transform: uppercase;
-                letter-spacing: 1px;
-                transform: rotate(-3deg);
-              "
-            >
-              ✓ Electronic Seal Verified
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button
-            class="btn-merchant btn-merchant--outline"
-            id="closeTaxModalFooterBtn"
-            type="button"
-          >
-            Close
-          </button>
-          <button
-            class="btn-merchant btn-merchant--primary"
-            id="printTaxStatementBtn"
-            type="button"
-          >
-            🖨️ Print Tax Statement
-          </button>
-        </div>
-      </div>
-    </div>
 
     <!-- Shared Footer -->
     <footer class="footer fx fx--plain" id="contact">
@@ -812,6 +388,7 @@
     <script src="~/js/theme.js"></script>
     <script src="~/js/language.js"></script>
     <script src="~/js/header.js"></script>
+    <script src="~/js/figures.js"></script>
     <script src="~/js/merchant-wallet.js"></script>
     <script src="~/js/merchant-sidebar.js"></script>
   </body>
