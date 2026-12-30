@@ -16,7 +16,6 @@ html[data-theme="dark"] .delivery-desk{--surface:#12392f;color:#e5f6ed}
 .delivery-order{margin:16px auto;overflow-wrap:anywhere}
 .delivery-order h2{font:700 16px/1.5 system-ui;margin:0}
 .delivery-order p{margin:6px 0;font-size:14px}
-.delivery-part{display:grid;grid-template-columns:1fr 1.25fr 1.1fr;gap:16px;border-top:1px solid var(--edge);margin-top:16px;padding-top:16px;line-height:1.6}
 .delivery-desk .pill{display:inline-block;background:#dcf6e6;color:#095031;border-radius:12px;font-size:13px;font-weight:bold;padding:4px 10px}
 .delivery-desk .late{background:#ffe6d7;color:#922c06}
 .delivery-desk .warehouse{color:#154179;background:#deebff}
@@ -25,4 +24,38 @@ html[data-theme="dark"] .delivery-desk{--surface:#12392f;color:#e5f6ed}
 #deskDialog::backdrop{background:#00281f88}
 #deskDialog h2{font-size:21px;margin:0}
 #deskNotice{font-size:14px;margin-top:14px}
-@media(max-width:850px){.delivery-part{grid-template-columns:1fr}#deskMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#deskMetrics article,.delivery-desk .desk-filters,.delivery-order{padding:14px}.delivery-desk nav button{padding:8px 11px}}
+@media(max-width:850px){#deskMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#deskMetrics article,.delivery-desk .desk-filters,.delivery-order{padding:14px}.delivery-desk nav button{padding:8px 11px}}
+.desk-filters summary{cursor:pointer;font-weight:650;font-size:14px}
+.delivery-desk .desk-filters{padding:14px 20px;margin-top:14px}
+.desk-filters #deskFilters{align-items:end}
+.desk-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+#deskResults:not(:empty),#deskPanel{background:var(--surface);border:1px solid var(--edge);border-radius:20px;overflow:hidden}
+.delivery-desk .desk-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:start;border:0;border-bottom:1px solid var(--edge);border-radius:0!important;padding:14px 18px;font-weight:400}
+.delivery-desk .desk-row:last-child{border-bottom:0}
+.delivery-desk .desk-row:is(:hover,[aria-current="true"]){background:var(--ag-tint);color:inherit}
+.delivery-desk .desk-row[aria-current="true"]{box-shadow:inset 0 0 0 2px var(--ag-primary)}
+.delivery-desk .desk-row:focus-visible{outline:2px solid var(--ag-primary);outline-offset:-2px}
+.desk-row-text{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.delivery-desk .desk-row .pill{flex:none;max-width:45%}
+.delivery-desk .desk-more{width:100%;border:0;border-radius:0!important;padding:14px}
+#deskPanel{padding:20px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;overflow-wrap:anywhere;font-size:14px}
+#deskPanel h2{font:700 20px/1.4 var(--ag-font);margin:0;outline:0}
+#deskPanel h3{font:700 16px/1.4 var(--ag-font);margin:0}
+#deskPanel p{margin:6px 0}
+#deskPanel dl{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr);gap:7px 16px;margin:14px 0}
+#deskPanel dt{color:var(--ag-ink-2)}
+#deskPanel dd{margin:0}
+html[dir="rtl"] #deskPanel dd[dir="ltr"]{text-align:right}
+#deskPanel .desk-said{font-weight:650;color:var(--ag-primary-text)}
+#deskPanel .desk-said:empty,#deskPanel .desk-error:empty{display:none}
+#deskPanel .desk-error{color:#b3261e}
+html[data-theme="dark"] #deskPanel .desk-error{color:#ffb4a9}
+.delivery-desk .desk-back{display:none}
+.desk-ship{display:grid;gap:16px;border-top:1px solid var(--edge);padding-top:16px;margin-bottom:14px}
+.desk-ship fieldset{border:0;padding:0;margin:0;display:grid;gap:8px;min-width:0}
+.desk-ship legend{font-size:13px;margin-bottom:6px;padding:0}
+.desk-chips{display:flex;flex-wrap:wrap;gap:8px}
+.delivery-desk .desk-chips button:not([aria-pressed="true"]):hover{background:var(--ag-tint);color:inherit}
+.delivery-desk .desk-ship select{width:100%}
+.delivery-desk [hidden]{display:none}
+@media(max-width:900px){.desk-split{grid-template-columns:minmax(0,1fr)}#deskPanel{display:none;position:static;max-height:none;padding:16px}.showing #deskPanel{display:block}.showing #deskResults{display:none}.delivery-desk .desk-back{display:inline-block;margin-bottom:10px}}

@@ -94,7 +94,8 @@ public class OrderDeskController(AgrismartDbContext db) : ControllerBase
                 id=o.OrderNumber,created=Utc(o.CreatedAt),orderStatus=o.OrderStatus,method,
                 customer=o.ShipToNameSnapshot,phone=o.ShipToPhoneSnapshot,city=o.ShipToCitySnapshot,address=o.ShipToAddressSnapshot,
                 originalTotal=o.TotalAmount,region=o.DeliveryRegion,quotedCarrier=o.QuotedCarrier,
-                carriers=policy.Companies.Count==0 ? null : policy.Carriers(o.DeliveryRegion??o.ShipToCitySnapshot),
+                regionAr=Operations.Regions.GetValueOrDefault(o.DeliveryRegion??o.ShipToCitySnapshot),
+                carriers=policy.Companies.Count==0 ? null : policy.Offers(o.DeliveryRegion??o.ShipToCitySnapshot),
                 parts=o.StoreOrders.OrderBy(p=>p.StoreOrderId).Select(p=>{
                     var sh=p.Latest();
                     return new{

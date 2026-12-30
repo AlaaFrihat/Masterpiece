@@ -26,6 +26,7 @@
   const MESSAGES = {
     social: ["Social sign-in isn't available yet. Use your email and password.", "تسجيل الدخول عبر الحسابات الاجتماعية غير متاح بعد. استخدم البريد وكلمة المرور."],
     reset: ["Password reset isn't available yet. Please contact support.", "استعادة كلمة المرور غير متاحة بعد. يرجى التواصل مع الدعم."],
+    demoPassword: ["Type the admin password, or save it on this computer to fill it in (see README).", "اكتب كلمة سر المشرف، أو احفظها على جهازك لتُعبّأ تلقائيًا (انظر README)."],
   };
   let lastNote = null;
 
@@ -130,6 +131,7 @@
     const email = document.getElementById("email");
     email.value = "";
     pw.value = pass;
+    if (!pass) { showNote("demoPassword"); pw.focus(); }
     let i = 0;
     clearInterval(applyLang.typing);
     applyLang.typing = setInterval(() => {

@@ -105,21 +105,25 @@
             <button id="refreshDesk" type="button" data-ar="تحديث">Refresh</button>
           </header>
           <div id="deskMetrics"></div>
-          <section class="desk-filters">
-            <nav id="sourceTabs"></nav>
+          <nav id="sourceTabs"></nav>
+          <details class="desk-filters">
+            <summary data-ar="الفلاتر">Filters</summary>
             <div id="deskFilters"></div>
-          </section>
+          </details>
           <p id="deskNotice" role="status">Loading…</p>
-          <div id="deskResults"></div>
+          <div class="desk-split">
+            <div id="deskResults"></div>
+            <section id="deskPanel"></section>
+          </div>
           <dialog id="deskDialog"></dialog>
         </section>
       </main>
     </div>
     <div class="toast" id="adminToast" role="status"></div>
-    <script src="~/js/theme.js"></script>
-    <script src="~/js/language.js"></script>
-    <script src="~/js/header.js"></script>
-    <script src="~/js/admin-auth.js"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/language.js" asp-append-version="true"></script>
+    <script src="~/js/header.js" asp-append-version="true"></script>
+    <script src="~/js/admin-auth.js" asp-append-version="true"></script>
     <script src="~/js/admin-live.js" asp-append-version="true"></script>
 
   </body>

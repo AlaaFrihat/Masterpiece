@@ -13,6 +13,7 @@ public class OperationsRevision
 
 public record RegionRate(string Region, decimal Fee, decimal? FreeFrom);
 public record DeliveryCompany(string Name, bool Enabled, List<RegionRate> Rates);
+public record CarrierOffer(string Name,decimal Fee);
 public record StaffAccess(long UserId,string Access);
 public record OrderQuote(int Revision, string Region, string Carrier, decimal Shipping, decimal Tax, decimal Total, decimal? FreeFrom);
 public partial class Operations
@@ -48,7 +49,11 @@ public partial class Operations
     public List<DeliveryCompany> Companies {get;set;}=[];
 
     public string Access(long id)=>Team.FirstOrDefault(x=>x.UserId==id)?.Access??"admin";
-    public string[] Carriers(string region)=>Companies.Where(c=>c.Enabled && c.Rates.Any(r=>r.Region==region)).Select(c=>c.Name).ToArray();
+    // The active companies that cover the governorate, with the saved price, cheapest first.
+    public CarrierOffer[] Offers(string region)=>(from c in Companies where c.Enabled
+        from r in c.Rates where r.Region==region
+        orderby r.Fee,c.Name select new CarrierOffer(c.Name,r.Fee)).ToArray();
+    public string[] Carriers(string region)=>Offers(region).Select(c=>c.Name).ToArray();
     public OrderQuote? Quote(decimal net,string region)
     {
         if(!Regions.ContainsKey(region) || net<0) return null;

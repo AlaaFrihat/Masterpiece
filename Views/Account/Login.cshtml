@@ -1,7 +1,13 @@
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
 @{
     Layout = null;
     ViewData["Title"] = "Login - Agrismart";
+    // The admin password is never in the code. It comes from user secrets (Demo:AdminPassword),
+    // and only for a page opened on this computer while developing.
+    var onThisComputer = Context.Connection.RemoteIpAddress is { } ip && System.Net.IPAddress.IsLoopback(ip)
+        && Context.Request.Host.Host is "localhost" or "127.0.0.1" or "[::1]";
+    var demoAdminPassword = Env.IsDevelopment() && onThisComputer ? Config["Demo:AdminPassword"] ?? "" : "";
 }
 <!doctype html>
 <html lang="en">
@@ -228,7 +234,7 @@
         window.AGRISMART_DEMO_ACCOUNTS = [
           ["demo@agrismart.com", "Demo123!"],
           ["trader@agrismart.com", "Trader123!"],
-          ["admin@agrismart.com", ""],
+          ["admin@agrismart.com", @Json.Serialize(demoAdminPassword)],
         ];
       </script>
     }

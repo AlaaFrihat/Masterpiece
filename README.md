@@ -49,6 +49,12 @@ The database `AgrismartDB` and its sample data are created automatically on firs
   dotnet user-secrets set "PayPal:ClientSecret" "..."
   ```
 
+- **Demo sign-in for the admin:** the "Use demo account" button fills in the admin password only if you save it on your computer:
+
+  ```powershell
+  dotnet user-secrets set "Demo:AdminPassword" "your admin password"
+  ```
+
 - **AI assistant:** install [Ollama](https://ollama.com), pull the model named in `appsettings.json` (`Ollama:Model`) and keep it running on port `11434`.
 
 ## 📂 Project structure

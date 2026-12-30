@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const add = (tone, icon, title, sub, href, action) => items.push({ tone, icon, title, sub, href, action });
     if (data.pendingNurseries)
       add("amber", "⏳", t(`New nursery applications: ${data.pendingNurseries}`, `طلبات مشاتل جديدة: ${data.pendingNurseries}`),
-        t("Waiting for your approval", "بانتظار موافقتك"), "/Admin/Settings", t("Review", "راجع"));
+        t("Waiting for your approval", "بانتظار موافقتك"), "/Admin/Nurseries", t("Review", "راجع"));
     if (open.failed)
       add("red", "!", t(`Failed deliveries: ${open.failed}`, `توصيلات متعذّرة: ${open.failed}`),
         t("Send again or return", "أعد الإرسال أو سجّل الإرجاع"), "/Admin/Live", t("Open orders", "افتح الطلبات"));
