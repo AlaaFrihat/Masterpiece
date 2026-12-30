@@ -1,77 +1,94 @@
 /* ─── Shop Page Script ─────────────────────────────────── */
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   // Initialize Lucide icons
   if (window.lucide) {
     window.lucide.createIcons();
   }
 
-  // Prepend merchant listed products if available
-  const merchantProducts = (() => {
-    try {
-      const list = JSON.parse(
-        localStorage.getItem("agrismartMerchantProducts") || "[]",
-      );
-      let changed = false;
-      list.forEach((p) => {
-        if (p.id === "merch_4" && (p.image?.includes("photo-1592417817098") || !p.image)) {
-          p.image = "https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=500&auto=format&fit=crop&q=80";
-          changed = true;
-        }
-      });
-      if (changed) {
-        try { localStorage.setItem("agrismartMerchantProducts", JSON.stringify(list)); } catch (_) {}
-      }
-      return list;
-    } catch {
-      return [];
-    }
-  })();
-
   const grid = document.querySelector(".product-grid");
-  if (grid && merchantProducts.length) {
-    merchantProducts.forEach((mp, i) => {
-      const card = document.createElement("div");
-      card.className = "shop-card is-merchant-product";
-      card.style.cursor = "pointer";
-      card.setAttribute(
-        "onclick",
-        `window.location.href = '/Shop/Details?id=${encodeURIComponent(mp.id)}&name=${encodeURIComponent(mp.name)}'`,
-      );
-      card.dataset.categories = mp.category || "indoor";
-      card.dataset.price = String(mp.price);
-      card.dataset.rating = "4.9";
-      card.dataset.potSize = "medium";
-      card.dataset.availability = mp.status || "in-stock";
-      card.dataset.originalOrder = String(-10 - i);
-      const imgSrc = (mp.id === "merch_4" && mp.image?.includes("photo-1592417817098"))
-        ? "https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=500&auto=format&fit=crop&q=80"
-        : (mp.image || "https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=500&auto=format&fit=crop&q=80");
-      card.innerHTML = `
-        <div class="shop-card__img-wrap">
-          <a href="store.html" onclick="event.stopPropagation()" class="shop-card__tag" style="background:#10b951;color:#fff;text-decoration:none;z-index:2;" title="View Nursery Storefront">🏪 Al-Rawabi Nursery</a>
-          <button class="shop-card__wish"><i data-lucide="heart"></i></button>
-          <img class="shop-card__img" alt="${mp.name}" src="${imgSrc}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=500&auto=format&fit=crop&q=80';" />
-        </div>
-        <div class="shop-card__header">
-          <h4 class="shop-card__name">${mp.name}</h4>
-          <small style="color:#627468;font-size:14px;display:block;">${mp.botanical || "Certified Nursery Specimen"}</small>
-        </div>
-        <div class="shop-card__meta">
-          <i class="shop-card__star" data-lucide="star"></i>
-          <span class="shop-card__rating">4.9</span><span>(24)</span><span>·</span><span>${mp.sold || 12} sold</span>
-        </div>
-        <div class="shop-card__footer">
-          <span class="shop-card__price">$${Number(mp.price).toFixed(2)}</span>
-        </div>
-      `;
-      grid.prepend(card);
-    });
-    if (window.lucide) window.lucide.createIcons();
+  const selected = new URLSearchParams(location.search).getAll("category").filter(Boolean);
+  const unavailable = message=>{
+    alertBox.textContent=message+" ";
+    const back=document.createElement("a");
+    back.href="/Shop"; back.textContent="Back to shop · العودة للمتجر";alertBox.append(back);
+    grid.replaceChildren();
+    document.getElementById("shopResultCount").textContent="0";
+    document.querySelector(".pagination").hidden=true;
+  };
+  const group = document.querySelector(".category-filter")?.closest(".filter-group__list");
+  const dbCards = new Map();
+  const originalCards = [...grid.querySelectorAll(".shop-card")];
+  const cardName = card => decodeURIComponent((card.getAttribute("onclick") || "").match(/[?&]name=([^'&]+)/)?.[1] || "");
+  const alertBox = document.createElement("p");
+  alertBox.setAttribute("role","status");
+  grid.before(alertBox);
+  try {
+    const [categories, products] = await Promise.all([
+      window.activeCategories,
+      fetch("/api/database/products").then(r => { if (!r.ok) throw Error(); return r.json(); })
+    ]);
+    if(selected.some(slug=>!categories.some(c=>c.slug===slug))){
+      unavailable(document.documentElement.lang==="ar"?"التصنيف غير متاح":"This category is unavailable.");
+      return;
+    }
+    if(selected.length) document.querySelectorAll(".availability-filter").forEach(input=>input.checked=false);
+    for (const c of categories) {
+      const label = document.createElement("label");
+      label.className = "filter-label";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.className = "filter-checkbox category-filter";
+      box.value = "cat-" + c.id;
+      box.dataset.slug=c.slug;box.checked=selected.includes(c.slug);
+      const span = document.createElement("span");
+      const translate = () => span.textContent = document.documentElement.lang === "ar" && c.nameAr ? c.nameAr : c.name;
+      translate();
+      document.addEventListener("agrismart:languagechange", translate);
+      label.append(box,span);
+      group.append(label);
+    }
+    for (const p of products) {
+      let card = originalCards.find(el => !dbCards.has(el) && cardName(el).toLowerCase() === p.name.toLowerCase());
+      if(!card){
+        card = document.createElement("div");
+        card.className = "shop-card is-merchant-product";
+        card.style.cursor = "pointer";
+        card.innerHTML = '<div class="shop-card__img-wrap"><span class="shop-card__tag"></span><button class="shop-card__wish"><i data-lucide="heart"></i></button><img class="shop-card__img"></div><div class="shop-card__header"><h4 class="shop-card__name"></h4><small></small></div><div class="shop-card__footer"><span class="shop-card__price"></span></div>';
+        card.querySelector(".shop-card__tag").textContent = p.store;
+        card.querySelector(".shop-card__name").textContent = p.name;
+        card.querySelector("small").textContent = p.botanicalName || p.category;
+        const image = card.querySelector("img");
+        image.alt = p.name;
+        image.src = p.image || "/assets/hero-plants.jpg";
+        card.onclick = () => location.href = "/Shop/Details?id=db_" + p.id + "&name=" + encodeURIComponent(p.name);
+        grid.append(card);
+      }
+      card.querySelector(".shop-card__price").textContent = "$" + p.price.toFixed(2);
+      const seller=document.createElement("small");
+      seller.textContent=p.store;
+      seller.style.cssText="display:block;margin:5px 0;font-weight:600;color:var(--ag-primary-text)";
+      card.querySelector(".shop-card__header").append(seller);
+      card.dataset.source=p.warehouse?"warehouse":"nursery";
+      dbCards.set(card,p);
+    }
+    // These templates represent seeded products. A hidden or retired row must not
+    // reappear as an unrelated static card when the live catalog loads.
+    for (const card of originalCards)
+      if (!dbCards.has(card)) card.remove();
+    const highest = Math.ceil(products.reduce((limit,p) => Math.max(limit,p.price),75));
+    const max = document.getElementById("shopMaxPrice");
+    document.getElementById("shopMinPrice").max = max.max = String(highest);
+    max.value = max.max;
+    window.lucide?.createIcons();
+  } catch {
+    unavailable(document.documentElement.lang==="ar"?"تعذّر تحميل المتجر":"Unable to load live categories and products.");
+    return;
   }
 
   // Hook up wishlist buttons for cards
   const cards = document.querySelectorAll(".shop-card");
+  const scores=await fetch("/api/reviews/summary").then(r=>r.ok?r.json():null).catch(()=>null);
   const roomCategories = [
     ["workspace"],
     ["bedroom", "bathroom"],
@@ -114,7 +131,9 @@ document.addEventListener("DOMContentLoaded", () => {
       ? parseFloat(priceEl.textContent.replace("$", ""))
       : NaN;
     const image = imgEl ? imgEl.src : "";
-    const id = "shop_" + index;
+    const product = dbCards.get(card);
+    const id = product ? "db_" + product.id : "shop_" + index;
+
 
     const tagText =
       card.querySelector(".shop-card__tag")?.textContent.trim().toLowerCase() ||
@@ -123,16 +142,23 @@ document.addEventListener("DOMContentLoaded", () => {
       tagText.includes("outdoor") || tagText.includes("خارج")
         ? "outdoor"
         : "indoor";
-    card.dataset.categories = [
-      ...new Set([primaryCategory, ...(roomCategories[index] || [])]),
-    ].join(" ");
+    const templateIndex = originalCards.indexOf(card);
+    const tags = templateIndex < 0 ? [] : [primaryCategory, ...(roomCategories[templateIndex] || [])];
+    if (product) tags.push("cat-" + product.categoryId);
+    card.dataset.categories = [...new Set(tags)].join(" ");
     card.dataset.price = String(price);
-    card.dataset.rating =
-      card.querySelector(".shop-card__rating")?.textContent.trim() || "0";
-    card.dataset.potSize = potSizes[index] || "medium";
-    card.dataset.availability = outOfStock.has(englishName(card) || nameEl?.textContent.trim())
-      ? "out-of-stock"
-      : "in-stock";
+    const marks=scores?.filter(r=>product?r.productId===product.id:r.productId==null&&r.label===cardName(card))||[];
+    const count=marks.reduce((a,r)=>a+r.count,0),score=count?marks.reduce((a,r)=>a+r.total,0)/count:0;
+    card.dataset.rating=score;
+    const meta=card.querySelector(".shop-card__meta")||document.createElement("div");
+    meta.className="shop-card__meta";
+    if(!meta.parentNode)card.querySelector(".shop-card__footer").before(meta);
+    const showScore=()=>meta.textContent=!scores?"—":count?"★ "+score.toFixed(1)+" ("+count+")":document.documentElement.lang==="ar"?"لا توجد تقييمات بعد":"No reviews yet";
+    showScore();document.addEventListener("agrismart:languagechange",showScore);
+    card.dataset.potSize = potSizes[templateIndex] || "medium";
+
+    card.dataset.availability = (product ? product.stock <= 0 : outOfStock.has(englishName(card) || nameEl?.textContent.trim()))
+      ? "out-of-stock" : "in-stock";
     card.dataset.originalOrder = String(index);
     if (card.dataset.availability === "out-of-stock") {
       const badge = document.createElement("span");
@@ -161,7 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const currentPrice =
             parseFloat(card.dataset.price || priceEl.textContent.replace("$", "")) ||
             price;
-          addToCart(id, nameEl.textContent.trim(), currentPrice, image);
+          addToCart(id, nameEl.textContent.trim(), currentPrice, image,1,product?.category,product);
         }
       });
       card.appendChild(addButton);
@@ -171,7 +197,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const name = nameEl.textContent;
       const price = parseFloat(priceEl.textContent.replace("$", ""));
       const img = imgEl.src;
-      const id = "shop_card_" + index; // Generate ID for hardcoded card
+      const id = product ? "db_" + product.id : "shop_card_" + index;
 
       wishBtn.addEventListener("click", (e) => {
         e.stopPropagation(); // Prevent card click (navigation)
@@ -393,6 +419,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const wantLight = picked(matchLight);
     const wantEasy = picked(matchTime) === "little";
     const wantSafe = matchPets.checked;
+    const url=new URL(location.href);
+    url.searchParams.delete("category");
+    url.searchParams.delete("room");
+    categoryFilters.filter(input=>input.checked&&!input.dataset.slug).forEach(input=>url.searchParams.append("room",input.value));
+    categoryFilters.filter(input=>input.checked&&input.dataset.slug).forEach(input=>url.searchParams.append("category",input.dataset.slug));
+    for(const [key,value] of [["light",wantLight==="any"?null:wantLight],["easy",wantEasy?"1":null],["pets",wantSafe?"1":null]]){
+      if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
+    }
+    if(url.href!==location.href)history.replaceState(history.state,"",url);
     const matching = wantLight !== "any" || wantEasy || wantSafe;
     let visibleCount = 0;
 
@@ -608,6 +643,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // /Shop?light=low|medium|bright, /Shop?pets=safe, /Shop?easy=1. Anything else is ignored.
   (function presetMatchFromLink() {
     const params = new URLSearchParams(window.location.search);
+    categoryFilters.filter(i=>!i.dataset.slug).forEach(i=>i.checked=params.getAll("room").includes(i.value));
     const light = matchLight.find((input) => input.value === params.get("light"));
     if (light) light.checked = true;
     if (params.get("easy") === "1") {
@@ -615,12 +651,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (little) little.checked = true;
     }
     if (["safe", "1"].includes(params.get("pets"))) matchPets.checked = true;
-    // The page opens with "Indoor" ticked. A shortcut should show every plant that fits, so untick it.
-    if (light || params.get("easy") === "1" || matchPets.checked) {
-      categoryFilters.forEach((input) => {
-        input.checked = false;
-      });
-    }
+
   })();
 
   updateShopResults();

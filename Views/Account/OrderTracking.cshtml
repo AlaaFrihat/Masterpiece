@@ -230,22 +230,22 @@
             <div class="review-stars-group">
               <label class="review-label">Your Overall Rating*</label>
               <div class="review-stars" id="reviewStars" role="radiogroup" aria-label="Order rating">
-                <button type="button" class="star-btn is-active" data-star="1" aria-label="1 star">★</button>
-                <button type="button" class="star-btn is-active" data-star="2" aria-label="2 stars">★</button>
-                <button type="button" class="star-btn is-active" data-star="3" aria-label="3 stars">★</button>
-                <button type="button" class="star-btn is-active" data-star="4" aria-label="4 stars">★</button>
-                <button type="button" class="star-btn is-active" data-star="5" aria-label="5 stars">★</button>
-                <span class="star-rating-text" id="starRatingText">5 Stars - Excellent</span>
+                <button type="button" class="star-btn" data-star="1" aria-label="1 star">★</button>
+                <button type="button" class="star-btn" data-star="2" aria-label="2 stars">★</button>
+                <button type="button" class="star-btn" data-star="3" aria-label="3 stars">★</button>
+                <button type="button" class="star-btn" data-star="4" aria-label="4 stars">★</button>
+                <button type="button" class="star-btn" data-star="5" aria-label="5 stars">★</button>
+                <span class="star-rating-text" id="starRatingText">Select rating</span>
               </div>
-              <input type="hidden" id="selectedStarRating" value="5" />
+              <input type="hidden" id="selectedStarRating" value="0" />
             </div>
 
             <div class="review-tags-group">
               <label class="review-label">What went well?</label>
               <div class="review-tags" id="reviewTags">
-                <button type="button" class="review-tag is-selected" data-tag="Healthy Plant">🌿 Healthy Plant</button>
-                <button type="button" class="review-tag is-selected" data-tag="Great Packaging">📦 Great Packaging</button>
-                <button type="button" class="review-tag is-selected" data-tag="Fast Delivery">⚡ Fast Delivery</button>
+                <button type="button" class="review-tag" data-tag="Healthy Plant">🌿 Healthy Plant</button>
+                <button type="button" class="review-tag" data-tag="Great Packaging">📦 Great Packaging</button>
+                <button type="button" class="review-tag" data-tag="Fast Delivery">⚡ Fast Delivery</button>
                 <button type="button" class="review-tag" data-tag="True to Photos">🌱 True to Photos</button>
                 <button type="button" class="review-tag" data-tag="Excellent Support">💬 Excellent Support</button>
               </div>
@@ -364,7 +364,7 @@
         <div class="footer__bottom">
           <span>&copy; 2026 Agrismart. All rights reserved.</span>
           <div class="footer__bottom-links">
-            <a href="#">Privacy Policy</a><a href="#">Terms of Service</a>
+            <a href="/Home/Privacy" data-ar="الخصوصية">Privacy Policy</a>
           </div>
         </div>
       </div>
@@ -413,5 +413,6 @@
     <script src="~/js/header.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
     <script src="~/js/order-tracking.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
     <script src="~/js/app-promo.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
-  </body>
+  <script src="~/js/rating-form.js" asp-append-version="true"></script>
+</body>
 </html>

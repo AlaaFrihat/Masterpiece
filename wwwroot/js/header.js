@@ -1,3 +1,6 @@
+window.activeCategories = fetch("/api/categories")
+  .then(r => { if (!r.ok) throw Error("Categories unavailable"); return r.json(); });
+window.activeCategories.catch(() => console.warn("Categories unavailable"));
 document.addEventListener("DOMContentLoaded", () => {
   const isMerchantNav = (list) => {
     const path = location.pathname.toLowerCase();
@@ -24,6 +27,28 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const isPortalNav = (list) => isMerchantNav(list) || isAdminNav(list);
+  window.activeCategories.then(categories => {
+    const featured = document.getElementById("featuredCategories");
+    const lists = [...document.querySelectorAll(".site-nav__links, .nav__links")].filter(list => !isPortalNav(list));
+    const renderLink = (category, parent) => {
+      const link = document.createElement("a");
+      link.href = "/categories/" + encodeURIComponent(category.slug);
+      const translate = () => link.textContent = document.documentElement.lang === "ar" && category.nameAr ? category.nameAr : category.name;
+      translate();
+      document.addEventListener("agrismart:languagechange", translate);
+      if (parent === featured) link.className = "ag-btn ag-btn--ghost";
+      parent.append(link);
+    };
+    for (const c of categories) {
+      if (!c.inTopNav) {
+        if (featured) renderLink(c,featured);
+      } else for (const list of lists) {
+        const item = document.createElement("li");
+        renderLink(c,item);
+        list.append(item);
+      }
+    }
+  }).catch(() => {});
 
   // Clean up AI Assistant and Nearby Stores links from merchant and admin navigation
   document.querySelectorAll(".site-nav__links, .nav__links").forEach((list) => {
@@ -409,4 +434,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const script = document.createElement("script");
   script.src = "/js/ai-launcher.js";
   document.head.appendChild(script);
+})();
+
+;(()=>{
+  if(document.querySelector("[data-admin-page]"))return;
+  window.agriProfile=fetch("/api/operations/public",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  window.agriProfile.then(p=>{
+    if(!p)return;
+    for(const img of document.querySelectorAll(".logo-img,.footer-logo-img,.nav__logo img,.fx-logo img")){
+      img.src=p.logo;img.alt=p.name;img.title=p.name;img.closest("a")?.setAttribute("aria-label",p.name);
+    }
+    for(const link of document.querySelectorAll('a[href^="mailto:"],a[href^="tel:"],a[href^="https://wa.me/"]')){
+      const mail=link.protocol==="mailto:",wa=link.hostname==="wa.me";
+      const value=mail?p.email:p.phone;
+      if(!value){link.hidden=true;continue;}
+      const number=p.phone.replace(/[^0-9+]/g,"");
+      link.href=mail?"mailto:"+p.email:wa?"https://wa.me/"+number.replace("+",""):"tel:"+number;
+      if(!wa)(link.querySelector(mail?"small":"[dir=ltr]")||link).textContent=value;
+    }
+  });
 })();

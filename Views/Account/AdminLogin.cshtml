@@ -92,7 +92,7 @@
         <img src="~/assets/logo.svg" alt="Agrismart" /><span class="admin-eyebrow"
           >AGRISMART ADMIN CONSOLE</span
         >
-        <h1>Grow the business<br /><em>behind every garden.</em></h1>
+        <h1><span data-ar="نمِّ أعمالك">Grow the business</span><br /><em data-ar="مع كل حديقة.">behind every garden.</em></h1>
         <p>Operations, inventory and customer care in one calm workspace.</p>
         <div class="admin-orb" aria-hidden="true">✿</div>
       </section>
@@ -124,14 +124,6 @@
             Sign in to dashboard <span>→</span>
           </button>
         </form>
-        @* Demo credentials are shown only while developing, never in a published site. *@
-        @if (Env.IsDevelopment())
-        {
-          <p class="admin-demo-note">
-            Demo access: <strong>admin@agrismart.com</strong> ·
-            <strong>Admin123!</strong>
-          </p>
-        }
       </section>
     </main>
     <script src="~/js/theme.js"></script>

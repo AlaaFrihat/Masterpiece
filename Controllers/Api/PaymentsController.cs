@@ -1,3 +1,5 @@
+using AgrismartMVC.Data;
+using AgrismartMVC.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,12 +13,14 @@ namespace AgrismartMVC.Controllers.Api;
 [Route("api/payments")]
 public class PaymentsController : ControllerBase
 {
+    private readonly AgrismartDbContext _db;
     private readonly StripePaymentService _stripe;
     private readonly PayPalPaymentService _paypal;
     private readonly ILogger<PaymentsController> _logger;
 
-    public PaymentsController(StripePaymentService stripe, PayPalPaymentService paypal, ILogger<PaymentsController> logger)
+    public PaymentsController(AgrismartDbContext db, StripePaymentService stripe, PayPalPaymentService paypal, ILogger<PaymentsController> logger)
     {
+        _db=db;
         _stripe = stripe;
         _paypal = paypal;
         _logger = logger;
@@ -33,20 +37,24 @@ public class PaymentsController : ControllerBase
     /// <summary>Tells the checkout page which real payment methods are switched on.</summary>
     [HttpGet("config")]
     [AllowAnonymous]
-    public IActionResult GetConfig() => Ok(new { stripe = _stripe.IsConfigured, paypal = _paypal.IsConfigured });
+    public async Task<IActionResult> GetConfig()
+    {
+        var policy=await Operations.Read(_db);
+        return Ok(new {stripe=policy.Card && _stripe.IsConfigured,paypal=policy.PayPal && _paypal.IsConfigured,policy.Cod});
+    }
 
     /// <summary>Creates the Stripe Checkout session for an order that is waiting for payment.</summary>
     [HttpPost("stripe/checkout")]
     [Authorize]
     public async Task<IActionResult> CreateStripeCheckout([FromBody] OrderRef request)
     {
-        if (!_stripe.IsConfigured)
+        if (!_stripe.IsConfigured || !(await Operations.Read(_db)).Card)
             return StatusCode(503, new { success = false, message = "Card payments are not set up yet." });
 
         var order = await _stripe.LoadOrderAsync(request?.OrderNumber?.Trim() ?? "");
         if (order == null || order.UserId != CurrentUserId)
             return NotFound(new { success = false, message = "Order not found." });
-        if (order.OrderStatus != StripePaymentService.PendingStatus)
+        if (order.CheckoutMethod is not (null or "CARD") || order.PaymentDeadline<DateTime.UtcNow.AddMinutes(30) || order.OrderStatus != StripePaymentService.PendingStatus)
             return Conflict(new { success = false, message = "This order is not waiting for payment." });
 
         try
@@ -89,13 +97,13 @@ public class PaymentsController : ControllerBase
     [Authorize]
     public async Task<IActionResult> CreatePayPalCheckout([FromBody] OrderRef request)
     {
-        if (!_paypal.IsConfigured)
+        if (!_paypal.IsConfigured || !(await Operations.Read(_db)).PayPal)
             return StatusCode(503, new { success = false, message = "PayPal is not set up yet." });
 
         var order = await _stripe.LoadOrderAsync(request?.OrderNumber?.Trim() ?? "");
         if (order == null || order.UserId != CurrentUserId)
             return NotFound(new { success = false, message = "Order not found." });
-        if (order.OrderStatus != StripePaymentService.PendingStatus)
+        if (order.CheckoutMethod is not (null or "PAYPAL") || order.PaymentDeadline<DateTime.UtcNow || order.OrderStatus != StripePaymentService.PendingStatus)
             return Conflict(new { success = false, message = "This order is not waiting for payment." });
 
         try

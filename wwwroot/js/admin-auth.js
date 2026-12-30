@@ -1,20 +1,10 @@
 (() => {
   const SESSION_KEY = "agrismartAdminSession";
   const LANG_KEY = "agrismartAdminLang";
-  const DEFAULT_ADMINS = [
-    {
-      name: "Sarah Alaa",
-      email: "admin@agrismart.com",
-      role: "admin",
-      title: "Operations Lead",
-    },
-    {
-      name: "Alaa Frihat",
-      email: "alaafrihat52@gmail.com",
-      role: "admin",
-      title: "Botanical Operations Director",
-    },
-  ];
+  const identity=JSON.parse(document.body?.dataset.identity || "null");
+  if(identity?.role==="admin")localStorage.setItem(SESSION_KEY,JSON.stringify(identity));
+  else localStorage.removeItem(SESSION_KEY);
+  let signingOut=false;
 
   const read = (key) => {
     try {
@@ -25,11 +15,17 @@
   };
   const isAdminFolder = location.pathname.includes("/admin/") || location.pathname.endsWith("/admin");
   const isAdminPage = document.body?.dataset.adminPage === "true";
-  const session = () => read(SESSION_KEY);
-  const logout = (e) => {
-    if (e && e.preventDefault) e.preventDefault();
-    if (location.protocol !== "file:") {
-      fetch("/api/database/logout", { method: "POST", keepalive: true }).catch(() => {});
+  const session = () => identity?.role==="admin"?identity:null;
+  const logout = async e => {
+    e?.preventDefault();
+    if(signingOut)return;
+    signingOut=true;
+    try{
+      if(!(await fetch("/api/database/logout",{method:"POST"})).ok)throw Error();
+    }catch{
+      signingOut=false;
+      alert(document.documentElement.lang==="ar"?"تعذّر تسجيل الخروج":"Sign out failed");
+      return;
     }
     try {
       localStorage.removeItem(SESSION_KEY);
@@ -156,20 +152,18 @@
             if (data && data.success && data.user) {
               match = data.user;
             }
+          } else if (error) {
+            const ar = document.documentElement.lang === "ar";
+            const minutes = Math.max(1, Math.ceil(Number(response.headers.get("Retry-After")) / 60) || 1);
+            error.textContent = response.status === 429
+              ? (ar ? `محاولات كثيرة. حاول مرة أخرى بعد ${minutes} دقيقة.` : `Too many attempts. Try again in ${minutes} min.`)
+              : (ar ? "البريد أو كلمة المرور غير صحيحة." : "That admin email or password is not correct.");
           }
         } catch {
           // Network error or offline
         }
 
-        // 2. Offline / local file:/// preview fallback
-        if (!match && window.location.protocol === "file:") {
-          const fallback = DEFAULT_ADMINS.find(
-            (admin) => admin.email.toLowerCase() === email && admin.role === "admin"
-          );
-          if (fallback && password === "Admin123!") {
-            match = fallback;
-          }
-        }
+
 
         if (!match) {
           if (error) error.hidden = false;
@@ -185,7 +179,8 @@
             title: match.title || "Operations Lead",
           }),
         );
-        location.href = isAdminFolder ? "dashboard.html" : "admin-dashboard.html";
+        const back=new URLSearchParams(location.search).get("returnTo");
+        location.href=back && /^\/admin\//i.test(back)?back:"/Admin/Dashboard";
       });
     }
 
@@ -409,7 +404,7 @@
           <div class="dropdown-header">
             <div class="dropdown-header-title">
               <strong data-i18n="Notifications">Notifications</strong>
-              <span class="notif-count-pill" id="notifUnreadBadge" data-i18n="3 Unread">3 Unread</span>
+              <span class="notif-count-pill" id="notifUnreadBadge" >—</span>
             </div>
             <button type="button" class="dropdown-action-btn" id="markAllReadBtn" data-i18n="Mark all as read">Mark all as read</button>
           </div>
@@ -419,45 +414,9 @@
             <button type="button" data-filter="stock" aria-pressed="false" data-en="Stock" data-ar="مخزون">Stock</button>
             <button type="button" data-filter="review" aria-pressed="false" data-en="Reviews" data-ar="تقييمات">Reviews</button>
           </div>
-          <div class="dropdown-list" id="notificationsList">
-            <div class="dropdown-item unread" data-kind="order" data-notif-link="admin-dashboard-live.html">
-              <div class="dropdown-item-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></div>
-              <div class="dropdown-item-content">
-                <strong data-i18n="New Order #AG-9482 awaiting moss hydration">New Order #AG-9482 awaiting moss hydration</strong>
-                <p data-i18n="Customer: Razan Haddad · 2x Monstera Albo · $84.00">Customer: Razan Haddad · 2x Monstera Albo · $84.00</p>
-                <span class="notif-foot"><span class="dropdown-item-time" data-i18n="4m ago">4m ago</span><span class="notif-action" data-en="View order" data-ar="عرض الطلب">View order</span></span>
-              </div>
-              <div class="unread-dot"></div>
-            </div>
-            <div class="dropdown-item unread" data-kind="stock" data-notif-link="admin-inventory.html">
-              <div class="dropdown-item-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4M12 17h.01"/></svg></div>
-              <div class="dropdown-item-content">
-                <strong data-i18n="Critical Stock Alert: Variegated Monstera">Critical Stock Alert: Variegated Monstera</strong>
-                <p data-i18n="Only 2 pots left in Bay 3 · Urgent greenhouse repotting">Only 2 pots left in Bay 3 · Urgent greenhouse repotting</p>
-                <span class="notif-foot"><span class="dropdown-item-time" data-i18n="18m ago">18m ago</span><span class="notif-action" data-en="Restock" data-ar="تزويد المخزون">Restock</span></span>
-              </div>
-              <div class="unread-dot"></div>
-            </div>
-            <div class="dropdown-item unread" data-kind="review" data-notif-link="admin-customers.html">
-              <div class="dropdown-item-icon gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg></div>
-              <div class="dropdown-item-content">
-                <strong data-i18n="New 5-Star Botanical Review">New 5-Star Botanical Review</strong>
-                <p data-i18n="Kristin Watson: Pristine moss packaging, fast delivery">Kristin Watson: Pristine moss packaging, fast delivery</p>
-                <span class="notif-foot"><span class="dropdown-item-time" data-i18n="42m ago">42m ago</span><span class="notif-action" data-en="View review" data-ar="عرض التقييم">View review</span></span>
-              </div>
-              <div class="unread-dot"></div>
-            </div>
-            <div class="dropdown-item" data-kind="order" data-notif-link="admin-dashboard-live.html">
-              <div class="dropdown-item-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div>
-              <div class="dropdown-item-content">
-                <strong data-i18n="Climate Fleet Van 4 Dispatched">Climate Fleet Van 4 Dispatched</strong>
-                <p data-i18n="14 parcels departed for Amman West route (21.8°C / 64% RH)">14 parcels departed for Amman West route (21.8°C / 64% RH)</p>
-                <span class="notif-foot"><span class="dropdown-item-time" data-i18n="1h ago">1h ago</span><span class="notif-action" data-en="View shipment" data-ar="تتبّع الشحنة">View shipment</span></span>
-              </div>
-            </div>
-          </div>
+          <div class="dropdown-list" id="notificationsList"></div>
           <div class="dropdown-footer">
-            <a href="admin-dashboard-live.html" data-i18n="View all orders &amp; dispatches →">View all orders &amp; dispatches →</a>
+            <a href="/Admin/Live" data-i18n="View all orders &amp; dispatches →">View all orders &amp; dispatches →</a>
           </div>
         `;
         topActions.appendChild(notifDropdown);
@@ -503,7 +462,7 @@
               <span class="menu-item-icon">⚙️</span>
               <span data-i18n="Settings &amp; Operations">Settings &amp; Operations</span>
             </a>
-            <a href="admin-dashboard-live.html" class="profile-menu-item">
+            <a href="/Admin/Live" class="profile-menu-item">
               <span class="menu-item-icon">▣</span>
               <span data-i18n="Orders &amp; Fulfillment">Orders &amp; Fulfillment</span>
             </a>
@@ -534,12 +493,44 @@
         topActions.appendChild(profileDropdown);
       }
 
+      const refreshNotices=async()=>{
+        const root=notifDropdown.querySelector("#notificationsList");
+        if(!root)return;
+        const ar=document.documentElement.lang==="ar";
+        const badge=notifDropdown.querySelector("#notifUnreadBadge");
+        try{
+          const [orders,stock,reviews,settings]=await Promise.all(["orderdesk/admin","categories/inventory","reviews/manage","operations/alerts"].map(async path=>{
+            const res=await fetch("/api/"+path,{cache:"no-store"});if(!res.ok)throw Error();return res.json();
+          }));
+          const notes=[];
+          if(settings.pending)notes.push(["order",(ar?"طلبات مشاتل جديدة ":"Nursery applications ")+settings.pending,"/Admin/Nurseries"]);
+          if(settings.notifyOrders) for(const o of orders.filter(o=>!["CANCELLED","REFUNDED","PENDING_PAYMENT"].includes(o.orderStatus))){
+            for(const p of o.parts.filter(p=>["READY","FAILED"].includes(p.stage)||p.warehouse&&p.stage==="NEW"))
+              notes.push(["order",o.id+" · "+p.store+" · "+p.stage,"/Admin/Live"]);
+          }
+          if(settings.notifyStock) for(const p of stock.filter(p=>p.warehouse&&p.stock<=settings.lowStock&&p.status==="ACTIVE"))
+            notes.push(["stock",p.name+" · "+p.stock,"/Admin/Inventory"]);
+          for(const r of reviews.filter(r=>r.reported))
+            notes.push(["review","#"+r.id+" · "+r.label,"/Admin/Customers"]);
+          root.replaceChildren();
+          for(const [kind,text,url] of notes){
+            const el=document.createElement("a");el.className="dropdown-item unread";
+            el.href=url;el.dataset.kind=kind;el.textContent=text;root.append(el);
+          }
+          if(!notes.length)root.textContent=ar?"لا توجد تنبيهات":"No alerts";
+          if(badge)badge.textContent=notes.length;
+          const selected=notifDropdown.querySelector(".notif-filters .is-active")?.dataset.filter;
+          if(selected && selected!=="all")root.querySelectorAll(".dropdown-item").forEach(el=>el.hidden=el.dataset.kind!==selected);
+        }catch{root.textContent=ar?"تعذّر تحميل التنبيهات":"Unable to load alerts";}
+      };
+
       // Toggle Notifications
       if (notifyBtn) {
         notifyBtn.setAttribute("title", "Notifications / الإشعارات");
         notifyBtn.addEventListener("click", (e) => {
           e.stopPropagation();
           const isOpen = notifDropdown.classList.contains("show");
+          if(!isOpen)refreshNotices();
           profileDropdown.classList.remove("show");
           notifDropdown.classList.toggle("show", !isOpen);
           notifyBtn.setAttribute("aria-expanded", String(!isOpen));

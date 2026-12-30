@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="~/css/agrismart-admin-shell.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-admin-skin.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-icons.css" asp-append-version="true" />
+    <script src="~/js/reviews.js" asp-append-version="true"></script>
   </head>
   <body class="ag-admin admin-page nurseries-page" data-admin-page="true">
     <!-- SVG Sprite from index.html -->
@@ -100,6 +101,7 @@
       @await Html.PartialAsync("_AdminTopbar")
 
       <main class="admin-content nurseries-content">
+
         <!-- Heading -->
         <section class="nurseries-heading">
           <div>
@@ -233,7 +235,7 @@
               <span id="pendingSummaryText">5 applications pending formal review</span>
             </div>
           </div>
-
+              <div id="pendingApplications"></div>
           <div id="pendingGrid" class="applications-grid">
             <!-- Dynamically populated via js/admin-nurseries.js -->
           </div>
@@ -250,6 +252,7 @@
               ⚙ Partner Dispatch Settings
             </button>
           </div>
+              <div id="approvedApplications"></div>
 
           <div class="nursery-table-wrap">
             <table class="nursery-table">
@@ -282,6 +285,7 @@
             </div>
           </div>
 
+              <div id="rejectedApplications"></div>
           <div class="nursery-table-wrap">
             <table class="nursery-table">
               <thead>

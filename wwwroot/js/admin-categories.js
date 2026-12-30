@@ -26,88 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const ROOMS_KEY = "agrismart_rooms";
   const CAMPAIGNS_KEY = "agrismart_campaigns";
 
-  const defaultCategories = [
-    {
-      id: "cat_1",
-      name: "Ornamental Foliage Plants",
-      division: "Primary Botanical Division",
-      slug: "/categories/ornamental-foliage",
-      skus: "118 SKUs",
-      topItem: "Fiddle Leaf Fig ($28.99)",
-      gmv: "$34,890",
-      visibility: "Active & Featured",
-    },
-    {
-      id: "cat_2",
-      name: "Succulent Varieties",
-      division: "Low Maintenance & Arid",
-      slug: "/categories/succulents",
-      skus: "64 SKUs",
-      topItem: "Echeveria Elegans ($12.00)",
-      gmv: "$15,220",
-      visibility: "Active & Featured",
-    },
-    {
-      id: "cat_3",
-      name: "Tropical Flowering Plants",
-      division: "Exotic Blooms & Flora",
-      slug: "/categories/tropical-flowering",
-      skus: "47 SKUs",
-      topItem: "Phalaenopsis Orchid ($27.00)",
-      gmv: "$19,640",
-      visibility: "Active & Featured",
-    },
-    {
-      id: "cat_4",
-      name: "Cacti Collection",
-      division: "Desert & Xerophyte",
-      slug: "/categories/cacti-collection",
-      skus: "35 SKUs",
-      topItem: "Golden Barrel Cactus ($18.00)",
-      gmv: "$8,930",
-      visibility: "Active & Featured",
-    },
-    {
-      id: "cat_5",
-      name: "Indoor Air-Purifying Plants",
-      division: "NASA Clean Air",
-      slug: "/categories/air-purifying",
-      skus: "52 SKUs",
-      topItem: "Peace Lily Supreme ($18.50)",
-      gmv: "$23,400",
-      visibility: "Active & Featured",
-    },
-    {
-      id: "cat_6",
-      name: "Pots & Accessories",
-      division: "Ceramics, Baskets, Tools",
-      slug: "/pots-and-accessories",
-      skus: "94 SKUs",
-      topItem: "Handcrafted Terracotta ($10)",
-      gmv: "$14,180",
-      visibility: "Active in Top Nav",
-    },
-    {
-      id: "cat_7",
-      name: "Seeds & Propagation",
-      division: "Heirloom seeds, rooting kits",
-      slug: "/seeds",
-      skus: "68 SKUs",
-      topItem: "Wild Lavender Seed Pods",
-      gmv: "$7,890",
-      visibility: "Active in Top Nav",
-    },
-    {
-      id: "cat_8",
-      name: "Bonsai & Specialty Specimens",
-      division: "Artisanal Miniature Trees",
-      slug: "/categories/bonsai",
-      skus: "26 SKUs",
-      topItem: "Japanese Juniper Bonsai ($65.00)",
-      gmv: "$11,450",
-      visibility: "Active & Featured",
-    },
-  ];
+
 
   const defaultRooms = [
     {
@@ -226,7 +145,13 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem(key, JSON.stringify(list));
   };
 
-  let categories = getStoredList(CATEGORIES_KEY, defaultCategories);
+  let categories = [];
+  const money = value => "$" + Number(value).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+  const escapeHtml = value => {
+    const span = document.createElement("span");
+    span.textContent = value ?? "";
+    return span.innerHTML;
+  };
   let rooms = getStoredList(ROOMS_KEY, defaultRooms);
   let campaigns = getStoredList(CAMPAIGNS_KEY, defaultCampaigns);
 
@@ -242,7 +167,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const catCountEl = document.getElementById("metricCategoryCount");
     if (catCountEl) {
-      catCountEl.innerHTML = `${categories.length} <em>Active Taxonomy</em>`;
+      catCountEl.textContent = categories.filter(c => c.visibility !== "Hidden / Draft").length + " active";
+      document.getElementById("metricCategorySub").textContent = categories.reduce((sum,c) => sum+c.count,0) + " products";
+      document.getElementById("metricGmvShare").textContent = money(categories.reduce((sum,c) => sum+c.amount,0));
     }
 
     const activeCampaigns = campaigns.filter((c) => c.status === "Live").length;
@@ -258,7 +185,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const ITEMS_PER_PAGE = 5;
   let currentPage = 1;
   let currentSearchQuery = "";
-  let currentGmvScale = 1.0;
+
 
   const getFilteredCategories = () => {
     if (!currentSearchQuery) return categories;
@@ -268,12 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
-  const formatGmv = (originalGmv) => {
-    if (currentGmvScale === 1.0) return originalGmv;
-    const num = parseFloat(originalGmv.replace(/[^0-9.]/g, "")) || 10000;
-    const scaled = Math.round(num * currentGmvScale);
-    return "$" + scaled.toLocaleString();
-  };
+
 
   const renderCategoriesTable = () => {
     const root = document.getElementById("categoryRows");
@@ -306,12 +228,11 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="taxonomy-row" data-id="${c.id}">
           <span>
             <b class="category-thumb">♧</b>
-            <strong>${c.name}<small>${c.division || ""}</small></strong>
+            <strong>${escapeHtml(c.name)}<small>${escapeHtml(c.division)}</small></strong>
           </span>
-          <code>${c.slug}</code>
+          <a href="${encodeURI(c.slug)}">${escapeHtml(c.slug)}</a>
           <span>${c.skus}</span>
-          <span>● ${c.topItem}</span>
-          <strong class="gmv">${formatGmv(c.gmv)}</strong>
+          <span>${escapeHtml(c.topItem)}</span><strong class="gmv">${c.gmv}</strong>
           <em class="visibility">${c.visibility}</em>
           <span>
             <div class="cat-actions-wrap">
@@ -413,14 +334,25 @@ document.addEventListener("DOMContentLoaded", () => {
   const catNameInput = document.getElementById("catNameInput");
   const catDivisionInput = document.getElementById("catDivisionInput");
   const catSlugInput = document.getElementById("catSlugInput");
-  const catSkusInput = document.getElementById("catSkusInput");
-  const catGmvInput = document.getElementById("catGmvInput");
-  const catTopItemInput = document.getElementById("catTopItemInput");
+  const arabicName = document.getElementById("catNameAr");
   const catVisibilitySelect = document.getElementById("catVisibilitySelect");
   const catModalTitle = document.getElementById("catModalTitle");
+  const feedback = document.createElement("div");
+  feedback.setAttribute("role", "alert");
+  feedback.style.cssText = "margin-top:12px;font-size:14px;line-height:1.5;overflow-wrap:anywhere";
+  saveCategoryBtn.parentElement.before(feedback);
+  saveCategoryBtn.type = "button";
+  catSlugInput.placeholder = "Optional — generated from the category name";
+  const message = (en, ar) => getLang() === "ar" ? ar : en;
+  function showFeedback(text, error = false) {
+    feedback.style.color = error ? "var(--ag-danger, #c13434)" : "inherit";
+    feedback.textContent = text;
+    feedback.hidden = !text;
+  }
 
   const openCategoryModal = (catId = null) => {
     if (!categoryModal) return;
+    showFeedback("");
     if (catId) {
       const cat = categories.find((c) => c.id === catId);
       if (!cat) return;
@@ -428,9 +360,7 @@ document.addEventListener("DOMContentLoaded", () => {
       catNameInput.value = cat.name;
       catDivisionInput.value = cat.division || "";
       catSlugInput.value = cat.slug;
-      catSkusInput.value = cat.skus;
-      catGmvInput.value = cat.gmv;
-      catTopItemInput.value = cat.topItem;
+      if (arabicName) arabicName.value = cat.nameAr || "";
       catVisibilitySelect.value = cat.visibility;
       catModalTitle.textContent = "Edit Botanical Category";
       if (deleteCategoryBtn) deleteCategoryBtn.style.display = "inline-block";
@@ -438,10 +368,8 @@ document.addEventListener("DOMContentLoaded", () => {
       catEditIdInput.value = "";
       catNameInput.value = "";
       catDivisionInput.value = "";
-      catSlugInput.value = "/categories/";
-      catSkusInput.value = "10 SKUs";
-      catGmvInput.value = "$1,500";
-      catTopItemInput.value = "New Seedling Variety";
+      catSlugInput.value = "";
+      if (arabicName) arabicName.value = "";
       catVisibilitySelect.value = "Active & Featured";
       catModalTitle.textContent = "Create Botanical Category";
       if (deleteCategoryBtn) deleteCategoryBtn.style.display = "none";
@@ -475,104 +403,137 @@ document.addEventListener("DOMContentLoaded", () => {
     createCategoryBtn.addEventListener("click", () => openCategoryModal(null));
   }
 
-  // Save Category
-  if (saveCategoryBtn) {
-    saveCategoryBtn.addEventListener("click", () => {
-      const name = catNameInput.value.trim();
-      if (!name) {
-        toast("Please provide a category name.");
-        catNameInput.focus();
-        return;
+  async function request(path, method = "GET", data) {
+    const res = await fetch("/api/categories" + path, {
+      method, headers: {"Content-Type":"application/json"}, body: JSON.stringify(data),
+      credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(20000)
+    });
+    if (res.status === 401 || res.status === 403 || res.redirected)
+      throw new Error(message("Sign in as admin in another tab, then retry.", "سجّل دخول الأدمن في تبويب آخر ثم أعد المحاولة."));
+    if (!res.ok) {
+      const type = res.headers.get("content-type") || "";
+      let detail = "";
+      if (res.status < 500 && type.includes("text/plain")) detail = await res.text();
+      if (res.status < 500 && type.includes("json")) {
+        const problem = await res.json();
+        detail = Object.values(problem.errors || {}).flat().join(" ") || problem.message || problem.title;
       }
+      const error = new Error(detail || message("Category request failed", "تعذّر تنفيذ طلب التصنيف") + " (HTTP " + res.status + ")");
+      error.status = res.status;
+      throw error;
+    }
+    return res.status === 204 ? null : res.json();
+  }
 
-      const id = catEditIdInput.value;
-      const slug = catSlugInput.value.trim() || `/categories/${name.toLowerCase().replace(/[^a-z0-9]/g, "-")}`;
-      const division = catDivisionInput.value.trim() || "Botanical Specimen";
-      const skus = catSkusInput.value.trim() || "1 SKU";
-      const gmv = catGmvInput.value.trim() || "$0";
-      const topItem = catTopItemInput.value.trim() || "Sample Variety";
-      const visibility = catVisibilitySelect.value;
+  const importButton = document.getElementById("importCategories");
+  let legacy = [];
+  try {
+    legacy = JSON.parse(localStorage.getItem(CATEGORIES_KEY) || "[]")
+      .filter(c => /^cat_\d{10,}$/.test(c.id) && c.name);
+  } catch { /* Leave unreadable local data untouched. */ }
+  const pending = () => legacy.filter(c => !localStorage.getItem("imported_" + c.id) &&
+    !categories.some(row => row.name.toLowerCase() === c.name.trim().toLowerCase()));
 
-      if (id) {
-        // Update existing
-        const idx = categories.findIndex((c) => c.id === id);
-        if (idx !== -1) {
-          categories[idx] = {
-            ...categories[idx],
-            name,
-            division,
-            slug,
-            skus,
-            gmv,
-            topItem,
-            visibility,
-          };
-          saveStoredList(CATEGORIES_KEY, categories);
-          toast(`Category "${name}" updated successfully.`);
-        }
-      } else {
-        // Create new
-        const newCat = {
-          id: `cat_${Date.now()}`,
-          name,
-          division,
-          slug,
-          skus,
-          gmv,
-          topItem,
-          visibility,
-        };
-        categories.unshift(newCat);
-        saveStoredList(CATEGORIES_KEY, categories);
-        toast(`Category "${name}" created successfully.`);
+  async function refresh() {
+    const rows = await request("/admin");
+    categories = rows.map(c => ({...c, skus: c.count + " SKUs", gmv: money(c.amount)}));
+    updateMetrics();
+    renderCategoriesTable();
+    if (!importButton) return;
+    importButton.hidden = pending().length === 0;
+    importButton.textContent = "Import local categories (" + pending().length + ")";
+  }
+
+  if (importButton) importButton.onclick = async () => {
+    const items = pending();
+    if (!confirm("Import these categories using new links based on their names?\n" + items.map(c => c.name).join("\n"))) return;
+    importButton.disabled = true;
+    try {
+      for (const c of items) {
+        await request("", "POST", {name:c.name, division:c.division, visibility:c.visibility});
+        localStorage.setItem("imported_" + c.id, "1");
       }
+      toast("Local categories imported.");
+    } catch (e) { toast(e.message); }
+    finally { importButton.disabled = false; await refresh().catch(e => toast(e.message)); }
+  };
 
+  saveCategoryBtn.onclick = async (event) => {
+    event.preventDefault();
+    if (saveCategoryBtn.disabled) return;
+    const id = catEditIdInput.value;
+    const name = catNameInput.value.trim();
+    if (!name || name.length > 120) {
+      showFeedback(message("Enter a name of 1–120 characters.", "أدخل اسم التصنيف من ١ إلى ١٢٠ حرفاً."), true);
+      catNameInput.focus();
+      return;
+    }
+    const others = categories.filter(c => String(c.id) !== id);
+    if (others.some(c => c.name.trim().toLowerCase() === name.toLowerCase())) {
+      showFeedback(message("This category already exists. Choose another name.", "التصنيف موجود مسبقاً. اختر اسماً آخر."), true);
+      catNameInput.focus();
+      return;
+    }
+    const typed = catSlugInput.value.trim().replace(/^\/?categories\/?$/i, "").replace(/^\/?categories\//i, "");
+    const normalize = value => value.toLowerCase().replace(/[^\p{L}\p{Nd}]+/gu,"-").replace(/^-+|-+$/g,"");
+    const used = value => others.some(c => c.slug === "/categories/" + value);
+    let slug = normalize(typed);
+    if (!id && (!slug || used(slug) || /^group-\d+$/.test(slug))) {
+      const base = normalize(name) || "category";
+      slug = base;
+      for (let i = 2; used(slug) || /^group-\d+$/.test(slug); i++)
+        slug = base.slice(0, 120 - String(i).length - 1) + "-" + i;
+    }
+    if (used(slug) || slug.length > 120) {
+      showFeedback(message("Use a unique link up to 120 characters.", "اختر رابطاً غير مكرر بطول لا يتجاوز ١٢٠ حرفاً."), true);
+      catSlugInput.focus();
+      return;
+    }
+    saveCategoryBtn.disabled = true;
+    showFeedback(message("Saving…", "جارٍ الحفظ…"));
+    try {
+      const saved = await request(id ? "/" + id : "", id ? "PUT" : "POST", {
+        name, nameAr: arabicName?.value, division: catDivisionInput.value.trim(),
+        slug, visibility: catVisibilitySelect.value
+      });
       closeCategoryModal();
-      updateMetrics();
-      renderCategoriesTable();
-    });
-  }
-
-  // Delete Category
-  if (deleteCategoryBtn) {
-    deleteCategoryBtn.addEventListener("click", () => {
-      const id = catEditIdInput.value;
-      if (!id) return;
-      const idx = categories.findIndex((c) => c.id === id);
-      if (idx !== -1) {
-        const removed = categories.splice(idx, 1)[0];
-        saveStoredList(CATEGORIES_KEY, categories);
-        toast(`Category "${removed.name}" deleted.`);
-        closeCategoryModal();
-        updateMetrics();
-        renderCategoriesTable();
-      }
-    });
-  }
-
-  // Delegation on category rows
-  const categoryRowsEl = document.getElementById("categoryRows");
-  if (categoryRowsEl) {
-    categoryRowsEl.addEventListener("click", (e) => {
-      const editBtn = e.target.closest('[data-action="edit"]');
-      const delBtn = e.target.closest('[data-action="delete"]');
-
-      if (editBtn) {
-        openCategoryModal(editBtn.dataset.id);
-      } else if (delBtn) {
-        const id = delBtn.dataset.id;
-        const idx = categories.findIndex((c) => c.id === id);
-        if (idx !== -1) {
-          const removed = categories.splice(idx, 1)[0];
-          saveStoredList(CATEGORIES_KEY, categories);
-          toast(`Category "${removed.name}" deleted.`);
-          updateMetrics();
+      currentPage = 1;
+      currentSearchQuery = "";
+      if (categorySearchInput) categorySearchInput.value = "";
+      if (globalSearchInput) globalSearchInput.value = "";
+      try {
+        await refresh();
+        const index = categories.findIndex(c => String(c.id) === String(saved.id));
+        if (index >= ITEMS_PER_PAGE) {
+          currentPage = Math.floor(index / ITEMS_PER_PAGE) + 1;
           renderCategoriesTable();
         }
+        toast(message("Category saved", "تم حفظ التصنيف") + " — /categories/" + slug);
+      } catch {
+        document.getElementById("taxonomyCountText").textContent = message("Saved. Reload to refresh the list.", "تم الحفظ. حدّث الصفحة لعرض القائمة.");
       }
-    });
-  }
+    } catch (e) {
+      showFeedback(e.name === "TimeoutError" ? message("Request timed out. Refresh to check before retrying.", "انتهت مهلة الطلب. حدّث الصفحة للتحقق قبل إعادة المحاولة.") : e.message, true);
+    }
+    finally { saveCategoryBtn.disabled = false; }
+  };
 
+  async function removeCategory(id) {
+    if (!id || !confirm("Delete this category?")) return;
+    try {
+      await request("/" + id, "DELETE");
+      closeCategoryModal();
+      await refresh();
+      toast("Category deleted.");
+    } catch (e) { toast(e.message); }
+  }
+  deleteCategoryBtn.onclick = () => removeCategory(catEditIdInput.value);
+  document.getElementById("categoryRows").onclick = event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    if (button.dataset.action === "edit") openCategoryModal(button.dataset.id);
+    else removeCategory(button.dataset.id);
+  };
   // Export Taxonomy CSV
   const exportBtn = document.getElementById("exportTaxonomyBtn");
   if (exportBtn) {
@@ -581,7 +542,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Category", "Division", "Storefront Slug", "Live SKUs", "Top Performing Item", "30-Day GMV", "Visibility"],
         ...categories.map((c) => [c.name, c.division, c.slug, c.skus, c.topItem, c.gmv, c.visibility]),
       ]
-        .map((r) => r.map((cell) => `"${cell}"`).join(","))
+        .map(r => r.map(cell => '"' + String(cell ?? "").replace(/^[=+@-]/, "'$&").replaceAll('"','""') + '"').join(","))
         .join("\n");
 
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -938,41 +899,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // =========================================================================
-  // Range Switcher (Today / Last 7 Days / This Month)
-  // =========================================================================
-  document.querySelectorAll(".range-switch button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".range-switch button").forEach((b) => b.classList.remove("selected"));
-      btn.classList.add("selected");
-      const range = btn.dataset.range || btn.textContent.trim().toLowerCase();
-
-      const gmvMetric = document.getElementById("metricGmvShare");
-      const gmvPeriod = document.getElementById("metricGmvPeriod");
-
-      if (range.includes("today")) {
-        currentGmvScale = 0.12;
-        if (gmvMetric) gmvMetric.innerHTML = "84.2% <em>Direct Clicks</em>";
-        if (gmvPeriod) gmvPeriod.textContent = "● Real-time Today Activity";
-        toast("Viewing today's live taxonomy activity");
-      } else if (range.includes("month")) {
-        currentGmvScale = 3.6;
-        if (gmvMetric) gmvMetric.innerHTML = "81.9% <em>Direct Clicks</em>";
-        if (gmvPeriod) gmvPeriod.textContent = "↗ +28.5% 30-Day Growth";
-        toast("Viewing monthly GMV performance");
-      } else {
-        currentGmvScale = 1.0;
-        if (gmvMetric) gmvMetric.innerHTML = "78.4% <em>Direct Clicks</em>";
-        if (gmvPeriod) gmvPeriod.textContent = "↗ +14.2% from previous month";
-        toast("Viewing 7-day taxonomy breakdown");
-      }
-      renderCategoriesTable();
-    });
-  });
 
   // Initial renders
   updateMetrics();
   renderRooms();
-  renderCategoriesTable();
+  refresh().catch(e => { document.getElementById("taxonomyCountText").textContent = e.message; toast(e.message); });
   renderCampaigns();
 });

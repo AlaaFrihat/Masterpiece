@@ -1,247 +1,28 @@
-@{
-    Layout = null;
-    ViewData["Title"] = "Order Slip - Agrismart";
-}
+@model AgrismartMVC.Models.StoreOrderEntity
+@{ Layout = null; }
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Order Packing Slip #AG-M801 - Agrismart Nursery Dispatch</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="~/css/style.css" />
-    <link rel="stylesheet" href="~/css/header.css" />
-    <link rel="stylesheet" href="~/css/theme.css" />
-    <link rel="stylesheet" href="~/css/footer.css" />
-    <link rel="stylesheet" href="~/css/footer-v2.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/merchant-dashboard.css" />
-    <link rel="stylesheet" href="~/css/merchant-sidebar.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/agrismart-dash.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/agrismart-merchant-ds.css" asp-append-version="true" />
-    </head>
-
-  <body class="merchant-sidebar-mode">
-    <aside class="merchant-top-strip" aria-label="Merchant Mode Indicator">
-      <div class="merchant-top-strip__inner">
-        <div class="merchant-top-strip__badge">
-          <span class="merchant-pulse-dot"></span>
-          <span
-            >🏪 Agrismart Nursery Portal ·
-            <span id="topStripStoreName"
-              >Al-Rawabi Botanical Nursery</span
-            ></span
-          >
-        </div>
-        <div class="merchant-top-strip__actions">
-          <a href="/Merchant/Store">👁️ Public Storefront</a>
-          <a href="/Shop">🛒 Consumer Shop</a>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Navigation (Source of truth: index.html with merchant active state) -->
-    <nav class="nav">
-      <div class="container nav__inner">
-        <a
-          href="/Merchant/Dashboard"
-          class="nav__logo logo-container"
-          aria-label="Agrismart Merchant Hub"
-        >
-          <img src="~/assets/logo.svg" alt="Agrismart Logo" class="logo-img" />
-          <span class="nav-merchant-tag">Nursery Hub</span>
-        </a>
-
-        <ul class="nav__links" id="navLinks">
-          <li><a href="/Merchant/Dashboard">Dashboard</a></li>
-          <li><a href="/Merchant/Profile">Store Profile</a></li>
-          <li>
-            <a href="/Merchant/Wallet" class="active"
-              >Wallet &amp; Payouts</a
-            >
-          </li>
-          <li><a href="/Merchant/Analytics">Analytics</a></li>
-          <li><a href="/Merchant/Store">Public Store</a></li>
-          <li><a href="/Merchant/Contact">Contact</a></li>
-        </ul>
-
-        <div class="nav__actions">
-          <!-- Language Switcher (Liquid Botanical Glider) -->
-          <div class="lang-switcher lang-glider" data-lang="en">
-            <div class="lang-glider__thumb"></div>
-            <button class="lang-btn lang-glider__btn active" id="lang-en" type="button" data-lang="en" aria-label="Switch to English">
-              <span class="lang-glider__icon">🌱</span> EN
-            </button>
-            <button class="lang-btn lang-glider__btn" id="lang-ar" type="button" data-lang="ar" aria-label="التحويل إلى العربية">
-              العربية <span class="lang-glider__icon">🌿</span>
-            </button>
-          </div>
-          <!-- Theme Toggle (Honeybee & Firefly) -->
-          <label class="agri-toggle theme-bee" id="themeToggle" aria-label="Toggle Theme" title="Toggle Theme">
-            <input class="agri-toggle__checkbox" id="bee-theme-checkbox" type="checkbox" aria-label="Toggle Theme" />
-            <div class="agri-toggle__track">
-              <div class="agri-toggle__night-sky"></div>
-              <div class="agri-clouds">
-                <div class="agri-sun"></div>
-                <div class="agri-cloud agri-cloud--1"></div>
-                <div class="agri-cloud agri-cloud--2"></div>
-              </div>
-              <div class="agri-stars">
-                <div class="agri-star agri-star--1"></div>
-                <div class="agri-star agri-star--2"></div>
-                <div class="agri-star agri-star--3"></div>
-                <div class="agri-star agri-star--4"></div>
-                <div class="agri-firefly agri-firefly--1"></div>
-                <div class="agri-firefly agri-firefly--2"></div>
-                <div class="agri-firefly agri-firefly--3"></div>
-              </div>
-              <div class="agri-hill-back"></div>
-              <div class="agri-hill-front"></div>
-              <div class="agri-toggle__knob">
-                <div class="knob-day">
-                  <svg class="knob-svg" viewBox="0 0 100 100">
-                    <ellipse class="bee-wing-l" cx="42" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(-20 42 30)"/>
-                    <ellipse class="bee-wing-r" cx="58" cy="30" rx="11" ry="16" fill="rgba(224,242,254,0.92)" stroke="#38bdf8" stroke-width="2" transform="rotate(20 58 30)"/>
-                    <ellipse cx="50" cy="56" rx="24" ry="18" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
-                    <path d="M40 39 V73 M52 38 V74 M63 42 V70" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
-                    <circle cx="33" cy="52" r="3.2" fill="#1e293b"/>
-                    <circle cx="32" cy="51" r="1.1" fill="#ffffff"/>
-                    <path d="M29 44 Q24 35 19 37" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="19" cy="37" r="2" fill="#1e293b"/>
-                    <path d="M74 56 L81 56" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-                  </svg>
-                </div>
-                <div class="knob-night">
-                  <svg class="knob-svg" viewBox="0 0 100 100">
-                    <circle class="firefly-glow" cx="50" cy="60" r="25" fill="rgba(190,242,100,0.32)"/>
-                    <ellipse cx="40" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(-28 40 40)"/>
-                    <ellipse cx="60" cy="40" rx="9" ry="15" fill="rgba(167,243,208,0.48)" transform="rotate(28 60 40)"/>
-                    <ellipse cx="50" cy="48" rx="9" ry="11" fill="#334155"/>
-                    <ellipse class="firefly-glow" cx="50" cy="64" rx="12" ry="13" fill="#bef264" stroke="#84cc16" stroke-width="2"/>
-                    <circle cx="45" cy="44" r="2.2" fill="#fef08a"/>
-                    <circle cx="55" cy="44" r="2.2" fill="#fef08a"/>
-                    <path d="M46 38 Q42 30 37 32 M54 38 Q58 30 63 32" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round"/>
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </label>
-          <a
-            href="/Merchant/Account"
-            id="loginPageButton"
-            class="btn-icon"
-            aria-label="Merchant Profile"
-            title="Merchant Profile"
-            data-auth-control
-          >
-            <svg><use href="#icon-user"></use></svg>
-          </a>
-          <button
-            class="hamburger"
-            id="hamburger"
-            type="button"
-            aria-label="Open menu"
-            aria-expanded="false"
-            onclick="toggleMenu()"
-          >
-            <span></span><span></span><span></span>
-          </button>
-        </div>
-      </div>
-    </nav>
-
-    <main class="merchant-main">
-      <div class="merchant-container">
-        <section class="ag-page-head">
-          <div>
-            <h1><span class="ag-en">Dispatch <em>slip</em></span><span class="ag-ar" lang="ar">وثيقة <em>الشحن</em></span></h1>
-            <p>Print and attach to the package.</p>
-          </div>
-          <div class="ag-actions">
-            <a class="ag-btn ag-btn--secondary" href="/Merchant/Orders">Back to orders</a>
-            <button class="ag-btn ag-btn--secondary" type="button" onclick="window.print()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Save as PDF</span></button>
-            <button class="ag-btn ag-btn--primary" type="button" onclick="window.print()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span>Print dispatch slip</span></button>
-          </div>
-        </section>
-
-        <article class="ag-box ag-slip">
-          <header class="ag-slip-top">
-            <img src="~/assets/logo.png" alt="Agrismart" />
-            <div>
-              <span class="ag-eyebrow">Botanical dispatch slip</span>
-              <strong dir="ltr">#AG-M801</strong>
-              <span class="ag-muted">Today, 11:20 AM</span>
-            </div>
-          </header>
-
-          <div class="ag-slip-boxes">
-            <section>
-              <h2 class="ag-eyebrow">Ship To / Customer</h2>
-              <strong>Rania Qasim</strong>
-              <p>Villa 14, Zahran Quarter, Abdoun, Amman</p>
-              <p dir="ltr">+962 79 554 1120</p>
-            </section>
-            <section>
-              <h2 class="ag-eyebrow">Logistics &amp; Courier</h2>
-              <strong>Agrismart Climate Van-01</strong>
-              <p>Al-Rawabi Botanical Nursery · Wasfi Al-Tal St, Gardens, Amman</p>
-              <p>Fragile Foliage Express · Visa · $220.00 (Prepaid)</p>
-            </section>
-          </div>
-
-          <div class="table-responsive">
-            <table class="merchant-table">
-        <thead>
-          <tr>
-            <th>Botanical Specimen &amp; SKU</th>
-            <th>Pot / Root Spec</th>
-            <th>Qty</th>
-            <th>Unit Price</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <strong>Variegated Monstera Albo (Medium)</strong>
-              <br /><small class="ag-muted"
-                >SKU-VMA-80CM · Indoor Aroid</small
-              >
-            </td>
-            <td>Hydrated Root Ball + Plant Stake</td>
-            <td><strong>2</strong></td>
-            <td>$110.00</td>
-            <td><strong>$220.00</strong></td>
-          </tr>
-        </tbody>
-            </table>
-          </div>
-
-          <footer class="ag-slip-foot">
-            <div>
-              <span class="ag-eyebrow">Courier dispatch tracking code</span>
-              <strong dir="ltr">AG-M801-JO-2026</strong>
-              <span class="ag-eyebrow">Horticulturist sign-off</span>
-              <strong>Eng. Tariq Al-Rawabi</strong>
-            </div>
-            <dl>
-              <dt>Total Order Value</dt>
-              <dd dir="ltr">$220.00</dd>
-            </dl>
-          </footer>
-        </article>
-      </div>
-    </main>
-
-    <script src="~/js/auth.js"></script>
-    <script src="~/js/theme.js"></script>
-    <script src="~/js/language.js"></script>
-    <script src="~/js/header.js"></script>
-    <script src="~/js/merchant-sidebar.js"></script>
-  </body>
-</html>
-
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgriSmart · @Model?.Order?.OrderNumber</title>
+<style>
+body{font:16px/1.55 system-ui;color:#103d30;max-width:800px;margin:4vh auto;padding:16px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px;border-bottom:1px solid #ccc}
+button,a{color:white;background:#07583d;padding:10px 15px;border:0;border-radius:20px;text-decoration:none;cursor:pointer}
+@@media print{nav,button{display:none}}
+</style></head><body>
+<nav><a href="@(User.IsInRole("ADMIN")?"/Admin/Live":"/Merchant/Orders")">Orders · الطلبات</a></nav>
+@if(Model?.Order is not {} order){
+<h1>Order unavailable · الطلب غير متاح</h1>
+}else{
+<h1>@Model.Store?.StoreName · @order.OrderNumber</h1>
+<p>@order.CreatedAt.ToString("yyyy-MM-dd") · @Model.Stage()</p>
+<p>@order.ShipToNameSnapshot · @order.ShipToPhoneSnapshot<br>@order.DeliveryRegion @order.ShipToCitySnapshot · @order.ShipToAddressSnapshot</p>
+<table><thead><tr><th>Product · المنتج</th><th>Qty · العدد</th><th>Unit · السعر</th><th>Total · المجموع</th></tr></thead><tbody>
+@foreach(var item in Model.Items){
+<tr><td>@item.ProductNameSnapshot</td><td>@item.Quantity</td><td>@item.UnitPriceSnapshot.ToString("F2")</td><td>@((item.Quantity * item.UnitPriceSnapshot).ToString("F2"))</td></tr>
+}
+</tbody></table>
+<p>Subtotal · المجموع $@Model.StoreSubtotal<br>Discount · الخصم $@Model.DiscountAmount<br>Shipping · التوصيل $@Model.ShippingAmount<br>Tax · الضريبة $@Model.TaxAmount</p>
+<h2>Store total · إجمالي الجزء $@Model.StoreTotal</h2>
+<button onclick="window.print()">Print · طباعة</button>
+}
+</body></html>

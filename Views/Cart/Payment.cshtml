@@ -415,10 +415,10 @@
               ><strong id="paymentSubtotal" class="text-gray-900">$0.00</strong>
             </div>
             <div class="flex justify-between gap-4">
-              <span>Shipping</span><strong class="text-gray-900">Free</strong>
+              <span>Shipping</span><strong id="paymentShipping" class="text-gray-900">…</strong>
             </div>
             <div class="flex justify-between gap-4">
-              <span>Taxes</span><strong class="text-gray-900">$0.00</strong>
+              <span>Taxes</span><strong id="paymentTaxes" class="text-gray-900">…</strong>
             </div>
             <div class="flex justify-between gap-4 text-green-700">
               <span>Coupon Discount</span
@@ -796,7 +796,7 @@
         <div class="footer__bottom">
           <span>&copy; 2026 Agrismart. All rights reserved.</span>
           <div class="footer__bottom-links">
-            <a href="#">Privacy Policy</a><a href="#">Terms of Service</a>
+            <a href="/Home/Privacy" data-ar="الخصوصية">Privacy Policy</a>
           </div>
         </div>
       </div>
@@ -859,6 +859,7 @@
     <script src="~/js/theme.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
     <script src="~/js/language.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
     <script src="~/js/coupon-manager.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/delivery-quote.js" asp-append-version="true"></script>
     <script src="~/js/payment.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
     <script src="~/js/app-promo.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
   </body>

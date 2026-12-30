@@ -46,7 +46,8 @@
     <link rel="stylesheet" href="~/css/agrismart-ds.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-pages.css" asp-append-version="true" />
       <link rel="stylesheet" href="~/css/agrismart-icons.css" asp-append-version="true" />
-</head>
+  <script src="~/js/reviews.js" asp-append-version="true"></script>
+  </head>
   <body
     class="bg-white text-gray-800 font-sans antialiased selection:bg-green-100 selection:text-green-800"
   >
@@ -244,15 +245,7 @@
           </div>
           <!-- Rating -->
           <div id="pd-rating" class="flex items-center space-x-2 text-sm">
-            <div class="flex text-amber-400 text-sm">
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-regular fa-star text-gray-300"></i>
-            </div>
-            <span class="font-bold text-gray-700">4.6</span>
-            <span class="text-gray-400 font-normal">(78 Review)</span>
+            —
           </div>
           <!-- Price -->
           <div id="pd-price" class="flex items-center space-x-2.5">
@@ -1037,7 +1030,7 @@
         <div class="footer__bottom">
           <span>&copy; 2026 Agrismart. All rights reserved.</span>
           <div class="footer__bottom-links">
-            <a href="#">Privacy Policy</a><a href="#">Terms of Service</a>
+            <a href="/Home/Privacy" data-ar="الخصوصية">Privacy Policy</a>
           </div>
         </div>
       </div>

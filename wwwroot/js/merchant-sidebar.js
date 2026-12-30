@@ -223,10 +223,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const dashboardSearch = document.getElementById("productSearchInput");
   const ordersSearch = document.getElementById("orderSearchInput");
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-  const readArray = (key) => {
-    try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : []; }
-    catch { return []; }
-  };
+  const desk={agrismartMerchantOrders:[],agrismartMerchantProducts:[]};
+  const readArray=key=>desk[key]||[];
+  function receiveOrders(rows){
+    desk.agrismartMerchantOrders=rows.map(o=>({...o,items:o.items.map(i=>i.name+" × "+i.qty).join(", ")}));
+    window.dispatchEvent(new Event("agrismart:merchant-orders-change"));
+  }
+  window.addEventListener("agrismart:orders-loaded",e=>receiveOrders(e.detail));
+  window.addEventListener("agrismart:products-loaded",e=>{
+    desk.agrismartMerchantProducts=e.detail;
+    window.dispatchEvent(new Event("agrismart:merchant-products-change"));
+  });
+  if(!document.getElementById("ordersTableBody"))
+    fetch("/api/orderdesk/merchant").then(r=>r.json()).then(d=>receiveOrders(d.rows)).catch(()=>{});
+  if(!document.getElementById("productCategoryFilter"))
+    fetch("/api/merchant/products").then(r=>r.json()).then(data=>{
+      if(Array.isArray(data))window.dispatchEvent(new CustomEvent("agrismart:products-loaded",{detail:data}));
+    }).catch(()=>{});
   const normalizeOrder = (order) => ({
     ...order,
     customerName: order.customerName || order.customer || "Customer",
@@ -412,10 +425,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     })[char]);
-    const readArray = (key) => {
-      try { const parsed = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(parsed) ? parsed : []; }
-      catch { return []; }
-    };
+    window.addEventListener("agrismart:merchant-orders-change",()=>refreshOverview());
     const refreshOverview = () => {
       const orders = readArray("agrismartMerchantOrders").slice(0, 6);
       const products = readArray("agrismartMerchantProducts");

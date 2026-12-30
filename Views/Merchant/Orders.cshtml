@@ -135,7 +135,7 @@
         <section class="ag-page-head">
           <div>
             <h1><span class="ag-en">Order <em>fulfilment</em></span><span class="ag-ar" lang="ar">تجهيز <em>الطلبات</em></span></h1>
-            <p>Accept, pack and hand orders to the courier.</p>
+            <p id="merchantTerms"></p>
           </div>
           <button class="ag-btn ag-btn--secondary" type="button" onclick="exportOrdersCSV()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Export orders CSV</span></button>
         </section>
@@ -145,7 +145,8 @@
             <button type="button" class="filter-tab active" data-filter="all" data-i18n="filterAll">All Orders</button>
             <button type="button" class="filter-tab" data-filter="new" data-i18n="filterNew">New</button>
             <button type="button" class="filter-tab" data-filter="packing" data-i18n="filterPackaging">In Packaging</button>
-            <button type="button" class="filter-tab" data-filter="transit" data-i18n="filterShipped">Shipped</button>
+            <button type="button" class="filter-tab" data-filter="ready" data-ar="جاهز للاستلام">Ready</button>
+          <button type="button" class="filter-tab" data-filter="transit" data-i18n="filterShipped">Shipped</button>
             <button type="button" class="filter-tab" data-filter="delivered" data-i18n="filterDelivered">Delivered</button>
           </div>
           <div class="ag-tools">

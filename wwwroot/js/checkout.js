@@ -64,7 +64,7 @@
     document.getElementById("checkoutDiscount").textContent =
       "-" + money(discount);
     document.getElementById("checkoutTotal").textContent = money(total);
-    submitButton.disabled = items.length === 0;
+    window.agriQuote.render("checkout",items,appliedCoupon,submitButton);
 
     if (!items.length) {
       notice.textContent =
@@ -130,7 +130,7 @@
       <div>
         <label class="mb-1.5 block text-xs font-semibold text-gray-700" for="shippingCountry">Country*</label>
         <select class="w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-700" id="shippingCountry" name="shippingCountry" autocomplete="shipping country-name" required>
-          <option value="">Select Country</option><option>Jordan</option><option>United Arab Emirates</option><option>Saudi Arabia</option><option>Qatar</option>
+          <option value="">Select Country</option><option>Jordan</option>
         </select>
       </div>`;
     addressOptions.after(panel);
@@ -157,6 +157,7 @@
       return;
     }
 
+    if(!window.agriQuote.current)return;
     sessionStorage.setItem(
       "agrismartCheckoutDetails",
       JSON.stringify(Object.fromEntries(new FormData(form).entries())),

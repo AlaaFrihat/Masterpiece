@@ -105,7 +105,7 @@
           roleBusiness.click();
         } else if (text.includes("admin@agrismart.com")) {
           if (emailField) emailField.value = "admin@agrismart.com";
-          if (pwdField) pwdField.value = "Admin123!";
+          if (pwdField) pwdField.value = "";
         } else if (text.includes("demo@agrismart.com")) {
           roleIndividual.click();
           if (emailField) emailField.value = "demo@agrismart.com";

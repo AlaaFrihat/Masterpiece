@@ -9,8 +9,6 @@
   const placeOrderButton = document.getElementById("placeOrderButton");
   const cardEntry = document.getElementById("paymentCardEntry");
   const cardStatus = document.getElementById("paymentCardStatus");
-  let cardReady = false;
-  let cardLastFour = "";
   let stripeEnabled = false;
   let paypalEnabled = false;
   const PENDING_PREFIX = "agrismartPendingStripe:";
@@ -20,19 +18,6 @@
     googlepay: "Google Pay",
     cod: "Cash on Delivery",
   };
-  const MERCHANT_PAYMENT_NAMES = {
-    card: "Card",
-    paypal: "PayPal",
-    googlepay: "Google Pay",
-  };
-
-  function renderCardStatus() {
-    const isArabic = document.documentElement.lang === "ar";
-    cardStatus.textContent = isArabic
-      ? `البطاقة جاهزة لهذا الطلب وتنتهي بـ ${cardLastFour}. لم يتم حفظ بيانات البطاقة.`
-      : `Card ready for this checkout •••• ${cardLastFour}. Card details are not stored.`;
-  }
-
   function readCart() {
     const user = window.AgrismartAuth?.currentUser?.();
     try {
@@ -61,6 +46,7 @@
   }
 
   async function createOrder(method, { provider = "" } = {}) {
+    if (placeOrderButton.disabled) return;
     const online = Boolean(provider);
     placeOrderButton.disabled = true; // prevent double submission while the order is being saved
     const aborted = (message) => {
@@ -108,6 +94,11 @@
     )
       .trim()
       .toLowerCase();
+    const attemptKey = "agriOrderAttempt:" + customerEmail;
+    const signature = JSON.stringify([window.agriQuote?.current?.region,items.map(i => [i.id,i.qty,i.price]),method,provider,billingDetails,discount]);
+    const previous = safeJson(sessionStorage.getItem(attemptKey));
+    id = previous?.signature === signature ? previous.id : "AG-" + crypto.randomUUID().replaceAll("-", "");
+    sessionStorage.setItem(attemptKey, JSON.stringify({id,signature}));
     const customerPhone = billingDetails?.phoneNumber || activeAccount?.phone || "+962 7 9000 0000";
     const countryNames = { JO: "Jordan", AE: "United Arab Emirates", SA: "Saudi Arabia", QA: "Qatar" };
     const stateNames = { AMM: "Amman", ZAR: "Zarqa", IRB: "Irbid", AQB: "Aqaba" };
@@ -133,6 +124,9 @@
         // The server identifies the customer from the auth cookie and computes prices, discount and total.
         const dbOrderPayload = {
           orderNumber: id,
+          region: window.agriQuote?.current?.region,
+          expectedTotal: window.agriQuote?.current?.total,
+          policyRevision: window.agriQuote?.current?.revision,
           customerName: customerName,
           customerPhone: customerPhone,
           shippingAddress: shippingAddress,
@@ -156,13 +150,15 @@
         });
 
         if (response.ok) {
-          savedToDb = true;
+
           const resData = await response.json();
-          if (resData && resData.orderNumber) {
+          if (resData?.success && resData.orderNumber === id && typeof resData.total === "number") {
+            savedToDb = true;
             id = resData.orderNumber;
           }
           if (resData && typeof resData.total === "number") {
             serverTotals = {
+              shipping: Number(resData.shipping)||0, tax:Number(resData.tax)||0,
               subtotal: Number(resData.subtotal) || 0,
               discount: Number(resData.discount) || 0,
               total: Number(resData.total) || 0,
@@ -183,12 +179,24 @@
         }
       }
     } catch (dbErr) {
-      console.warn("Failed to persist order to database, falling back to local session:", dbErr);
+      console.warn("Failed to persist order to database, preserving cart:", dbErr);
+    }
+
+    if(!savedToDb && !online && location.protocol!=="file:"){
+      showNotice(document.documentElement.lang==="ar"?"جارٍ التحقق من الطلب":"Checking order status…");
+      try{
+        const check=await fetch("/api/database/orders/"+encodeURIComponent(id),{cache:"no-store"});
+        const found=check.ok && await check.json();
+        if(found?.id===id && ["PAID","PARTIALLY_FULFILLED","COMPLETED"].includes(found.status) && typeof found.total==="number"){
+          savedToDb=true;
+          serverTotals={shipping:found.shipping,tax:found.tax,subtotal:found.subtotal,discount:found.discount,total:found.total};
+        }
+      }catch{}
     }
 
     // A real card payment must never fall back to a locally recorded "paid" order.
-    if (online && !savedToDb) {
-      return aborted("We couldn't start the payment right now. Please try again in a moment.");
+    if (!savedToDb) {
+      return aborted(document.documentElement.lang === "ar" ? "تعذر تأكيد حفظ الطلب. تحقق من طلباتك قبل إعادة المحاولة. بقيت السلة محفوظة." : "Order not confirmed. Check My Orders before retrying. Your cart is saved.");
     }
 
     const ctx = {
@@ -197,7 +205,7 @@
       customerName,
       reference,
       method,
-      cardLastFour: method === "card" ? cardLastFour : "",
+      cardLastFour: "",
       items,
       serverTotals,
       subtotal,
@@ -212,7 +220,7 @@
     finishOrder(ctx);
   }
 
-  // Records the finished order in this browser (history, merchant list, stock, cart) and opens the thank-you page.
+  // Records the finished order in this browser (history, stock, cart) and opens the thank-you page.
   function finishOrder(ctx) {
     const { id, customerEmail, customerName, reference, method, cardLastFour, items, serverTotals, subtotal, discount, billingDetails } = ctx;
     const today = new Date(ctx.createdAt);
@@ -229,8 +237,8 @@
       deliveryEnd: deliveryEnd.toISOString(),
       items,
       subtotal: serverTotals ? serverTotals.subtotal : subtotal,
-      shipping: 0,
-      taxes: 0,
+      shipping: serverTotals?.shipping||0,
+      taxes: serverTotals?.tax||0,
       discount: serverTotals ? serverTotals.discount : discount,
       couponCode: ctx.couponCode,
       total: serverTotals ? serverTotals.total : Math.max(0, subtotal - discount),
@@ -247,55 +255,9 @@
       window.AgrismartAuth.writeUserData(ORDERS_KEY, orders);
     else localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
 
-    // Also record incoming order for merchant portal
-    try {
-      const merchantOrders = JSON.parse(
-        localStorage.getItem("agrismartMerchantOrders") || "[]",
-      );
-      const customerPhone = billingDetails?.phoneNumber || "+962 7 9000 0000";
-      const city = billingDetails?.city || "Amman";
-      const itemsSummary = items.map((i) => `${i.qty}× ${i.name}`).join(", ");
-      merchantOrders.unshift({
-        id: order.id,
-        customer: customerName,
-        customerName,
-        customerEmail: order.customerEmail,
-        phone: customerPhone,
-        location: `${city} - Delivery`,
-        city,
-        items: itemsSummary || "Plant selection",
-        lineItems: items.map((item) => ({ id: item.id, name: item.name, qty: item.qty, price: item.price })),
-        amount: order.total,
-        total: order.total,
-        couponCode: order.couponCode,
-        couponDiscount: order.couponCode ? discount : 0,
-        payment: method === "cod" ? "Cash on Delivery" : `Paid via ${MERCHANT_PAYMENT_NAMES[method] || "Card"}`,
-        createdAt: today.toISOString(),
-        date: today.toISOString(),
-        status: "new",
-      });
-      localStorage.setItem(
-        "agrismartMerchantOrders",
-        JSON.stringify(merchantOrders),
-      );
-      window.dispatchEvent(new Event("agrismart:merchant-orders-change"));
-    } catch {
-      /* continue */
-    }
-
-    if (order.couponCode && discount > 0 && window.AgrismartCoupons?.recordUsage) {
-      window.AgrismartCoupons.recordUsage(order.couponCode, {
-        customerEmail: order.customerEmail,
-        customerName,
-        orderId: order.id,
-        discountAmount: discount,
-        redeemedAt: today.toISOString(),
-      });
-    }
-    localStorage.removeItem("agrismartAppliedCoupon");
-
-    // Deduct purchased products from inventory stock
+    sessionStorage.removeItem("agriOrderAttempt:" + customerEmail);
     items.forEach((item) => {
+      if(String(item.id).startsWith("db_"))return;
       if (
         window.AgrismartStock &&
         typeof window.AgrismartStock.deductStock === "function"
@@ -331,6 +293,7 @@
     const pendingKey = PENDING_PREFIX + ctx.id;
     const abandon = async (message) => {
       localStorage.removeItem(pendingKey);
+      sessionStorage.removeItem("agriOrderAttempt:"+ctx.customerEmail);
       try {
         await fetch("/api/payments/stripe/cancel", {
           method: "POST",
@@ -372,6 +335,8 @@
           body: JSON.stringify({ orderNumber }),
         });
       } catch {}
+      const pending=safeJson(localStorage.getItem(PENDING_PREFIX+orderNumber));
+      if(pending)sessionStorage.removeItem("agriOrderAttempt:"+pending.customerEmail);
       localStorage.removeItem(PENDING_PREFIX + orderNumber);
       placeOrderButton.disabled = getItems().length === 0;
       showNotice("Payment cancelled. Your cart is still here whenever you're ready.");
@@ -419,6 +384,8 @@
           body: JSON.stringify({ orderNumber }),
         });
       } catch {}
+      const pending=safeJson(localStorage.getItem(PENDING_PREFIX+orderNumber));
+      if(pending)sessionStorage.removeItem("agriOrderAttempt:"+pending.customerEmail);
       localStorage.removeItem(PENDING_PREFIX + orderNumber);
       placeOrderButton.disabled = getItems().length === 0;
       showNotice("Payment cancelled. Your cart is still here whenever you're ready.");
@@ -488,7 +455,8 @@
     document.getElementById("paymentTotal").textContent = money(
       Math.max(0, subtotal - discount),
     );
-    placeOrderButton.disabled = items.length === 0;
+    if(window.agriQuote)window.agriQuote.render("payment",items,appliedCoupon,placeOrderButton);
+    else placeOrderButton.disabled = items.length === 0;
     if (!items.length)
       showNotice(
         "Your cart is empty. Return to the store and add products before continuing.",
@@ -509,42 +477,14 @@
       card.classList.toggle("is-selected", Boolean(radio?.checked));
     });
     // With Stripe switched on the card details are typed on Stripe's own page, never here.
-    const cardSelected = selected?.value === "card" && !stripeEnabled;
-    cardEntry.hidden = !cardSelected || cardReady;
-    cardStatus.hidden = !cardSelected || !cardReady;
-    cardEntry.querySelectorAll("input").forEach((input) => {
-      if (input.type === "checkbox") return;
-      input.disabled = !cardSelected || cardReady;
-      input.required = cardSelected && !cardReady;
-    });
+    cardEntry.hidden=true;
+    cardStatus.hidden=true;
+    cardEntry.querySelectorAll("input").forEach(input=>{input.disabled=true;input.required=false;});
     if (notice && !notice.hidden) notice.hidden = true;
   }
 
   form.addEventListener("change", (event) => {
     if (event.target.name === "paymentMethod") updateMethodSelection();
-  });
-
-  document.getElementById("addCardButton").addEventListener("click", () => {
-    if (window.AgrismartAuth && !window.AgrismartAuth.requireLogin("payment"))
-      return;
-    const cardNumber = document.getElementById("cardNumber");
-    const digits = cardNumber.value.replace(/\D/g, "");
-    if (!form.reportValidity()) return;
-    if (!/^\d{12,19}$/.test(digits)) {
-      cardNumber.setCustomValidity("Enter a valid card number.");
-      cardNumber.reportValidity();
-      cardNumber.setCustomValidity("");
-      return;
-    }
-    cardLastFour = digits.slice(-4);
-    cardReady = true;
-    renderCardStatus();
-    cardStatus.hidden = false;
-    cardNumber.value = "";
-    document.getElementById("cardHolder").value = "";
-    document.getElementById("cardExpiry").value = "";
-    document.getElementById("cardCvv").value = "";
-    updateMethodSelection();
   });
 
   form.addEventListener("submit", (event) => {
@@ -563,12 +503,13 @@
     const method = form.querySelector(
       'input[name="paymentMethod"]:checked',
     )?.value;
-    if (method === "card" && !stripeEnabled && !cardReady) {
-      showNotice("Add your card details to continue.");
+    const provider = method==="paypal" && paypalEnabled ? "paypal" :
+      ["card","googlepay"].includes(method) && stripeEnabled ? "stripe" : "";
+    if(!provider && method!=="cod") {
+      showNotice(document.documentElement.lang==="ar"?"طريقة الدفع غير متاحة. اختر الدفع عند الاستلام.":"Payment method unavailable. Choose cash on delivery.");
       return;
     }
-    const provider = method === "card" && stripeEnabled ? "stripe" : method === "paypal" && paypalEnabled ? "paypal" : "";
-    createOrder(method, { provider });
+    createOrder(method, {provider});
   });
 
   document
@@ -582,18 +523,36 @@
       }
     });
 
-  document.addEventListener("agrismart:languagechange", () => {
-    if (cardReady) renderCardStatus();
-  });
-
   renderSummary();
   updateMethodSelection();
 
+  let codEnabled=true;
+  function applyProviders(){
+    for(const method of ["card","googlepay","paypal"]){
+      const radio=form.querySelector('input[value="'+method+'"]');
+      if(!radio)continue;
+      radio.disabled=method==="paypal"?!paypalEnabled:!stripeEnabled;
+      if(radio.disabled && radio.checked)form.querySelector('input[value="cod"]').checked=true;
+    }
+    const cod=form.querySelector('input[value="cod"]');
+    if(cod) {
+      cod.disabled=!codEnabled;
+      if(!codEnabled && cod.checked){
+        cod.checked=false;
+        const first=form.querySelector('input[name="paymentMethod"]:not(:disabled)');
+        if(first)first.checked=true;
+      }
+    }
+    updateMethodSelection();
+  }
+  applyProviders();
   fetch("/api/payments/config")
     .then((response) => (response.ok ? response.json() : null))
     .then((config) => {
+      codEnabled=config?.cod!==false;
       stripeEnabled = Boolean(config?.stripe);
       paypalEnabled = Boolean(config?.paypal);
+      applyProviders();
       if (stripeEnabled) {
         const hint = form.querySelector('input[value="card"]')?.closest("label")?.querySelector(".payment-method-card__hint");
         if (hint) hint.textContent = "Visa, Mastercard and Google Pay. Secure payment by Stripe.";

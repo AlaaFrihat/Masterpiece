@@ -5,10 +5,69 @@ namespace AgrismartMVC.Data;
 
 public static class DbInitializer
 {
-    public static void Initialize(AgrismartDbContext context)
+    public static void Initialize(AgrismartDbContext context, string? adminPassword, bool development)
     {
         // Ensure database tables exist
         context.Database.EnsureCreated();
+        context.Database.ExecuteSqlRaw("""
+            IF OBJECT_ID('dbo.OperationsHistory','U') IS NULL
+             CREATE TABLE dbo.OperationsHistory(Revision int NOT NULL PRIMARY KEY, Editor bigint NOT NULL, SavedUtc datetime2 NOT NULL, Document nvarchar(max) NOT NULL);
+            IF COL_LENGTH('dbo.Orders','DeliveryRegion') IS NULL ALTER TABLE dbo.Orders ADD DeliveryRegion nvarchar(40) NULL;
+            IF COL_LENGTH('dbo.Orders','QuotedCarrier') IS NULL ALTER TABLE dbo.Orders ADD QuotedCarrier nvarchar(120) NULL;
+            IF COL_LENGTH('dbo.Orders','PaymentDeadline') IS NULL ALTER TABLE dbo.Orders ADD PaymentDeadline datetime2 NULL;
+            IF COL_LENGTH('dbo.Orders','CustomerCancellation') IS NULL ALTER TABLE dbo.Orders ADD CustomerCancellation bit NULL;
+            IF COL_LENGTH('dbo.StoreOrders','PlatformCommission') IS NULL ALTER TABLE dbo.StoreOrders ADD PlatformCommission decimal(12,2) NULL;
+            IF COL_LENGTH('dbo.StoreOrders','CommissionPercent') IS NULL ALTER TABLE dbo.StoreOrders ADD CommissionPercent decimal(5,2) NULL;
+            """);
+        context.Database.ExecuteSqlRaw("""
+            IF COL_LENGTH('dbo.Stores','IsWarehouse') IS NULL
+                ALTER TABLE dbo.Stores ADD IsWarehouse bit NOT NULL DEFAULT 0;
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID('dbo.Stores') AND name='UX_SingleWarehouse')
+                EXEC('CREATE UNIQUE INDEX UX_SingleWarehouse ON dbo.Stores(IsWarehouse) WHERE IsWarehouse=1');
+            IF COL_LENGTH('dbo.Orders','CheckoutMethod') IS NULL
+                ALTER TABLE dbo.Orders ADD CheckoutMethod nvarchar(20) NULL;
+            IF OBJECT_ID('dbo.Shipments','U') IS NULL
+                CREATE TABLE dbo.Shipments (
+                    shipment_id bigint IDENTITY PRIMARY KEY, store_order_id bigint NOT NULL REFERENCES dbo.StoreOrders(store_order_id),
+                    carrier nvarchar(120) NULL, tracking_number nvarchar(120) NULL, shipment_status nvarchar(20) NOT NULL DEFAULT 'PENDING',
+                    shipped_at datetime2 NULL, delivered_at datetime2 NULL, created_at datetime2 NOT NULL DEFAULT SYSUTCDATETIME());
+            IF COL_LENGTH('dbo.Shipments','ReadyAt') IS NULL ALTER TABLE dbo.Shipments ADD ReadyAt datetime2 NULL;
+            IF COL_LENGTH('dbo.Shipments','DueAt') IS NULL ALTER TABLE dbo.Shipments ADD DueAt datetime2 NULL;
+            IF COL_LENGTH('dbo.Shipments','ClosedAt') IS NULL ALTER TABLE dbo.Shipments ADD ClosedAt datetime2 NULL;
+            IF COL_LENGTH('dbo.Shipments','Reason') IS NULL ALTER TABLE dbo.Shipments ADD Reason nvarchar(500) NULL;
+            IF COL_LENGTH('dbo.Shipments','Collected') IS NULL ALTER TABLE dbo.Shipments ADD Collected bit NOT NULL DEFAULT 0;
+            """);
+        context.Database.ExecuteSqlRaw("""
+            IF COL_LENGTH('dbo.Merchants','DecisionReason') IS NULL
+                ALTER TABLE dbo.Merchants ADD DecisionReason nvarchar(500) NULL;
+            IF OBJECT_ID('dbo.Reviews','U') IS NULL
+            CREATE TABLE dbo.Reviews(
+             Id bigint IDENTITY PRIMARY KEY, Kind nvarchar(20) NOT NULL, Target bigint NOT NULL,
+             UserId bigint NOT NULL, StoreId bigint NOT NULL, ProductId bigint NULL, Label nvarchar(max) NOT NULL,
+             Rating int NOT NULL CHECK(Rating BETWEEN 1 AND 5), Comment nvarchar(max) NOT NULL,
+             Photos nvarchar(max) NOT NULL, Reply nvarchar(max) NULL, HiddenReason nvarchar(max) NULL,
+             Updated datetime2 NOT NULL, UNIQUE(Kind,Target));
+            IF OBJECT_ID('dbo.SupportTickets','U') IS NULL
+            CREATE TABLE dbo.SupportTickets(
+             Id bigint IDENTITY PRIMARY KEY, ReviewId bigint NULL, MerchantUserId bigint NULL, Attachment varbinary(max) NULL, Extension nvarchar(5) NULL, Sender nvarchar(max) NOT NULL,
+             Email nvarchar(max) NOT NULL, Subject nvarchar(max) NOT NULL, Message nvarchar(max) NOT NULL,
+             Closed bit NOT NULL, Created datetime2 NOT NULL);
+            """);
+
+        context.Database.ExecuteSqlRaw("""
+            IF COL_LENGTH('dbo.Products','list_price') IS NULL
+                ALTER TABLE dbo.Products ADD list_price decimal(12,2) NULL;
+            IF COL_LENGTH('dbo.Categories','slug') IS NULL
+                ALTER TABLE dbo.Categories ADD slug nvarchar(120) NULL;
+            IF COL_LENGTH('dbo.Categories','division') IS NULL
+                ALTER TABLE dbo.Categories ADD division nvarchar(160) NULL;
+            IF COL_LENGTH('dbo.Categories','in_top_nav') IS NULL
+                ALTER TABLE dbo.Categories ADD in_top_nav bit NOT NULL DEFAULT 0;
+            """);
+        context.Database.ExecuteSqlRaw("""
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID('dbo.Categories') AND name='UX_CategorySlug')
+                CREATE UNIQUE INDEX UX_CategorySlug ON dbo.Categories(slug) WHERE slug IS NOT NULL;
+            """);
 
         // Existing databases were created with OrderItems.product_id NOT NULL; storefront items that have no
         // catalog row are now stored with a NULL product. EnsureCreated never alters existing tables.
@@ -67,11 +126,23 @@ CREATE TABLE dbo.PlantCareLogs (
         // 2. Seed Users
         if (!context.Users.Any())
         {
+            static string Hash(string value) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(value))).ToLowerInvariant();
+            static string RandomPassword() => Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(12));
+
+            // Never start with a known admin password. Set Seed:AdminPassword (user secrets or environment) or
+            // use the random one below. It goes to the console only, because logs may be stored.
+            if (string.IsNullOrWhiteSpace(adminPassword) || adminPassword.Length < 8 || PublishedPasswords.Contains(Hash(adminPassword)))
+            {
+                adminPassword = RandomPassword();
+                Console.WriteLine($"New database. Admin password, shown once: {adminPassword}  Change it in My account > Password.");
+            }
+            var adminHash = Hash(adminPassword);
             var adminUser = new UserEntity
             {
                 Email = "admin@agrismart.com",
                 FullName = "Sarah Alaa",
-                PasswordHash = "3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121",
+                PasswordHash = adminHash,
                 Phone = "+962 7 9000 1111",
                 AccountStatus = "ACTIVE"
             };
@@ -79,7 +150,7 @@ CREATE TABLE dbo.PlantCareLogs (
             {
                 Email = "alaafrihat52@gmail.com",
                 FullName = "Alaa Frihat",
-                PasswordHash = "3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121",
+                PasswordHash = adminHash,
                 Phone = "+962 7 9000 2222",
                 AccountStatus = "ACTIVE"
             };
@@ -87,7 +158,7 @@ CREATE TABLE dbo.PlantCareLogs (
             {
                 Email = "trader@agrismart.com",
                 FullName = "Al-Rawabi Botanical Nursery",
-                PasswordHash = "9946f05fee680fce966e41def648a94967505b624b40ace6ccf58c0688cca89e",
+                PasswordHash = development ? PublishedPasswords.Merchant : Hash(RandomPassword()),
                 Phone = "+962 7 9811 2233",
                 AccountStatus = "ACTIVE"
             };
@@ -95,7 +166,7 @@ CREATE TABLE dbo.PlantCareLogs (
             {
                 Email = "demo@agrismart.com",
                 FullName = "Agrismart Demo Customer",
-                PasswordHash = "588c55f3ce2b8569b153c5abbf13f9f74308b88a20017cc699b835cc93195d16",
+                PasswordHash = development ? PublishedPasswords.Customer : Hash(RandomPassword()),
                 Phone = "+962 7 7613 5123",
                 AccountStatus = "ACTIVE"
             };
@@ -155,7 +226,7 @@ CREATE TABLE dbo.PlantCareLogs (
             context.SaveChanges();
         }
 
-        var defaultStore = context.Stores.First();
+        var defaultStore = context.Stores.First(s=>!s.IsWarehouse);
 
         // 4. Seed Categories
         if (!context.Categories.Any())
@@ -304,6 +375,24 @@ CREATE TABLE dbo.PlantCareLogs (
             context.SaveChanges();
         }
 
+        // The existing schema requires a store owner. This internal principal cannot log in.
+        var warehouse = context.Stores.SingleOrDefault(s => s.IsWarehouse);
+        if (warehouse == null)
+        {
+            using var transaction = context.Database.BeginTransaction();
+            var owner=new UserEntity {Email=$"warehouse-{Guid.NewGuid():N}@agrismart.invalid", FullName="AgriSmart",
+                PasswordHash=Guid.NewGuid().ToString("N")+Guid.NewGuid().ToString("N"),AccountStatus="DISABLED"};
+            warehouse = new StoreEntity {
+                IsWarehouse=true,StoreName="AgriSmart Warehouse",StoreNameAr="مستودع أجري سمارت",
+                Merchant=new MerchantEntity {User=owner,BusinessName="AgriSmart",BusinessType="WAREHOUSE"},
+                Description="AgriSmart warehouse",Address="",City="Amman",Country="Jordan"
+            };
+            context.Stores.Add(warehouse);
+            context.SaveChanges();
+            WarehouseCatalog.Import(context, warehouse, plantCat, potCat, seedCat);
+            transaction.Commit();
+        }
+
         // 5b. Plant Protection catalog (pest & disease control). Idempotent, so databases created before this
         //     category existed receive it on the next start. Names/prices match the storefront catalog exactly,
         //     because orders are matched to products by NAME and priced from here.
@@ -357,7 +446,7 @@ CREATE TABLE dbo.PlantCareLogs (
 
             var product = new ProductEntity
             {
-                StoreId = defaultStore.StoreId,
+                StoreId = warehouse.StoreId,
                 CategoryId = protectionCat.CategoryId,
                 ProductName = item.Name,
                 ProductNameAr = item.NameAr,
@@ -381,6 +470,8 @@ CREATE TABLE dbo.PlantCareLogs (
             });
             context.SaveChanges();
         }
+
+
 
         // 6. Seed Coupons
         if (!context.Coupons.Any())
@@ -425,98 +516,6 @@ CREATE TABLE dbo.PlantCareLogs (
                 MinimumOrderAmount = 0m,
                 IsActive = true
             });
-            context.SaveChanges();
-        }
-
-        // 7. Seed Demo Orders (AGR-76190 and AGR-84021)
-        if (!context.Orders.Any())
-        {
-            var customer = context.Users.FirstOrDefault(u => u.Email == "demo@agrismart.com") ?? context.Users.First();
-            var fiddleProd = context.Products.FirstOrDefault(p => p.ProductName.Contains("Fiddle")) ?? context.Products.First();
-            var monsteraProd = context.Products.FirstOrDefault(p => p.ProductName.Contains("Monstera")) ?? context.Products.First();
-
-            var order1 = new OrderEntity
-            {
-                OrderNumber = "AGR-76190",
-                UserId = customer.UserId,
-                OrderStatus = "COMPLETED",
-                Subtotal = 24.00m,
-                DiscountAmount = 0m,
-                ShippingAmount = 0m,
-                TaxAmount = 0m,
-                TotalAmount = 24.00m,
-                ShipToNameSnapshot = customer.FullName,
-                ShipToPhoneSnapshot = customer.Phone ?? "+962 7 7613 5123",
-                ShipToAddressSnapshot = "Wasfi Al-Tal St, Al-Gardens",
-                ShipToCitySnapshot = "Amman",
-                ShipToCountrySnapshot = "Jordan",
-                CreatedAt = DateTime.UtcNow.AddDays(-14)
-            };
-
-            var order2 = new OrderEntity
-            {
-                OrderNumber = "AGR-84021",
-                UserId = customer.UserId,
-                OrderStatus = "PAID",
-                Subtotal = 61.49m,
-                DiscountAmount = 0m,
-                ShippingAmount = 0m,
-                TaxAmount = 0m,
-                TotalAmount = 61.49m,
-                ShipToNameSnapshot = customer.FullName,
-                ShipToPhoneSnapshot = customer.Phone ?? "+962 7 7613 5123",
-                ShipToAddressSnapshot = "Al-Madina Al-Monawara St",
-                ShipToCitySnapshot = "Amman",
-                ShipToCountrySnapshot = "Jordan",
-                CreatedAt = DateTime.UtcNow.AddDays(-3)
-            };
-
-            context.Orders.AddRange(order1, order2);
-            context.SaveChanges();
-
-            // Store orders and items
-            var storeOrder1 = new StoreOrderEntity
-            {
-                OrderId = order1.OrderId,
-                StoreId = defaultStore.StoreId,
-                FulfillmentStatus = "DELIVERED",
-                StoreSubtotal = 24.00m,
-                StoreTotal = 24.00m,
-                CreatedAt = DateTime.UtcNow.AddDays(-14)
-            };
-            var storeOrder2 = new StoreOrderEntity
-            {
-                OrderId = order2.OrderId,
-                StoreId = defaultStore.StoreId,
-                FulfillmentStatus = "ACCEPTED",
-                StoreSubtotal = 61.49m,
-                StoreTotal = 61.49m,
-                CreatedAt = DateTime.UtcNow.AddDays(-3)
-            };
-
-            context.StoreOrders.AddRange(storeOrder1, storeOrder2);
-            context.SaveChanges();
-
-            context.OrderItems.AddRange(
-                new OrderItemEntity
-                {
-                    StoreOrderId = storeOrder1.StoreOrderId,
-                    StoreId = defaultStore.StoreId,
-                    ProductId = fiddleProd.ProductId,
-                    ProductNameSnapshot = fiddleProd.ProductName,
-                    Quantity = 1,
-                    UnitPriceSnapshot = 24.00m
-                },
-                new OrderItemEntity
-                {
-                    StoreOrderId = storeOrder2.StoreOrderId,
-                    StoreId = defaultStore.StoreId,
-                    ProductId = monsteraProd.ProductId,
-                    ProductNameSnapshot = monsteraProd.ProductName,
-                    Quantity = 1,
-                    UnitPriceSnapshot = 34.99m
-                }
-            );
             context.SaveChanges();
         }
     }

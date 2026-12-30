@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="~/css/agrismart-admin-shell.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-admin-skin.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-icons.css" asp-append-version="true" />
+    <script src="~/js/reviews.js" asp-append-version="true"></script>
   </head>
   <body class="ag-admin admin-page customers-page" data-admin-page="true">
     <!-- SVG Sprite from index.html -->
@@ -133,10 +134,7 @@
             </footer>
           </article>
           <article>
-            <small>CUSTOMER CSAT</small><strong>4.9 <em>/ 5.0</em></strong>
-            <footer>
-              <b class="stars">★★★★★</b><span>520 verified reviews</span>
-            </footer>
+            <small>Reviews · التقييمات</small><strong id="reviewKpi">—</strong>
           </article>
           <article>
             <small>30-DAY PLANT WARRANTY</small><strong>0.8%</strong>
@@ -286,13 +284,8 @@
             <article class="customer-panel reviews-panel">
               <div class="customer-panel-head">
                 <div>
-                  <h2>Unboxing &amp; Delivery Review Moderation</h2>
-                  <p>
-                    Live ratings, hydration packaging checks, and customer
-                    unboxing snapshots awaiting storefront feature approval.
-                  </p>
+                  <h2>Reviews &amp; Ratings · التقييمات والبلاغات</h2>
                 </div>
-                <span class="triage-count">4 Needs Triage</span>
               </div>
               <div class="review-grid" id="reviewGrid"></div>
             </article>

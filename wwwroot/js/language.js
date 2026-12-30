@@ -3854,6 +3854,58 @@
   const textStates = new WeakMap();
   const attrStates = new WeakMap();
   const languageKey = "agrismartLanguage";
+  Object.assign(translations, {
+  "Admin sign in | Agrismart": "دخول الإدارة | أجري سمارت",
+  "Agrismart - Login": "تسجيل الدخول | أجري سمارت",
+  "Agrismart - My Account": "حسابي | أجري سمارت",
+  "Order Status & Review | Agrismart": "تتبع الطلب والتقييم | أجري سمارت",
+  "Agrismart - Create account": "إنشاء حساب | أجري سمارت",
+  "Analytics & Revenue | Agrismart Admin": "التحليلات والإيرادات | أجري سمارت",
+  "Categories & Rooms | Agrismart Admin": "التصنيفات | أجري سمارت",
+  "Customers & Reviews | Agrismart Admin": "العملاء والتقييمات | أجري سمارت",
+  "Dashboard Overview | Agrismart Admin": "لوحة الإدارة | أجري سمارت",
+  "Products & Inventory | Agrismart Admin": "المنتجات والمخزون | أجري سمارت",
+  "Orders & Fulfillment | Agrismart Admin": "الطلبات والتوصيل | أجري سمارت",
+  "Nurseries & Partner Management | Agrismart Admin": "إدارة المشاتل والشركاء | أجري سمارت",
+  "Settings & Operations | Agrismart Admin": "إعدادات التشغيل | أجري سمارت",
+  "Checkout - Agrismart Plant E-Commerce": "إتمام الشراء | أجري سمارت",
+  "Shopping Cart - Agrismart": "سلة التسوق | أجري سمارت",
+  "Order Complete - Agrismart": "تم تأكيد الطلب | أجري سمارت",
+  "Payment - Agrismart": "الدفع | أجري سمارت",
+  "About Agrismart | Agrismart": "من نحن | أجري سمارت",
+  "AI Assistant | Agrismart": "المساعد الذكي | أجري سمارت",
+  "Contact Us | Agrismart": "تواصل معنا | أجري سمارت",
+  "Nearby Stores & Nurseries | Agrismart": "متاجر ومشاتل قريبة | أجري سمارت",
+  "Partner Nurseries & Stores | Agrismart": "المشاتل والمتاجر | أجري سمارت",
+  "Merchant Profile & Account Settings | Agrismart": "حساب التاجر وإعداداته | أجري سمارت",
+  "Agrismart - Merchant Analytics & Reports": "تقارير التاجر | أجري سمارت",
+  "Agrismart - Merchant Support & Nursery Operations": "دعم التاجر وإدارة المشتل | أجري سمارت",
+  "Agrismart - Merchant & Nursery Portal": "لوحة التاجر | أجري سمارت",
+  "Merchant Orders & Fulfillment | Agrismart": "طلبات التاجر | أجري سمارت",
+  "Agrismart - Nursery Profile & Storefront Editor": "تعديل واجهة المشتل | أجري سمارت",
+  "Partner Nursery Storefront | Agrismart": "واجهة المشتل | أجري سمارت",
+  "My Storefront - Agrismart": "متجري | أجري سمارت",
+  "Agrismart - Merchant Wallet & Payouts": "المحفظة والدفعات | أجري سمارت",
+  "Agrismart - Peace Lily Product Details": "تفاصيل المنتج | أجري سمارت",
+  "Agrismart - Plants Catalog": "كتالوج النباتات | أجري سمارت",
+  "Pots & Accessories | Agrismart": "الأصص والإكسسوارات | أجري سمارت",
+  "Plant Protection | Agrismart": "وقاية النبات | أجري سمارت",
+  "Seeds & Fertilizers | Agrismart": "البذور والأسمدة | أجري سمارت",
+  "Privacy Policy - Agrismart": "الخصوصية | أجري سمارت",
+  "Home - Botanical Living & Smart Care - Agrismart": "الرئيسية | أجري سمارت",
+  "Your Overall Rating*": "تقييمك*",
+  "Rate & Review Your Order": "قيّم طلبك",
+  "What went well?": "شو أعجبك؟",
+  "Your Feedback & Experience": "ملاحظاتك وتجربتك",
+  "Customer Feedback": "تقييم الزبون",
+  "Submit Review": "إرسال التقييم",
+  "Update review": "تعديل التقييم",
+  "Select rating": "اختر التقييم",
+  "Reviews & Ratings": "التقييمات",
+  "No reviews yet": "لا توجد تقييمات بعد",
+  "Order not confirmed. Check My Orders before retrying. Your cart is saved.": "تعذّر تأكيد الطلب. راجع طلباتي قبل إعادة المحاولة. سلتك محفوظة."
+});
+  translations["Orders & Delivery Management | Agrismart Admin"]="إدارة الطلبات والتوصيل | أجري سمارت";
   const originalTitle = document.title.trim();
   let currentLanguage = "en";
 

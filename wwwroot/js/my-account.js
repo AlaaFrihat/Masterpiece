@@ -1,8 +1,7 @@
 (() => {
   const SESSION_KEY = "agrismartSession";
-  const USERS_KEY = "agrismartUsers";
   const ORDER_KEY = "agrismartLastOrder";
-  const ORDERS_KEY = "agrismartOrders";
+
   const PAYMENT_KEY = "agrismartPaymentMethods";
   const isArabic = () =>
     document.documentElement.lang === "ar" ||
@@ -333,110 +332,20 @@
     document.getElementById("addressStreet")?.focus();
   }
 
-  function syncWithMerchantOrders(orders) {
+  let liveOrders = [];
+  const readOrders = () => liveOrders.slice();
+  async function loadOrders() {
     try {
-      const merchantRaw = localStorage.getItem("agrismartMerchantOrders");
-      if (!merchantRaw) return;
-      const merchantOrders = JSON.parse(merchantRaw);
-      if (!Array.isArray(merchantOrders) || !merchantOrders.length) return;
-      const clean = (id) => String(id || "").replace(/^#/, "").trim().toLowerCase();
-      orders.forEach((order) => {
-        const cId = clean(order.id);
-        const match = merchantOrders.find((m) => clean(m.id) === cId);
-        if (match && match.status) {
-          order.status = match.status;
-          if (match.status === "delivered") {
-            order.deliveredAt = match.deliveredAt || order.deliveredAt || new Date().toISOString();
-          }
-        }
-      });
-    } catch {}
-  }
-
-  function readOrders() {
-    const stored = window.AgrismartAuth
-      ? window.AgrismartAuth.readUserData(ORDERS_KEY, [])
-      : read(ORDERS_KEY);
-    let orders = Array.isArray(stored) ? [...stored] : [];
-    const lastOrder = window.AgrismartAuth
-      ? window.AgrismartAuth.readUserData(ORDER_KEY, null)
-      : read(ORDER_KEY);
-    if (lastOrder && !orders.some((order) => order.id === lastOrder.id)) {
-      orders.unshift(lastOrder);
-      if (window.AgrismartAuth)
-        window.AgrismartAuth.writeUserData(ORDERS_KEY, orders);
-      else localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      const res = await fetch("/api/orderdesk/mine", {cache:"no-store"});
+      if (!res.ok) throw Error();
+      liveOrders = await res.json();
+      showOrders();
+    } catch {
+      const root = document.getElementById("accountOrderDetails");
+      if(root) root.textContent = isArabic() ? "تعذّر تحميل الطلبات" : "Unable to load orders";
     }
-    const accountEmail = (session.email || "").toLowerCase();
-    let userOrders = orders.filter(
-      (order) =>
-        !order.customerEmail ||
-        order.customerEmail.toLowerCase() === accountEmail,
-    );
-
-    if (userOrders.length === 0) {
-      const demoOrder1 = {
-        id: "AGR-88241",
-        customerEmail: session.email,
-        createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-        deliveryEnd: new Date(Date.now() + 86400000 * 2).toISOString(),
-        status: "accepted",
-        paymentMethod: "card",
-        paymentReference: "TXN-94021-VISA",
-        total: 58.5,
-        items: [
-          {
-            name: "Monstera Deliciosa (Swiss Cheese)",
-            category: "Indoor Plant",
-            price: 32.0,
-            qty: 1,
-            image:
-              "https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&w=400&q=80",
-          },
-          {
-            name: "Terracotta Cylinder Pot (Medium)",
-            category: "Pots & Accessories",
-            price: 26.5,
-            qty: 1,
-            image:
-              "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=400&q=80",
-          },
-        ],
-      };
-      const demoOrder2 = {
-        id: "AGR-76190",
-        customerEmail: session.email,
-        createdAt: new Date(Date.now() - 86400000 * 14).toISOString(),
-        deliveryEnd: new Date(Date.now() - 86400000 * 11).toISOString(),
-        deliveredAt: new Date(Date.now() - 86400000 * 11).toISOString(),
-        status: "delivered",
-        paymentMethod: "card",
-        paymentReference: "TXN-81092-VISA",
-        total: 24.0,
-        items: [
-          {
-            name: "Fiddle Leaf Fig (Ficus Lyrata)",
-            category: "Indoor Plant",
-            price: 24.0,
-            qty: 1,
-            image:
-              "https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=400&q=80",
-          },
-        ],
-      };
-      userOrders = [demoOrder1, demoOrder2];
-      orders.push(...userOrders);
-      if (window.AgrismartAuth)
-        window.AgrismartAuth.writeUserData(ORDERS_KEY, orders);
-      else localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-    }
-
-    // Always synchronize with latest status from merchant orders
-    syncWithMerchantOrders(orders);
-    syncWithMerchantOrders(userOrders);
-
-    return userOrders;
   }
+  window.addEventListener("focus", loadOrders);
 
   function orderDate(value, fallback = "") {
     if (!value) return fallback;
@@ -459,6 +368,7 @@
 
   function orderStatus(state) {
     const labels = {
+      ready:["Ready for pickup","جاهز للاستلام"],returned:["Returned","مرتجع"],failed:["Delivery failed","تعذّر التسليم"],pending_payment:["Awaiting payment","بانتظار الدفع"], refunded:["Refunded","مسترد"],
       accepted: ["Accepted", "مقبول"],
       processing: ["In Progress", "قيد التجهيز"],
       transit: ["On the Way", "في الطريق"],
@@ -470,13 +380,14 @@
 
   function orderStatusDescription(state) {
     const labels = {
+      ready:["Waiting for carrier pickup","بانتظار شركة التوصيل"],returned:["Returned to seller","أعيد للبائع"],failed:["Contact support for delivery","تواصل مع الدعم بخصوص التوصيل"],pending_payment:["Payment has not been confirmed.","لم يتم تأكيد الدفع."], refunded:["Payment refunded.","تم رد الدفعة."],
       accepted: ["Your order has been accepted.", "تم قبول طلبك."],
       processing: ["Your order is being prepared and packed.", "جاري تجهيز وتغليف طلبك."],
       transit: ["Your order is on the way.", "طلبك في طريقه إليك."],
       delivered: ["Your order has been delivered.", "تم توصيل طلبك."],
       cancelled: [
-        "This order was cancelled in this browser.",
-        "تم إلغاء هذا الطلب محليًا.",
+        "This order was cancelled.",
+        "تم إلغاء هذا الطلب.",
       ],
     };
     return (labels[state] || labels.accepted)[isArabic() ? 1 : 0];
@@ -581,7 +492,7 @@
         row.className = "account-order-product";
         const image = document.createElement("img");
         image.className = "account-order-product-image";
-        image.src = item.image || "assets/logo.svg";
+        image.src = item.image || "/assets/logo-clean.png";
         image.alt = item.name || (isArabic() ? "نبتة" : "Plant");
         image.loading = "lazy";
         const copy = document.createElement("div");
@@ -590,7 +501,7 @@
           copy,
           "span",
           "account-order-category",
-          item.category || (isArabic() ? "نبات" : "Plant"),
+          [item.storeName,orderStatus(item.state==="packing"?"processing":item.state),item.carrier,item.tracking].filter(Boolean).join(" · "),
         );
         addText(
           copy,
@@ -615,7 +526,8 @@
       statusWrap.className = "account-order-status-wrap";
       const rawState = String(order.status || "accepted").toLowerCase().trim();
       let state = "accepted";
-      if (rawState === "delivered" || rawState === "completed") {
+      if (["pending_payment","refunded","ready","failed","returned"].includes(rawState)) state=rawState;
+      else if (rawState === "delivered" || rawState === "completed") {
         state = "delivered";
       } else if (rawState === "cancelled") {
         state = "cancelled";
@@ -653,12 +565,8 @@
         track.type = "button";
         track.dataset.orderTrack = order.id;
       }
-      if (state === "delivered") {
-        let hasReview = false;
-        try {
-          const reviews = JSON.parse(localStorage.getItem("agrismartOrderReviews") || "{}");
-          if (reviews[order.id]) hasReview = true;
-        } catch {}
+      if (order.canReview) {
+        const hasReview = order.hasReview;
 
         const review = document.createElement("a");
         review.className = "account-order-action is-primary";
@@ -679,7 +587,7 @@
       );
       invoice.type = "button";
       invoice.dataset.orderInvoice = order.id;
-      if (state === "accepted") {
+      if (order.canCancel) {
         const cancel = addText(
           actions,
           "button",
@@ -700,7 +608,7 @@
     renderAddresses();
     resetAddressEditor();
     renderPaymentMethods();
-    showOrders();
+    loadOrders();
 
     // Tab Navigation
     const tabs = document.querySelectorAll("[data-account-tab]");
@@ -741,7 +649,7 @@
     // Orders card buttons (Track, Invoice, Cancel)
     const ordersRoot = document.getElementById("accountOrderDetails");
     if (ordersRoot) {
-      ordersRoot.addEventListener("click", (event) => {
+      ordersRoot.addEventListener("click", async (event) => {
         const orderId =
           event.target.dataset.orderTrack ||
           event.target.dataset.orderInvoice ||
@@ -767,31 +675,14 @@
               : "Are you sure you want to cancel this order?",
           );
           if (!approved) return;
-          const allOrders = window.AgrismartAuth
-            ? window.AgrismartAuth.readUserData(ORDERS_KEY, [])
-            : read(ORDERS_KEY);
-          const storedOrders = Array.isArray(allOrders) ? allOrders : [];
-          const targetOrder = storedOrders.find((item) => item.id === order.id);
-          if (targetOrder) targetOrder.status = "cancelled";
-          if (window.AgrismartAuth)
-            window.AgrismartAuth.writeUserData(ORDERS_KEY, storedOrders);
-          else localStorage.setItem(ORDERS_KEY, JSON.stringify(storedOrders));
-          const currentOrder = window.AgrismartAuth
-            ? window.AgrismartAuth.readUserData(ORDER_KEY, null)
-            : read(ORDER_KEY);
-          if (currentOrder?.id === order.id) {
-            if (window.AgrismartAuth)
-              window.AgrismartAuth.writeUserData(
-                ORDER_KEY,
-                targetOrder || order,
-              );
-            else
-              localStorage.setItem(
-                ORDER_KEY,
-                JSON.stringify(targetOrder || order),
-              );
-          }
-          showOrders();
+          event.target.disabled = true;
+          try {
+            const result = await fetch("/api/database/orders/status", {method:"POST",
+              headers:{"Content-Type":"application/json"},
+              body:JSON.stringify({orderId:order.id,expected:"NEW",status:"CANCELLED"})});
+            if(!result.ok) throw Error();
+          } catch { alert(isArabic() ? "تعذّر إلغاء الطلب" : "Could not cancel order"); }
+          await loadOrders();
         }
       });
     }
@@ -799,7 +690,8 @@
     // Logout
     const logoutBtn = document.querySelector("[data-account-logout]");
     if (logoutBtn) {
-      logoutBtn.addEventListener("click", () => {
+      logoutBtn.addEventListener("click", async () => {
+        if (!(await fetch("/api/database/logout",{method:"POST"})).ok) return;
         localStorage.removeItem(SESSION_KEY);
         sessionStorage.removeItem("agrismartCheckoutDetails");
         document.dispatchEvent(new Event("agrismart:sessionchange"));
@@ -1125,62 +1017,11 @@
           return;
         }
         try {
-          let seedUsers = [];
-          try {
-            const usersDataUrl = location.pathname.includes("/customer/") || location.pathname.includes("/admin/") || location.pathname.includes("/merchant/")
-              ? "../data/users.json"
-              : "data/users.json";
-            const response = await fetch(usersDataUrl, {
-              cache: "no-store",
-            });
-            if (response.ok) seedUsers = await response.json();
-          } catch {
-            seedUsers = [
-              {
-                name: "Agrismart Demo",
-                email: "demo@agrismart.com",
-                passwordHash:
-                  "588c55f3ce2b8569b153c5abbf13f9f74308b88a20017cc699b835cc93195d16",
-                accountType: "personal",
-              },
-            ];
-          }
-          const storedUsers = JSON.parse(
-            localStorage.getItem(USERS_KEY) || "[]",
-          );
-          const users = new Map(seedUsers.map((user) => [user.email, user]));
-          storedUsers.forEach((user) => users.set(user.email, user));
-          const user = users.get(session.email);
-          const digest = async (value) => {
-            const bytes = new TextEncoder().encode(value);
-            const hash = await crypto.subtle.digest("SHA-256", bytes);
-            return Array.from(new Uint8Array(hash), (byte) =>
-              byte.toString(16).padStart(2, "0"),
-            ).join("");
-          };
-          if (
-            !user ||
-            (user.passwordHash &&
-              user.passwordHash !== (await digest(currentPassword)))
-          ) {
-            status(
-              "passwordStatus",
-              "The current password is incorrect.",
-              "كلمة المرور الحالية غير صحيحة.",
-            );
+          const problem = await window.AgrismartAuth.changePassword(currentPassword, nextPassword);
+          if (problem) {
+            status("passwordStatus", problem, problem);
             return;
           }
-          const updated = {
-            name: session.name,
-            email: session.email,
-            passwordHash: await digest(nextPassword),
-            accountType: session.accountType || "personal",
-          };
-          const nextUsers = storedUsers.filter(
-            (item) => item.email !== session.email,
-          );
-          nextUsers.push(updated);
-          localStorage.setItem(USERS_KEY, JSON.stringify(nextUsers));
           form.reset();
           status(
             "passwordStatus",

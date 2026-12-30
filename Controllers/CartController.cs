@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AgrismartMVC.Controllers;
 
+[Authorize]
 public class CartController : Controller
 {
     [HttpGet]

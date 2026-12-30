@@ -403,13 +403,7 @@
           </div>
           <div class="pt-3">
             <h3 class="text-xs font-bold text-gray-900 truncate">${esc(name)}</h3>
-            <div class="flex items-center space-x-1 text-[11px] text-gray-500 mt-1">
-              <i class="fa-solid fa-star text-amber-400"></i>
-              <span class="font-bold text-gray-700">${d.rating}</span>
-              <span>(${d.reviews})</span>
-              <span>•</span>
-              <span>${d.sold} ${esc(pick(LABELS.sold))}</span>
-            </div>
+
             <div class="flex items-center space-x-1.5 mt-2">
               ${off ? `<span class="bg-[#c62828] text-white text-[10px] font-bold px-1 rounded">${off}%</span>` : ""}
               <span class="text-xs font-bold text-gray-900">${money(p.price)}</span>
@@ -446,7 +440,7 @@
       ar: nameAr,
       tagExtra: SELLER,
       sku: "AGM-" + String(mp.id).replace(/^merch_/i, "").toUpperCase().padStart(3, "0"),
-      cat: MERCHANT_CATEGORY[mp.category] || MERCHANT_CATEGORY.indoor,
+      cat: mp.categoryId ? [mp.category, mp.categoryAr || mp.category] : MERCHANT_CATEGORY[mp.category] || MERCHANT_CATEGORY.indoor,
       rating: 4.9, reviews: 24, sold: mp.sold || 0, old: null, pets: null,
       sum: [
         `${name}${botanical ? ` (${botanical})` : ""}, sold by ${SELLER[0]}.${traits.length ? " " + traits.join(", ") + "." : ""}`,
@@ -756,11 +750,7 @@
       if (title) title.textContent = isAr() ? d.ar : product.name;
     }
 
-    // Items without real rating data show no rating at all.
-    set("pd-rating", d.rating == null ? "" :
-      `<div class="flex text-amber-400 text-sm">${stars(d.rating)}</div>` +
-      `<span class="font-bold text-gray-700">${d.rating}</span>` +
-      `<span class="text-gray-500 font-normal">(${d.reviews} ${esc(pick(LABELS.review))})</span>`);
+
 
     set("pd-summary", esc(pick(d.sum)));
     renderGlance(d.glance ? d.glance() : plantGlance(product.name));

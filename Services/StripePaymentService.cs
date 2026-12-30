@@ -89,7 +89,7 @@ public class StripePaymentService
             ClientReferenceId = order.OrderNumber,
             CustomerEmail = string.IsNullOrWhiteSpace(customerEmail) ? null : customerEmail,
             LineItems = lineItems,
-            ExpiresAt = DateTime.UtcNow.AddMinutes(30),
+            ExpiresAt = order.PaymentDeadline.HasValue ? DateTime.SpecifyKind(order.PaymentDeadline.Value,DateTimeKind.Utc).AddMinutes(-2) : DateTime.UtcNow.AddMinutes(30),
             SuccessUrl = $"{baseUrl}/Cart/Payment?stripe_return=success&session_id={{CHECKOUT_SESSION_ID}}",
             CancelUrl = $"{baseUrl}/Cart/Payment?stripe_return=cancel&order={Uri.EscapeDataString(order.OrderNumber)}",
             Metadata = new Dictionary<string, string> { ["order_number"] = order.OrderNumber }
@@ -183,10 +183,11 @@ public class StripePaymentService
     /// <summary>Cancels card orders that were never paid (Stripe sessions live 30 minutes).</summary>
     public async Task<int> CleanupAbandonedAsync()
     {
-        var cutoff = DateTime.UtcNow.AddMinutes(-35);
+        var now = DateTime.UtcNow;
+        var cutoff = now.AddMinutes(-35);
         var stale = await _context.Orders
             .Include(o => o.StoreOrders).ThenInclude(so => so.Items)
-            .Where(o => o.OrderStatus == PendingStatus && o.CreatedAt < cutoff)
+            .Where(o => o.OrderStatus == PendingStatus && (o.PaymentDeadline==null ? o.CreatedAt < cutoff : o.PaymentDeadline < now))
             .ToListAsync();
         var cancelled = 0;
         foreach (var order in stale)

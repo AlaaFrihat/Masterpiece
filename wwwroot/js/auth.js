@@ -1,8 +1,8 @@
 (() => {
-  const USERS_KEY = "agrismartUsers";
+
   const SESSION_KEY = "agrismartSession";
   const RETURN_KEY = "agrismartReturnAfterLogin";
-  let seedUsers = null;
+
   let loginRedirectInProgress = false;
   const read = (key) => {
     try {
@@ -64,39 +64,18 @@
     }
   }
   const save = (key, value) => localStorage.setItem(key, JSON.stringify(value));
-  const DEFAULT_SEED_USERS = [
-    {
-      name: "Agrismart Demo",
-      email: "demo@agrismart.com",
-      passwordHash:
-        "588c55f3ce2b8569b153c5abbf13f9f74308b88a20017cc699b835cc93195d16",
-      accountType: "personal",
-    },
-    {
-      name: "Al-Rawabi Botanical Nursery",
-      email: "trader@agrismart.com",
-      passwordHash:
-        "9946f05fee680fce966e41def648a94967505b624b40ace6ccf58c0688cca89e",
-      accountType: "business",
-      business: {
-        name: "Al-Rawabi Botanical Nursery",
-        type: "Plant nursery",
-        phone: "+962 7 9811 2233",
-        country: "Jordan",
-        city: "Amman",
-        address: "Wasfi Al-Tal St, Al-Gardens, Amman",
-        contactEmail: "rawabi.nursery@agrismart.com",
-      },
-    },
-    {
-      name: "Sarah Alaa",
-      email: "admin@agrismart.com",
-      passwordHash:
-        "3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121",
-      accountType: "admin",
-      role: "admin",
-    },
-  ];
+  const identity = document.body.dataset.identity;
+  if (identity !== undefined) {
+    const server = JSON.parse(identity);
+    const previous = currentUser();
+    if (!server) {
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem("agrismartAdminSession");
+    } else {
+      save(SESSION_KEY, {...(previous?.email === server.email ? previous : {}), ...server});
+      if (server.role !== "admin") localStorage.removeItem("agrismartAdminSession");
+    }
+  }
 
   const isSubfolder = () =>
     location.pathname.includes("/admin/") ||
@@ -112,23 +91,7 @@
     return isSubfolder() ? "../" + relativePath : relativePath;
   };
 
-  async function getUsers() {
-    const savedUsers = read(USERS_KEY);
-    if (seedUsers === null) {
-      try {
-        const usersUrl = resolveAppUrl("data/users.json");
-        const response = await fetch(usersUrl, { cache: "no-store" });
-        seedUsers = response.ok ? await response.json() : DEFAULT_SEED_USERS;
-      } catch {
-        seedUsers = DEFAULT_SEED_USERS;
-      }
-    }
-    const usersByEmail = new Map();
-    [...seedUsers, ...savedUsers].forEach((user) =>
-      usersByEmail.set(user.email, user),
-    );
-    return [...usersByEmail.values()];
-  }
+
   // Establishes the server-side auth cookie that the API requires (orders, admin, merchant actions).
   const serverPost = async (path, body) => {
     if (location.protocol === "file:") return null;
@@ -143,26 +106,40 @@
       return null;
     }
   };
-  async function establishServerSession(user, password) {
-    const res = await serverPost("login", { email: user.email, password });
-    if (res && res.status === 401) {
-      // Account exists only in this browser (registered before server accounts): create it server-side.
-      await serverPost("register", {
-        name: user.name,
-        email: user.email,
-        password,
-        accountType: user.accountType === "business" ? "business" : "personal",
-      });
+  async function authenticate(path, payload) {
+    const res = await serverPost(path, payload);
+    const result = await res?.json().catch(() => null);
+    if (res?.status === 429) {
+      const minutes = Math.max(1, Math.ceil(Number(res.headers.get("Retry-After")) / 60) || 1);
+      message(`Too many attempts. Try again in ${minutes} min.`, `محاولات كثيرة. حاول مرة أخرى بعد ${minutes} دقيقة.`);
+      return null;
     }
+    if (!res?.ok || !result?.user) {
+      message(res?.status === 401 ? "Invalid email or password." : res?.status === 409 ? "Account already registered." : "Could not sign in or register. Check your details and connection.",
+        res?.status === 401 ? "البريد أو كلمة المرور غير صحيحة." : res?.status === 409 ? "الحساب مسجل مسبقاً." : "تعذر الدخول أو التسجيل. تحقق من البيانات والاتصال.");
+      return null;
+    }
+    const user = result.user;
+    user.accountType = user.role === "merchant" ? "business" : user.role === "admin" ? "admin" : "personal";
+    user.businessName = payload.business?.name || user.businessName || "";
+    save(SESSION_KEY,user);
+    if(user.role !== "admin") localStorage.removeItem("agrismartAdminSession");
+    return user;
   }
-  const hash = async (value) => {
-    const bytes = new TextEncoder().encode(value);
-    const digest = await crypto.subtle.digest("SHA-256", bytes);
-    return Array.from(new Uint8Array(digest), (byte) =>
-      byte.toString(16).padStart(2, "0"),
-    ).join("");
-  };
   const isArabic = () => document.documentElement.lang === "ar";
+  // Changes the password on the server. Returns null on success, otherwise the reason in the page language.
+  async function changePassword(currentPassword, newPassword) {
+    const ar = isArabic();
+    const res = await serverPost("change-password", { currentPassword, newPassword });
+    if (res?.ok) return null;
+    const code = (await res?.json().catch(() => null))?.code;
+    if (code === "current") return ar ? "كلمة المرور الحالية غير صحيحة." : "The current password is incorrect.";
+    if (code === "short") return ar ? "استخدم 8 أحرف على الأقل لكلمة المرور الجديدة." : "Use at least 8 characters for the new password.";
+    if (code === "reused") return ar ? "اختر كلمة مرور جديدة، غير القديمة وغير التجريبية." : "Choose a new password that is not the old or demo one.";
+    if (res?.status === 429) return ar ? "محاولات كثيرة. حاول لاحقاً." : "Too many attempts. Try again later.";
+    if (res?.status === 401) return ar ? "انتهت الجلسة. سجّل الدخول مجدداً." : "Your session expired. Please sign in again.";
+    return ar ? "تعذر تحديث كلمة المرور. حاول لاحقاً." : "Could not update password. Please try again.";
+  }
   const message = (english, arabic) =>
     window.alert(isArabic() ? arabic : english);
 
@@ -236,6 +213,7 @@
     requireLogin,
     readUserData,
     writeUserData,
+    changePassword,
   };
 
   function renderControls() {
@@ -361,11 +339,11 @@
     renderControls();
     document.addEventListener("agrismart:languagechange", renderControls);
     document.addEventListener("agrismart:sessionchange", renderControls);
-    document.addEventListener("click", (event) => {
+    document.addEventListener("click", async (event) => {
       const control = event.target.closest("[data-auth-control]");
       if (!control || !currentUser()) return;
       event.preventDefault();
-      serverPost("logout", {});
+      if (!(await serverPost("logout", {}))?.ok) return message("Logout failed.","تعذر تسجيل الخروج.");
       localStorage.removeItem(SESSION_KEY);
       localStorage.removeItem("agrismartAdminSession");
       sessionStorage.removeItem("agrismartCheckoutDetails");
@@ -396,27 +374,9 @@
           ?.value.trim()
           .toLowerCase();
         const password = document.getElementById("password")?.value || "";
-        const user = (await getUsers()).find((entry) => entry.email === email);
-        if (!user || user.passwordHash !== (await hash(password))) {
-          message(
-            "Email or password is incorrect.",
-            "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-          );
-          return;
-        }
-        save(SESSION_KEY, {
-          email: user.email,
-          name: user.name,
-          accountType: user.accountType || "personal",
-          businessName: user.business?.name || "",
-        });
-        await establishServerSession(user, password);
-        const sub = isSubfolder();
-        if (
-          user.accountType === "admin" ||
-          user.role === "admin" ||
-          user.email === "admin@agrismart.com"
-        ) {
+        const user = await authenticate("login",{email,password});
+        if (!user) return;
+        if (user.role === "admin") {
           localStorage.setItem(
             "agrismartAdminSession",
             JSON.stringify({
@@ -451,6 +411,8 @@
               : "index.html",
           );
         }
+        if (/^\/merchant\//i.test(returnTo) && user.role !== "merchant" && !/^\/merchant\/store(?:[?#]|$)/i.test(returnTo)) returnTo = "/";
+        if (/^\/admin\//i.test(returnTo) && user.role !== "admin") returnTo = "/";
         location.href = returnTo;
       });
     }
@@ -474,15 +436,7 @@
           );
           return;
         }
-        const users = read(USERS_KEY);
-        const allUsers = await getUsers();
-        if (allUsers.some((user) => user.email === email)) {
-          message(
-            "An account with this email already exists.",
-            "يوجد حساب مسجل بهذا البريد الإلكتروني.",
-          );
-          return;
-        }
+
         const business =
           accountType === "business"
             ? {
@@ -523,21 +477,8 @@
                 notes: document.getElementById("businessNotes").value.trim(),
               }
             : null;
-        users.push({
-          name,
-          email,
-          passwordHash: await hash(password),
-          accountType,
-          business,
-        });
-        save(USERS_KEY, users);
-        await serverPost("register", { name, email, password, accountType });
-        save(SESSION_KEY, {
-          name,
-          email,
-          accountType,
-          businessName: business?.name || "",
-        });
+        const user = await authenticate("register",{name,email,password,accountType,business});
+        if (!user) return;
         let returnTo = "";
         try {
           returnTo = safeReturnPath(
@@ -560,6 +501,8 @@
               : "index.html",
           );
         }
+        if (/^\/merchant\//i.test(returnTo) && user.role !== "merchant" && !/^\/merchant\/store(?:[?#]|$)/i.test(returnTo)) returnTo = "/";
+        if (/^\/admin\//i.test(returnTo) && user.role !== "admin") returnTo = "/";
         location.href = returnTo;
       });
     }

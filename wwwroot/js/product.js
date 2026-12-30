@@ -21,7 +21,7 @@ tailwind.config = {
   },
 };
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const pathParts = window.location.pathname.split("/").filter(Boolean);
   const pathId = pathParts.length > 2 && pathParts[pathParts.length - 2].toLowerCase() === "details" ? pathParts[pathParts.length - 1] : "";
@@ -56,10 +56,16 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
   // Products listed by a nursery live in localStorage (merchant dashboard), not in the plant catalog.
-  const merchantProduct = (window.AgrismartProductContent
+  let merchantProduct = (window.AgrismartProductContent
     ? window.AgrismartProductContent.readMerchantProducts()
     : []
   ).find((p) => String(p.id).toLowerCase() === requestedId);
+  if (/^db_\d+$/.test(requestedId)) {
+    const items = await fetch("/api/database/products").then(r => r.ok ? r.json() : []).catch(() => []);
+    const item = items.find(p => "db_" + p.id === requestedId);
+    if (!item) { location.replace("/Shop"); return; }
+    merchantProduct = {...item, id:requestedId, botanical:item.botanicalName};
+  }
   if (merchantProduct) {
     activeProduct = {
       id: merchantProduct.id,
@@ -106,7 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // If connected to server, asynchronously check database for live product info
-  if (window.location.protocol !== "file:") {
+  if (!merchantProduct && window.location.protocol !== "file:") {
     fetch("/api/database/products")
       .then((res) => res.ok ? res.json() : [])
       .then((dbProducts) => {
@@ -118,7 +124,11 @@ document.addEventListener("DOMContentLoaded", () => {
           wanted.includes(String(p.name || "").toLowerCase()) ||
           wanted.includes(String(p.nameAr || "").toLowerCase())
         );
-        if (matched && !activeProduct.merchant && !activeProduct.item) {
+        if (matched && !activeProduct.merchant) {
+        activeProduct.seller=matched;
+        sellerLabel.textContent=matched.store;
+        activeProduct.databaseId=matched.id;
+        displayReviews();
           if (Number(matched.price) > 0) activeProduct.price = Number(matched.price);
           if (Number.isFinite(Number(matched.stock))) activeProduct.stock = Number(matched.stock);
           if (botanicalSub && matched.botanicalName) botanicalSub.textContent = matched.botanicalName;
@@ -143,6 +153,9 @@ document.addEventListener("DOMContentLoaded", () => {
     nameHeader.textContent = activeProduct.name;
     if (!window.AgrismartProductContent) document.title = `Agrismart - ${activeProduct.name} Product Details`;
   }
+  const sellerLabel=document.createElement("small");
+  sellerLabel.textContent=merchantProduct?.store||"";
+  nameHeader?.after(sellerLabel);
   const botanicalSub = document.querySelector(".botanical-subname, .text-gray-400.italic");
   if (botanicalSub && activeProduct.botanical) botanicalSub.textContent = activeProduct.botanical;
 
@@ -164,7 +177,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const currentPriceEl = document.querySelector("#pd-price .text-2xl");
       const currentPrice = currentPriceEl ? parseFloat(currentPriceEl.textContent.replace(/[^\d.-]/g, "")) || activeProduct.price : activeProduct.price;
       if (typeof window.addToCart === "function") {
-        window.addToCart(activeProduct.id, activeProduct.name, currentPrice, activeProduct.img, qty, activeProduct.cartCategory);
+        window.addToCart(activeProduct.id, activeProduct.name, currentPrice, activeProduct.img, qty, activeProduct.cartCategory,activeProduct.seller||activeProduct.merchant);
       }
     });
   }
@@ -177,7 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const currentPriceEl = document.querySelector("#pd-price .text-2xl");
       const currentPrice = currentPriceEl ? parseFloat(currentPriceEl.textContent.replace(/[^\d.-]/g, "")) || activeProduct.price : activeProduct.price;
       if (typeof window.addToCart === "function") {
-        window.addToCart(activeProduct.id, activeProduct.name, currentPrice, activeProduct.img, qty, activeProduct.cartCategory);
+        window.addToCart(activeProduct.id, activeProduct.name, currentPrice, activeProduct.img, qty, activeProduct.cartCategory,activeProduct.seller||activeProduct.merchant);
       }
       window.location.href = "/Cart/Checkout";
     });
@@ -356,6 +369,12 @@ document.addEventListener("DOMContentLoaded", () => {
     descContent.parentNode.insertBefore(revContent, addContent.nextSibling);
   }
 
+  function displayReviews(){
+    const id=activeProduct.databaseId || (/^db_\d+$/.test(requestedId)?requestedId.slice(3):null);
+    window.publishedReviews(revContent,document.getElementById("pd-rating"),id?{productId:id}:{label:activeProduct.name});
+  }
+  displayReviews();
+  document.addEventListener("agrismart:languagechange",displayReviews);
   const allTabContents = [descContent, addContent, revContent];
 
   tabs.forEach((tab) => {

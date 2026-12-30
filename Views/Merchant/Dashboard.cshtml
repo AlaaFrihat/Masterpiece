@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="~/css/agrismart-dash.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-merchant-ds.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-icons.css" asp-append-version="true" />
+    <script src="~/js/reviews.js" asp-append-version="true"></script>
   </head>
 
   <body class="merchant-sidebar-mode" data-requires-auth="true">
@@ -327,6 +328,7 @@
             Orders &amp; inventory
             <span class="ag-sr" id="badgeInventoryCount">0</span><span class="ag-sr" id="badgeOrdersCount">0</span>
           </button>
+          <button class="merchant-tab-btn" data-tab="reviews" type="button" data-ar="التقييمات">Reviews &amp; Ratings</button>
           <button class="merchant-tab-btn" data-tab="wholesale" type="button">Wholesale sourcing</button>
           <button class="merchant-tab-btn" data-tab="coupons" type="button">
             Customer coupons
@@ -335,6 +337,7 @@
         </nav>
 
         <!-- ══════════════ TAB 2: INCOMING ORDERS ══════════════ -->
+        <section class="merchant-panel" id="panel-reviews"><div class="table-card" style="padding:20px"><h2 data-ar="التقييمات">Reviews &amp; Ratings</h2><div id="merchantReviews"></div></div></section>
         <section class="merchant-panel" id="panel-orders">
           <div class="table-card">
             <div class="ag-card-head">
@@ -345,7 +348,7 @@
                   <option value="all">All</option>
                   <option value="new">New</option>
                   <option value="packing">Packing</option>
-                  <option value="transit">In transit</option>
+                  <option value="ready" data-ar="جاهز للاستلام">Ready</option><option value="transit">In transit</option>
                   <option value="delivered">Delivered</option>
                 </select>
               </div>
@@ -474,7 +477,7 @@
             <article class="wholesale-card">
               <img
                 class="wholesale-card__img"
-                src="https://images.unsplash.com/photo-1592417817098-8f3d6910609f?w=500&auto=format&fit=crop&q=80"
+                src="~/assets/hero-plants.jpg"
                 alt="Propagation Trays"
               />
               <div class="wholesale-card__body">
@@ -1545,7 +1548,8 @@ Keep upright in cargo bed. Shield from direct midday sun. Deliver within 3 hours
     <script src="~/js/language.js"></script>
     <script src="~/js/header.js"></script>
     <script src="~/js/coupon-manager.js"></script>
-    <script src="~/js/merchant-dashboard.js"></script>
+    <script src="~/js/merchant-orders.js" asp-append-version="true"></script>
+    <script src="~/js/merchant-dashboard.js" asp-append-version="true"></script>
     <script src="~/js/merchant-sidebar.js"></script>
   </body>
 </html>

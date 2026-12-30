@@ -1,208 +1,185 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const people = [
-    [
-      "Sarah Mansour",
-      "sarah.mansour@agrismart.jo",
-      "Primary Contact",
-      "Nursery Lead",
-      "SM",
-      "2FA Enabled",
-    ],
-    [
-      "Alaa Frihat",
-      "alaa.frihat@agrismart.jo",
-      "Current Session",
-      "Operations Lead",
-      "AF",
-      "2FA Enabled",
-    ],
-    [
-      "Nour Haddad",
-      "nour.h@agrismart.jo",
-      "",
-      "Fulfillment Specialist",
-      "NH",
-      "2FA Enabled",
-    ],
-    [
-      "Dr. Kareem Al-Husseini",
-      "kareem.botanics@agrismart.jo",
-      "",
-      "Chief Botanist / QA",
-      "KA",
-      "SMS 2FA Pending",
-    ],
-  ];
-  const list = document.getElementById("teamList");
-  const drawPeople = () => {
-    list.innerHTML = people
-      .map(
-        (p) =>
-          `<div class="team-row"><span class="team-avatar">${p[4]}</span><span class="team-person"><strong>${p[0]} ${p[2] ? `<em>${p[2]}</em>` : ""}</strong><small>${p[1]}</small></span><span class="team-security">♢ ${p[5]}</span><span class="team-role">${p[3]}</span><button class="team-menu" aria-label="Team member options">⋮</button></div>`,
-      )
-      .join("");
-  };
-  drawPeople();
-  const toast = (text) => {
-    const el = document.getElementById("settingsToast");
-    el.textContent = text;
-    el.classList.add("show");
-    setTimeout(() => el.classList.remove("show"), 2400);
-  };
-  const controlNodes = () => [
-    ...document.querySelectorAll(
-      ".settings-fields input,.settings-fields select,.settings-card .switch input",
-    ),
-  ];
-  const snapshot = () =>
-    controlNodes().map((input) =>
-      input.type === "checkbox" ? input.checked : input.value,
-    );
-  const applySnapshot = (values) =>
-    controlNodes().forEach((input, index) => {
-      if (values?.[index] === undefined) return;
-      if (input.type === "checkbox") input.checked = Boolean(values[index]);
-      else input.value = values[index];
+(()=>{
+  const $=id=>document.getElementById(id),form=$("opsForm"),tabs=$("opsTabs"),msg=$("opsMessage");
+  const save=$("opsSave"),undo=$("opsUndo"),search=$("settingsSearch");
+  const t=(en,ar)=>document.documentElement.lang==="ar"?ar:en;
+  let source,p,changes,active=0,busy=false,dirty=false;
+  function add(parent,tag,text="",cls=""){
+    const n=document.createElement(tag);n.textContent=text;n.className=cls;parent.append(n);return n;
+  }
+  function button(parent,text,onClick,cls=""){
+    const b=add(parent,"button",text,cls);b.type="button";b.onclick=onClick;return b;
+  }
+  function message(text,error=false){msg.textContent=text;msg.dataset.error=String(error);}
+  function mark(value=true){
+    dirty=value;save.disabled=undo.disabled=busy||!dirty;
+    if(dirty)message(t("Unsaved changes","تغييرات غير محفوظة"));
+  }
+  function card(section,title,caption,wide=false){
+    const a=add(section,"article","",wide?"wide":"");add(a,"h2",title);
+    if(caption)add(a,"p",caption);return a;
+  }
+  function field(parent,label,obj,key,type="text",max=100,optional=false){
+    const el=add(add(parent,"label",label),"input");
+    el.type=type;el.required=!optional;el.value=obj[key]??"";
+    if(type==="number"){
+      el.step="0.01";el.min="0";el.max=String(max);el.dir="ltr";
+    }else el.maxLength=max;
+    el.oninput=()=>{obj[key]=type==="number"?(el.value===""?null:Number(el.value)):el.value;mark();};
+    return el;
+  }
+  function toggle(parent,label,obj,key,callback){
+    const row=add(parent,"label","","ops-row");add(row,"span",label);
+    const c=add(row,"input");c.type="checkbox";c.checked=obj[key];
+    c.onchange=()=>{obj[key]=c.checked;mark();callback?.(c.checked);};return c;
+  }
+  function select(parent,text,options,value,callback){
+    const row=add(parent,"label","","ops-row");add(row,"span",text);
+    const el=add(row,"select");
+    for(const [key,label] of Object.entries(options))el.add(new Option(label,key));
+    el.value=value;el.onchange=()=>{callback(el.value);mark();};return el;
+  }
+  function show(index){
+    active=index;
+    const term=search?.value.toLowerCase().trim();
+    [...form.children].forEach((sec,i)=>{
+      let matches=false;
+      for(const a of sec.children){
+        const words=a.textContent+" "+[...a.querySelectorAll("input")].map(x=>x.value).join(" ");
+        a.hidden=!!term&&!words.toLowerCase().includes(term);matches||=!a.hidden;
+      }
+      sec.hidden=term?!matches:i!==index;
+      tabs.children[i].setAttribute("aria-current",String(!term&&i===index));
     });
-  const savedSettings = () => {
-    try {
-      return JSON.parse(
-        localStorage.getItem("agrismartAdminSettings") || "null",
-      );
-    } catch {
-      return null;
+  }
+  function render(){
+    tabs.replaceChildren();form.replaceChildren();
+    $("opsTitle").textContent=t("Platform & operations","إعدادات المنصة والعمليات");
+    $("opsVersion").textContent=p.name+"  /  "+t("Revision ","نسخة ")+p.revision;
+    save.textContent=t("Save changes","حفظ التعديلات");undo.textContent=t("Discard","إلغاء التعديلات");
+    const sections=[t("Platform","المنصة"),t("Warehouse","المستودع"),t("Delivery","التوصيل"),t("Nurseries","المشاتل"),t("Payments & tax","الدفع والضريبة"),t("Team & alerts","الفريق والتنبيهات")].map((title,i)=>{
+      button(tabs,title,()=>{if(search)search.value="";show(i);});
+      return add(form,"section");
+    });
+    const [general,warehouse,delivery,nurseries,payment,team]=sections;
+    const profile=card(general,t("Store profile","معلومات المنصة"),t("Public details for customers.","معلومات تظهر للزبائن."));
+    const logo=add(profile,"img");logo.src=p.logo;logo.alt=p.name;
+    field(profile,t("Platform name","اسم المنصة"),p,"name","text",80);
+    const path=field(profile,t("Logo file under /assets/","مسار الشعار تحت /assets/"),p,"logo","text",300);
+    path.onchange=()=>{if(/^\/assets\/[\w/-]+\.(svg|png|jpg|jpeg|webp)$/.test(p.logo))logo.src=p.logo;};
+    field(profile,t("Customer email","بريد التواصل"),p,"email","email",200,true);
+    field(profile,t("Telephone","الهاتف"),p,"phone","tel",35,true);
+    const history=card(general,t("Save history","سجل الحفظ"),t("Last ten revisions · Amman time","آخر عشر نسخ بتوقيت عمّان"));
+    if(!source.history.length)add(history,"p",t("Using original settings","الإعدادات الأصلية قيد الاستخدام"));
+    for(const h of source.history){
+      const row=add(history,"div","","ops-row");
+      add(row,"strong","#"+h.revision+" · "+h.fullName);
+      add(row,"small",new Date(h.savedUtc.replace(/Z?$/,"Z")).toLocaleString(undefined,{timeZone:"Asia/Amman"}));
     }
-  };
-  const initialValues = snapshot();
-  applySnapshot(savedSettings());
-  const tabButtons = [...document.querySelectorAll("[data-settings-tab]")],
-    panels = [...document.querySelectorAll("[data-settings-panel]")];
-  tabButtons.forEach((button) =>
-    button.addEventListener("click", () => {
-      tabButtons.forEach((item) =>
-        item.classList.toggle("active", item === button),
-      );
-      const tab = button.dataset.settingsTab;
-      panels.forEach((panel) => {
-        panel.hidden =
-          panel.dataset.settingsPanel !== tab &&
-          !(tab === "general" && panel.dataset.settingsPanel === "nursery");
-      });
-      if (tab === "general") {
-        document.querySelector(".protocols-card").hidden = false;
-        document.querySelector(".team-card").hidden = false;
+    const wh=card(warehouse,t("AgriSmart warehouse","مستودع أجري سمارت"),t("One warehouse, separate from partner inventory.","مستودع واحد مستقل عن مخزون المشاتل."));
+    field(wh,t("City","المدينة"),p,"city","text",100);
+    field(wh,t("Address","العنوان"),p,"address","text",300,true);
+    field(wh,t("Alert at or below (units)","التنبيه عند هذه الكمية أو أقل"),p,"lowStock","number",100000).step="1";
+    const pickup=card(warehouse,t("Pickup instructions","تعليمات الاستلام"),t("Shared with the nursery on its Orders page.","تظهر للمشتل في صفحة الطلبات."));
+    field(pickup,t("Packing and handover","التجهيز والتسليم"),p,"pickup","text",400,true);
+    const companies=card(delivery,t("Delivery companies","شركات التوصيل"),t("With no companies, delivery stays free and assignment is manual. Once configured, only covered regions are available. The lowest eligible fee applies once per order after discounts. Leave the free threshold blank to disable it.","دون شركات يبقى التوصيل مجانياً والتعيين يدوياً. عند إضافة شركات يُتاح الطلب للمحافظات المغطاة فقط. تُطبق أقل أجرة مرة واحدة بعد الخصم. اترك حد التوصيل المجاني فارغاً لتعطيله."),true);
+    button(companies,t("+ Add company","+ إضافة شركة"),()=>{
+      p.companies.push({name:"",enabled:true,rates:[]});mark();if(search)search.value="";active=2;render();
+      delivery.lastElementChild.querySelector("input").focus();
+    },"ops-primary");
+    p.companies.forEach((c,i)=>{
+      const box=card(delivery,c.name||t("New company","شركة جديدة"),"",true);
+      field(box,t("Company name","اسم الشركة"),c,"name","text",120);
+      toggle(box,t("Enabled","مفعّلة"),c,"enabled");
+      for(const [region,ar] of Object.entries(source.regions)){
+        const row=add(box,"div","","ops-rate");
+        const existing=c.rates.find(r=>r.region===region);
+        const rate=existing||{region,fee:0,freeFrom:null};
+        const state={checked:!!existing};
+        toggle(row,t(region,ar),state,"checked",enabled=>{
+          if(enabled)c.rates.push(rate);else c.rates=c.rates.filter(r=>r.region!==region);
+          fee.disabled=free.disabled=!enabled;
+        });
+        const fee=field(row,t("Fee ($)","الأجرة ($)"),rate,"fee","number",100000);
+        const free=field(row,t("Free from ($)","مجاني بدءاً من ($)"),rate,"freeFrom","number",10000000,true);
+        fee.disabled=free.disabled=!existing;
       }
-      if (tab === "nursery") {
-        document.querySelector(".protocols-card").hidden = false;
-        document.querySelector(
-          '.settings-card[data-settings-panel="general"]',
-        ).hidden = false;
-        document.querySelector(".team-card").hidden = false;
-      }
-      if (tab === "climate") {
-        document.querySelector(
-          '.settings-card[data-settings-panel="general"]',
-        ).hidden = true;
-        document.querySelector(".protocols-card").hidden = false;
-        document.querySelector(".team-card").hidden = true;
-        document
-          .querySelector(".climate-row")
-          .scrollIntoView({ block: "center", behavior: "smooth" });
-      }
-      if (tab === "team") {
-        document.querySelector(
-          '.settings-card[data-settings-panel="general"]',
-        ).hidden = true;
-        document.querySelector(".protocols-card").hidden = true;
-        document.querySelector(".team-card").hidden = false;
-      }
-      if (tab === "payments") {
-        document.querySelector(
-          '.settings-card[data-settings-panel="general"]',
-        ).hidden = true;
-        document.querySelector(".protocols-card").hidden = true;
-        document.querySelector(".team-card").hidden = true;
-      }
-    }),
-  );
-  document.getElementById("savePolicy")?.addEventListener("click", () => {
-    localStorage.setItem("agrismartAdminSettings", JSON.stringify(snapshot()));
-    localStorage.setItem(
-      "agrismartAdminSettingsSavedAt",
-      new Date().toISOString(),
-    );
-    toast("Settings saved in this browser");
-  });
-  document.getElementById("discardChanges")?.addEventListener("click", () => {
-    applySnapshot(savedSettings() || initialValues);
-    toast("Unsaved changes discarded");
-  });
-  document
-    .getElementById("inviteMember")
-    ?.addEventListener("click", () =>
-      document.getElementById("inviteDialog").showModal(),
-    );
-  document.getElementById("sendInvite")?.addEventListener("click", (event) => {
-    const name = document.getElementById("inviteName").value.trim(),
-      email = document.getElementById("inviteEmail").value.trim();
-    if (!name || !email) {
-      event.preventDefault();
-      toast("Enter a name and valid email first");
-      return;
+      button(box,t("Remove from draft","إزالة من المسودة"),()=>{p.companies.splice(i,1);mark();render();});
+    });
+    const fee=card(nurseries,t("Partner policy","سياسة الشركاء"),t("Commission applies to new partner sales after discounts, excluding delivery and taxes.","تُحسب عمولة المبيعات الجديدة للمشاتل بعد الخصم وقبل التوصيل والضريبة."));
+    toggle(fee,t("Accept new applications","فتح طلبات التسجيل"),p,"acceptApplications");
+    field(fee,t("Commission (%)","نسبة العمولة (%)"),p,"commission","number");
+    const names={APPROVED:t("Active","مفعّل"),PENDING:t("Awaiting approval","بانتظار الموافقة"),SUSPENDED:t("Suspended","معلّق"),REJECTED:t("Rejected","مرفوض")};
+    for(const s of new Map(source.stores.map(s=>[s.merchantId,s])).values()){
+      const options={[s.approvalStatus]:names[s.approvalStatus]};
+      if(s.approvalStatus==="APPROVED")options.SUSPENDED=names.SUSPENDED;
+      if(["PENDING","SUSPENDED"].includes(s.approvalStatus))options.APPROVED=names.APPROVED;
+      select(fee,s.storeName,options,changes[s.merchantId]||s.approvalStatus,v=>changes[s.merchantId]=v);
     }
-    people.push([
-      name,
-      email,
-      "",
-      "" + document.getElementById("inviteRole").value,
-      name
-        .split(/\s+/)
-        .map((part) => part[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase(),
-      "Invitation pending",
-    ]);
-    drawPeople();
-    setTimeout(() => toast(`Invitation prepared for ${email}`), 0);
-  });
-  document
-    .getElementById("copyEndpoint")
-    ?.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(
-          "https://api.agrismart.io/v2/fleet/telemetry/amman-hub",
-        );
-        toast("Webhook endpoint copied");
-      } catch {
-        toast("Endpoint: api.agrismart.io/v2/fleet/telemetry/amman-hub");
-      }
-    });
-  document.querySelectorAll(".settings-tabs button").forEach((button) =>
-    button.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-        event.preventDefault();
-        const delta = event.key === "ArrowRight" ? 1 : -1;
-        tabButtons[
-          (tabButtons.indexOf(button) + delta + tabButtons.length) %
-            tabButtons.length
-        ].focus();
-      }
-    }),
-  );
-  document
-    .getElementById("settingsSearch")
-    ?.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        const query = event.target.value.toLowerCase();
-        const match = tabButtons.find((button) =>
-          button.textContent.toLowerCase().includes(query),
-        );
-        if (match) match.click();
-        else toast("No matching setting section");
-      }
-    });
-  window.addEventListener("agrismart:languagechange", () => {
-    drawPeople();
-  });
-});
+    const totals=card(nurseries,t("Delivered sales","مبيعات الطلبات المسلّمة"),t("All time · Commission starts with this update. Earlier orders retain their amounts.","كل الفترات · يبدأ احتساب العمولة مع التحديث وتبقى مبالغ الطلبات السابقة محفوظة."));
+    const nursery=source.totals.find(x=>!x.warehouse);
+    for(const [label,value] of [[t("Warehouse sales","مبيعات المستودع"),source.totals.find(x=>x.warehouse)?.sales],[t("Partner sales","مبيعات المشاتل"),nursery?.sales],[t("Commission income","دخل العمولات"),nursery?.fees]]){
+      add(totals,"small",label);add(totals,"div","$"+(value||0).toFixed(2),"ops-number");
+    }
+    const methods=card(payment,t("Payment options","طرق الدفع"),t("Online checkout also requires configured provider credentials on the server.","الدفع الإلكتروني يتطلب إعداد بيانات المزود على الخادم."));
+    toggle(methods,t("Cash on delivery","الدفع عند الاستلام"),p,"cod");
+    const unavailable=t(" · Not configured"," · غير مهيّأ");
+    toggle(methods,"Stripe"+(source.stripeReady?"":unavailable),p,"card");
+    toggle(methods,"PayPal"+(source.paypalReady?"":unavailable),p,"payPal");
+    toggle(methods,t("Allow customers to cancel new COD orders before preparation","السماح للزبون بإلغاء الدفع عند الاستلام قبل التجهيز"),p,"allowCancel");
+    const expiry=field(methods,t("Unpaid timeout (35–1440 min)","مهلة الدفع بالدقائق (35–1440)"),p,"timeoutMinutes","number",1440);
+    expiry.min="35";expiry.step="1";
+    const tax=card(payment,t("Tax & currency","الضريبة والعملة"),t("Tax applies to discounted goods. Checkout and settlement remain in USD.","تُحسب الضريبة على المنتجات بعد الخصم. الدفع والتسوية بالدولار."));
+    field(tax,t("Tax (%)","الضريبة (%)"),p,"tax","number");
+    toggle(tax,t("Show JOD estimate at checkout","عرض ما يعادل المجموع بالدينار"),p,"showJod");
+    const fx=field(tax,t("JOD per USD","دينار لكل دولار"),p,"jodPerUsd","number");
+    fx.step="0.0001";fx.min="0.0001";
+    const members=card(team,t("Staff permissions","صلاحيات الموظفين"),t("Existing admin accounts. Dispatch can update orders. Viewers cannot edit operations. Only full admins can change settings.","حسابات الإدارة الحالية. موظف التوصيل يعدّل الطلبات والمشاهد للقراءة فقط. إعدادات المنصة للمدير الكامل."));
+    for(const u of source.users){
+      const member=p.team.find(m=>m.userId===u.userId);
+      select(members,u.fullName+" · "+u.email,{admin:t("Full admin","مدير كامل"),dispatch:t("Dispatch","إدارة التوصيل"),viewer:t("Viewer","مشاهدة")},member.access,v=>member.access=v).disabled=u.userId===source.me;
+    }
+    const alerts=card(team,t("Admin notifications","تنبيهات الإدارة"),t("Shown in the notification bell.","تظهر عند فتح جرس التنبيهات."));
+    toggle(alerts,t("Order activity","حركة الطلبات"),p,"notifyOrders");
+    toggle(alerts,t("Low warehouse stock","نقص مخزون المستودع"),p,"notifyStock");
+    toggle(alerts,t("Pending nursery applications","طلبات تسجيل المشاتل"),p,"notifyRegistrations");
+    show(active);
+  }
+  function reset(){
+    p=structuredClone(source.policy);changes={};
+    p.team=source.users.map(u=>({userId:u.userId,access:p.team.find(m=>m.userId===u.userId)?.access||"admin"}));
+    if(search)search.value="";
+    render();mark(false);
+  }
+  async function load(saved=false){
+    const res=await fetch("/api/operations",{cache:"no-store"});
+    if(!res.ok)throw Error(t("Unable to read settings. Check your permissions.","تعذرت قراءة الإعدادات. تحقق من الصلاحيات."));
+    source=await res.json();reset();
+    message(saved?t("Changes saved","تم حفظ التعديلات"):"");
+  }
+  form.onsubmit=e=>e.preventDefault();
+  undo.onclick=()=>{reset();message(t("Draft discarded","تم إلغاء التعديلات"));};
+  save.onclick=async()=>{
+    if(!dirty||busy)return;
+    const invalid=form.querySelector("input:invalid,select:invalid");
+    if(invalid){
+      if(search)search.value="";
+      show([...form.children].indexOf(invalid.closest("section")));invalid.reportValidity();return;
+    }
+    const updates=Object.entries(changes).map(([id,to])=>({merchantId:+id,from:source.stores.find(s=>s.merchantId===+id).approvalStatus,to})).filter(x=>x.from!==x.to);
+    let committed=false;
+    busy=true;save.disabled=undo.disabled=true;form.inert=true;
+    message(t("Saving…","جارٍ الحفظ…"));
+    try{
+      const res=await fetch("/api/operations",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({policy:p,changes:updates})});
+      const body=await res.json().catch(()=>null);
+      if(!res.ok||body?.revision!==p.revision+1)throw Error(body?.message||t("Save not confirmed. Reload and check settings.","لم يتأكد الحفظ. حدّث الصفحة وتحقق من الإعدادات."));
+      committed=true;dirty=false;await load(true);
+      const brand=$("opsBrand");if(brand){brand.src=p.logo;brand.alt=p.name;brand.title=p.name;}
+    }catch(e){message(committed?t("Saved. Reload to refresh.","تم الحفظ. أعد تحميل الصفحة."):e.message,true);}
+    finally{form.inert=false;busy=false;save.disabled=undo.disabled=!dirty;}
+  };
+  search?.addEventListener("input",()=>{if(p)show(active);});
+  window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+  window.addEventListener("agrismart:languagechange",()=>{if(p)render();});
+  load().catch(e=>message(e.message,true));
+})();

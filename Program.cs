@@ -35,7 +35,7 @@ builder.Services
             var target = ctx.Request.Path.StartsWithSegments("/Admin", StringComparison.OrdinalIgnoreCase)
                 ? "/Account/AdminLogin?required=1"
                 : "/Account/Login?required=1";
-            ctx.Response.Redirect(target);
+            ctx.Response.Redirect(target + "&returnTo=" + Uri.EscapeDataString(ctx.Request.Path + ctx.Request.QueryString));
             return Task.CompletedTask;
         };
         options.Events.OnRedirectToAccessDenied = ctx =>
@@ -72,6 +72,7 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddDbContext<AgrismartDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddSingleton<LoginGuard>();
 builder.Services.AddScoped<StripePaymentService>();
 builder.Services.AddHttpClient<PayPalPaymentService>();
 builder.Services.AddHostedService<PendingPaymentCleanupService>();
@@ -85,7 +86,10 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var context = services.GetRequiredService<AgrismartDbContext>();
-        DbInitializer.Initialize(context);
+        DbInitializer.Initialize(context, builder.Configuration["Seed:AdminPassword"], app.Environment.IsDevelopment());
+        if (context.Users.Any(u => u.PasswordHash == PublishedPasswords.Admin && u.AccountStatus == "ACTIVE"))
+            services.GetRequiredService<ILogger<Program>>().LogWarning(
+                "An admin account still uses the published demo password. Change it in My account > Password. It is refused outside Development.");
     }
     catch (Exception ex)
     {
@@ -211,7 +215,7 @@ app.Use(async (context, next) =>
             if (lower.EndsWith("wallet.html")) { context.Response.Redirect("/Merchant/Wallet", false); return; }
             if (lower.EndsWith("analytics.html")) { context.Response.Redirect("/Merchant/Analytics", false); return; }
             if (lower.EndsWith("profile.html")) { context.Response.Redirect("/Merchant/Profile", false); return; }
-            if (lower.EndsWith("invoice.html")) { context.Response.Redirect("/Merchant/Invoice", false); return; }
+            if (lower.EndsWith("invoice.html")) { context.Response.Redirect("/Merchant/Invoice" + context.Request.QueryString, false); return; }
         }
         if (lower.Contains("admin"))
         {
@@ -233,6 +237,31 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Read permissions from the latest saved policy even for existing admin cookies.
+app.Use(async (http, next) =>
+{
+    var action = http.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor>();
+    if (http.User.IsInRole("ADMIN") && action != null)
+    {
+        var write = !HttpMethods.IsGet(http.Request.Method) && !HttpMethods.IsHead(http.Request.Method);
+        var settings = (action.ControllerName=="Operations" && action.ActionName is "Get" or "Save") ||
+                       (action.ControllerName=="Admin" && action.ActionName=="Settings");
+        var dispatch = action.ControllerName=="OrderDesk" && action.ActionName=="Update";
+        if (settings || write && (dispatch || action.ControllerName is "Categories" or "Warehouse" or "Support" or "Reviews"))
+        {
+            var context=http.RequestServices.GetRequiredService<AgrismartDbContext>();
+            var policy=await AgrismartMVC.Models.Operations.Read(context);
+            if (!long.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier),out var id) ||
+                !(policy.Access(id)=="admin" || dispatch && policy.Access(id)=="dispatch"))
+            {
+                http.Response.StatusCode=403;
+                return;
+            }
+        }
+    }
+    await next();
+});
 app.UseRateLimiter();
 
 app.MapStaticAssets();

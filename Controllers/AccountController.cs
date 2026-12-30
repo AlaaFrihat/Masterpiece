@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AgrismartMVC.Controllers;
@@ -7,6 +8,7 @@ public class AccountController : Controller
     public IActionResult Login() => View();
     public IActionResult Register() => View();
     public IActionResult AdminLogin() => View();
+    [Authorize]
     public IActionResult MyAccount() => View();
 
     [HttpGet]
@@ -22,6 +24,7 @@ public class AccountController : Controller
     [Route("order-tracking")]
     [Route("order-tracking.html")]
     [Route("customer/order-tracking.html")]
+    [Authorize]
     public IActionResult OrderTracking(string? id)
     {
         ViewData["OrderId"] = id ?? "";

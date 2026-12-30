@@ -1,79 +1,49 @@
 /**
  * Agrismart - Merchant Public Storefront Controller
  */
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   const isArabic = () =>
     document.documentElement.lang === "ar" ||
     document.documentElement.getAttribute("dir") === "rtl";
 
-  const authUser = window.AgrismartAuth?.currentUser?.();
-  const isMerchantOwner = !!(authUser && (authUser.role === "merchant" || authUser.role === "trader" || authUser.accountType === "merchant" || authUser.accountType === "trader"));
-  if (isMerchantOwner) {
-    const previewBanner = document.getElementById("merchantPreviewBanner");
-    if (previewBanner) previewBanner.style.display = "flex";
-    const previewStrip = document.getElementById("ownerPreviewStrip");
-    if (previewStrip) previewStrip.style.display = "block";
-  }
-
-  // 1. Determine active store from URL or merchant profile
-  const params = new URLSearchParams(window.location.search);
-  const profile = JSON.parse(
-    localStorage.getItem("agrismartMerchantProfile") || "{}",
-  );
-  const storeId = params.get("id") || profile.id || "rawabi";
-
-  const defaultStoreEn = "Al-Rawabi Botanical Nursery";
-  const defaultStoreAr = "مشتل الروابي النباتي";
-
-  let baseStore = window.AgrismartStores
-    ? window.AgrismartStores.getStoreById(storeId)
-    : null;
-
-  if (!baseStore) {
-    baseStore = {
-      id: "rawabi",
-      name: "Al-Rawabi Botanical Nursery",
-      nameAr: "مشتل الروابي النباتي",
-      avatar: "R",
-      avatarColor: "linear-gradient(135deg, #10b951, #028532)",
-      cover:
-        "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=1600&auto=format&fit=crop&q=80",
-      tagline:
-        "Specializing in certified Mediterranean specimens, acclimated rare aroids, and organic seedling starters since 2018.",
-      taglineAr:
-        "متخصصون في الشتلات المتوسطية المعتمدة، ونوادر النباتات الداخلية المتأقلمة، والتربة العضوية منذ عام ٢٠١٨.",
-      city: "Amman - Gardens",
-      cityAr: "عمان - الجاردنز",
-      address: "Wasfi Al-Tal St, Gardens, Amman",
-      addressAr: "شارع وصفي التل، الجاردنز، عمان",
-      phone: "+962 7 9811 2233",
-      whatsapp: "+962798112233",
-      rating: 4.9,
-      reviewsCount: 148,
-      followers: 1420,
+  const params=new URLSearchParams(location.search);
+  const main=document.querySelector(".merchant-main");
+  main.hidden=true;
+  let store, products;
+  try{
+    const get=async path=>{
+      const res=await fetch("/api/database/"+path,{cache:"no-store"});
+      if(!res.ok)throw Error();
+      return res.json();
     };
+    const [stores,items,scores]=await Promise.all([get("nurseries"),get("products"),
+      fetch("/api/reviews/summary").then(r=>r.ok?r.json():[]).catch(()=>[])]);
+    const id=params.get("id");
+    const old=id && !id.startsWith("store-") ? window.AgrismartStores.getStores().find(s=>s.id===id) : null;
+    store=id ? stores.find(s=>s.id===id || s.name===old?.name) : stores.find(s=>s.owned)||stores[0];
+    if(!store)throw Error();
+    products=items.filter(p=>p.storeId===store.storeId).map(p=>{
+      const ratings=scores.filter(r=>r.productId===p.id);
+      const count=ratings.reduce((a,r)=>a+r.count,0);
+      return {...p,botanical:p.botanicalName,score:count?"★ "+(ratings.reduce((a,r)=>a+r.total,0)/count).toFixed(1)+" ("+count+")":null};
+    });
+    const category=document.getElementById("nurseryCategoryFilter");
+    category.replaceChildren(new Option(isArabic()?"الكل":"All categories","all"));
+    for(const name of new Set(products.map(p=>p.category)))category.add(new Option(name,name));
+  }catch{
+    main.textContent=isArabic()?"المشتل غير متاح":"Nursery unavailable";
+    main.hidden=false;return;
   }
-
-  // Merge localStorage customizations if available
-  const store = Object.assign({}, baseStore, {
-    name: profile.storeName || baseStore.name,
-    phone: profile.phone || baseStore.phone,
-    address: profile.address || baseStore.address,
-    city: profile.city || baseStore.city,
-    tagline: profile.bio || baseStore.tagline,
-    vacationMode:
-      profile.vacationMode !== undefined
-        ? profile.vacationMode
-        : baseStore.vacationMode,
-    vacationReturn: profile.vacationReturn || baseStore.vacationReturn,
-    announcement: profile.announcement || baseStore.announcement,
-    announcementActive:
-      profile.announcementActive !== undefined
-        ? profile.announcementActive
-        : baseStore.announcementActive,
-    pickupNote: profile.pickupNote || baseStore.pickupNote,
-    pickupNoteAr: profile.pickupNoteAr || baseStore.pickupNoteAr,
-  });
+  main.hidden=false;
+  const storeId=store.id;
+  store.whatsapp=store.phone;
+  store.cover ||= "/assets/hero-plants.jpg";
+  store.tagline ||= "";
+  if(store.owned){
+    for(const id of ["merchantPreviewBanner","ownerPreviewStrip"]){
+      const el=document.getElementById(id);if(el)el.style.display="block";
+    }
+  }
 
   // Top Strip Store Name
   const topStripStoreName = document.getElementById("topStripStoreName");
@@ -121,17 +91,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (phoneEl) phoneEl.textContent = `📞 ${store.phone}`;
 
     const ratingEl = document.getElementById("chipStoreRating");
-    if (ratingEl)
-      ratingEl.textContent = `⭐ ${store.rating} (${store.reviewsCount || 148} ${isAr ? "تقييم" : "reviews"})`;
+    window.publishedReviews(document.getElementById("storeReviews"),ratingEl,{storeId:store.storeId});
 
     const waLink = document.getElementById("storeWhatsAppLink");
+    if(waLink && !store.whatsapp)waLink.hidden=true;
     if (waLink && store.whatsapp) {
       waLink.href = `https://wa.me/${store.whatsapp.replace(/[^0-9]/g, "")}`;
     }
 
     const followersEl = document.getElementById("followersCount");
     if (followersEl)
-      followersEl.textContent = (store.followers || 1420).toLocaleString();
+      followersEl.textContent = (store.followers || 0).toLocaleString();
 
     // Vacation Mode Banner
     const vacBanner = document.getElementById("storeVacationBanner");
@@ -207,7 +177,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .trim();
     const cat =
       document.getElementById("nurseryCategoryFilter")?.value || "all";
-    const products = window.AgrismartStores.getStoreProducts(storeId);
+
 
     const filtered = products.filter((p) => {
       const matchSearch =
@@ -235,46 +205,23 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    grid.innerHTML = filtered
-      .map((item) => {
-        const itemName = isAr && item.nameAr ? item.nameAr : item.name;
-        const itemTraits =
-          isAr && item.traitsAr
-            ? item.traitsAr
-            : item.traits || "Botanical Specimen";
-
-        return `
-        <article class="storefront-card">
-          <img class="storefront-card__img" src="${item.image}" alt="${itemName}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=500&auto=format&fit=crop&q=80';">
-          <div class="storefront-card__body">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="category-tag">${item.category}</span>
-              <span style="font-size:0.75rem; color:#10b951; font-weight:700;">● In Greenhouse</span>
-            </div>
-            <h3 style="margin:0; font-size:1.15rem; font-weight:700; color:var(--m-text);">${itemName}</h3>
-            <small style="color:var(--m-text-muted); font-style:italic;">${item.botanical || "Botanical Specimen"}</small>
-            <p style="font-size:0.85rem; color:var(--m-text-muted); margin:0.3rem 0 auto;">${itemTraits}</p>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem; border-top:1px solid var(--m-border); padding-top:0.75rem;">
-              <div>
-                <span style="font-size:0.75rem; color:var(--m-text-muted); display:block;">${isAr ? "سعر البيع" : "Retail Price"}</span>
-                <strong style="font-size:1.25rem; color:var(--m-primary-dark);">$${Number(item.price).toFixed(2)}</strong>
-              </div>
-              ${
-                isMerchantOwner
-                  ? `<a href="/Merchant/Dashboard#inventory" class="btn-merchant btn-merchant--outline" style="font-size:0.8rem; padding:0.4rem 0.8rem;" title="Edit product in inventory">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"/></svg> ${isAr ? "تعديل الصنف" : "Edit Item"}
-                    </a>`
-                  : `<button type="button" class="btn-merchant btn-merchant--primary" style="font-size:0.85rem; padding:0.45rem 1rem; border-radius:8px; cursor:pointer;" onclick="addToCart('${item.id}', '${itemName.replace(/'/g, "\\'")}', ${Number(item.price)}, '${item.image}')">
-                      <i class="ag-ico ag-ico--cart-plus" aria-hidden="true"></i> ${isAr ? "أضف للسلة" : "Add to Cart"}
-                    </button>`
-              }
-            </div>
-          </div>
-        </article>
-      `;
-      })
-      .join("");
+    grid.replaceChildren();
+    for(const item of filtered){
+      const card=document.createElement("article");card.className="storefront-card";
+      const name=isAr && item.nameAr?item.nameAr:item.name;
+      const img=new Image();img.className="storefront-card__img";img.alt=name;img.src=item.image||"/assets/hero-plants.jpg";
+      const body=document.createElement("div");body.className="storefront-card__body";
+      const link=document.createElement("a");link.href="/Shop/Details?id=db_"+item.id;link.textContent=name;
+      const meta=document.createElement("small");meta.textContent=[item.category,item.score||(isAr?"لا توجد تقييمات بعد":"No reviews yet")].join(" · ");
+      const price=document.createElement("strong");price.textContent="$"+item.price.toFixed(2);
+      const btn=document.createElement("button");btn.className="btn-merchant btn-merchant--primary";btn.type="button";
+      btn.textContent=store.owned?(isAr?"إدارة المخزون":"Inventory"):item.stock>0?(isAr?"أضف للسلة":"Add to Cart"):(isAr?"نفد المخزون":"Sold out");
+      btn.disabled=!store.owned && item.stock<=0;
+      btn.onclick=()=>{if(store.owned)location.href="/Merchant/Dashboard";else window.addToCart("db_"+item.id,item.name,item.price,img.src,1,item.category,item);};
+      body.append(link,meta,price,btn);card.append(img,body);grid.append(card);
+    }
   }
+
 
   updateStoreHeader();
   renderCatalog();
@@ -292,8 +239,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const handleCopyLink = () => {
     const isAr = isArabic();
-    const rootPath = window.location.pathname.replace(/\/merchant\/.*|\/[^\/]+$/, '');
-    const publicUrl = `${window.location.origin}${rootPath}/store.html?id=${encodeURIComponent(storeId)}`;
+      const publicUrl=location.origin+"/Merchant/Store?id="+encodeURIComponent(storeId);
     if (navigator.clipboard) {
       navigator.clipboard.writeText(publicUrl);
       alert(
@@ -316,7 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const followBtn = document.getElementById("followStoreBtn");
   const followersEl = document.getElementById("followersCount");
   let isFollowing = false;
-  let count = store ? store.followers || 1420 : 1420;
+  let count = store.followers || 0;
 
   followBtn?.addEventListener("click", () => {
     isFollowing = !isFollowing;

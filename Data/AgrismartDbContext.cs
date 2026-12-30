@@ -10,6 +10,10 @@ public class AgrismartDbContext : DbContext
     {
     }
 
+    public DbSet<OperationsRevision> OperationsHistory => Set<OperationsRevision>();
+    public DbSet<Shipment> Shipments => Set<Shipment>();
+    public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<SupportTicket> SupportTickets => Set<SupportTicket>();
     public DbSet<UserEntity> Users => Set<UserEntity>();
     public DbSet<RoleEntity> Roles => Set<RoleEntity>();
     public DbSet<UserRoleEntity> UserRoles => Set<UserRoleEntity>();
@@ -76,6 +80,9 @@ public class AgrismartDbContext : DbContext
             .WithMany(p => p.CareLogs)
             .HasForeignKey(p => p.UserPlantId);
 
+        modelBuilder.Entity<StoreOrderEntity>().HasMany(p=>p.Shipments).WithOne().HasForeignKey(s=>s.StoreOrderId);
+        modelBuilder.Entity<StoreEntity>().HasIndex(s=>s.IsWarehouse).IsUnique()
+            .HasDatabaseName("UX_SingleWarehouse").HasFilter("[IsWarehouse]=1");
         // Order relationships
         modelBuilder.Entity<StoreOrderEntity>()
             .HasOne(so => so.Order)

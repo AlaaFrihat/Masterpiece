@@ -100,6 +100,7 @@ public class MerchantEntity
     [MaxLength(20)]
     [Column("approval_status")]
     public string ApprovalStatus { get; set; } = "APPROVED";
+    [MaxLength(500)] public string? DecisionReason {get;set;}
 
     [Column("created_at")]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -108,6 +109,7 @@ public class MerchantEntity
 [Table("Stores")]
 public class StoreEntity
 {
+    public bool IsWarehouse {get;set;}
     [Key]
     [Column("store_id")]
     public long StoreId { get; set; }
@@ -162,6 +164,15 @@ public class StoreEntity
 [Table("Categories")]
 public class CategoryEntity
 {
+    [Column("slug"), MaxLength(120)]
+    public string? Slug { get; set; }
+
+    [Column("division"), MaxLength(160)]
+    public string? Division { get; set; }
+
+    [Column("in_top_nav")]
+    public bool InTopNav { get; set; }
+
     [Key]
     [Column("category_id")]
     public int CategoryId { get; set; }
@@ -185,6 +196,9 @@ public class CategoryEntity
 [Table("Products")]
 public class ProductEntity
 {
+    [Column("list_price", TypeName = "decimal(12,2)")]
+    public decimal? ListPrice { get; set; }
+
     [Key]
     [Column("product_id")]
     public long ProductId { get; set; }
@@ -264,6 +278,11 @@ public class InventoryEntity
 [Table("Orders")]
 public class OrderEntity
 {
+    [MaxLength(40)] public string? DeliveryRegion {get;set;}
+    [MaxLength(120)] public string? QuotedCarrier {get;set;}
+    public DateTime? PaymentDeadline {get;set;}
+    public bool? CustomerCancellation {get;set;}
+    [MaxLength(20)] public string? CheckoutMethod {get;set;}
     [Key]
     [Column("order_id")]
     public long OrderId { get; set; }
@@ -334,6 +353,9 @@ public class OrderEntity
 [Table("StoreOrders")]
 public class StoreOrderEntity
 {
+    [Column(TypeName="decimal(12,2)")] public decimal? PlatformCommission {get;set;}
+    [Column(TypeName="decimal(5,2)")] public decimal? CommissionPercent {get;set;}
+    public List<Shipment> Shipments {get;set;} = new();
     [Key]
     [Column("store_order_id")]
     public long StoreOrderId { get; set; }

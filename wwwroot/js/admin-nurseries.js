@@ -1,8 +1,8 @@
 (() => {
   const STORAGE_KEY = "agrismartNurseriesData_v1";
 
-  // The starting data lives in admin-nurseries-seed.js so the dashboard can count the same applications.
-  const DEFAULT_DATA = window.AGRISMART_NURSERIES_SEED || { pending: [], active: [], rejected: [] };
+  // Local drafts are separate from applications received through registration.
+  const DEFAULT_DATA = {pending:[],active:[],rejected:[]};
 
   // State Management
   const loadData = () => {
@@ -21,6 +21,11 @@
   };
 
   let state = loadData();
+  let applications=[];
+  window.addEventListener("agrismart:applications",event=>{
+    applications=event.detail;
+    renderAll();
+  });
 
   // Helper: Detect Active Language
   const isArabic = () => {
@@ -70,9 +75,9 @@
 
   // Update Counters & Badges
   const updateMetrics = () => {
-    const activeCount = state.active.length;
-    const pendingCount = state.pending.length;
-    const rejectedCount = state.rejected.length;
+    const activeCount = state.active.length+applications.filter(a=>a.approvalStatus==="APPROVED").length;
+    const pendingCount = state.pending.length+applications.filter(a=>a.approvalStatus==="PENDING").length;
+    const rejectedCount = state.rejected.length+applications.filter(a=>["REJECTED","SUSPENDED"].includes(a.approvalStatus)).length;
 
     if (metricActiveCount) metricActiveCount.textContent = activeCount;
     if (metricPendingCount) metricPendingCount.textContent = pendingCount;
@@ -363,247 +368,55 @@
   // =========================================================================
   // Merchant Support Tickets Management
   // =========================================================================
-  const MERCHANT_TICKETS_KEY = "agrismartMerchantTickets";
-
-  const getMerchantTickets = () => {
-    try {
-      const raw = localStorage.getItem(MERCHANT_TICKETS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-
-    const seed = [
-      {
-        id: "TKT-2026-3237",
-        subject: "dsasd",
-        message: "asds",
-        department: "Courier & Driver Dispatch",
-        departmentAr: "مندوبو التوصيل واستلام الشتلات",
-        priority: "normal",
-        status: "open",
-        date: "Today, 03:31 PM",
-        dateAr: "اليوم، 03:31 PM",
-        merchantName: "Rawabi Jerash Greenhouses",
-        merchantNameAr: "مشتل روابي جرش",
-      },
-      {
-        id: "TKT-2026-8239",
-        subject: "saasd",
-        message: "dasdd",
-        department: "Courier & Driver Dispatch",
-        departmentAr: "مندوبو التوصيل واستلام الشتلات",
-        priority: "normal",
-        status: "open",
-        date: "Today, 03:31 PM",
-        dateAr: "اليوم، 03:31 PM",
-        merchantName: "Rawabi Jerash Greenhouses",
-        merchantNameAr: "مشتل روابي جرش",
-      },
-      {
-        id: "TKT-2026-0849",
-        subject: "Driver Crate Exchange at Greenhouse Gate",
-        department: "Courier & Driver Dispatch",
-        departmentAr: "مندوبو التوصيل واستلام الشتلات",
-        priority: "high",
-        status: "open",
-        date: "Today, 10:15 AM",
-        dateAr: "اليوم، ١٠:١٥ ص",
-        orderId: "#AG-M804",
-        message:
-          "Driver arrived without insulated horticultural carriers for delicate orchids. Requested dispatch support.",
-        merchantName: "Petra Heritage Wild Flora",
-        merchantNameAr: "مشتل البتراء للنباتات البرية",
-      },
-      {
-        id: "TKT-2026-0812",
-        subject: "CliQ Payout Settlement Verification",
-        department: "CliQ Payouts & Finance",
-        departmentAr: "أرباح كليك والتحويلات المالية",
-        priority: "normal",
-        status: "resolved",
-        date: "Yesterday, 04:30 PM",
-        dateAr: "أمس، ٠٤:٣٠ م",
-        orderId: "#AG-M801",
-        message:
-          "Settlement of 145 JOD transferred successfully to RAWABI-PLANTS CliQ alias.",
-        merchantName: "Rawabi Jerash Greenhouses",
-        merchantNameAr: "مشتل روابي جرش",
-      },
-    ];
-    localStorage.setItem(MERCHANT_TICKETS_KEY, JSON.stringify(seed));
-    return seed;
-  };
-
-  let currentTicketFilter = "all";
-  let currentTicketPriority = "all";
-
-  const renderMerchantTickets = () => {
-    const container = document.getElementById("merchantTicketsAdminContainer");
-    if (!container) return;
-
-    const tickets = getMerchantTickets();
-    const isAr = isArabic();
-
-    // Update counts
-    const openCount = tickets.filter((t) => t.status === "open" || t.status === "new").length;
-    const resolvedCount = tickets.filter((t) => t.status === "resolved").length;
-
-    const badgeEl = document.getElementById("tabTicketsBadge");
-    if (badgeEl) badgeEl.textContent = tickets.length;
-
-    const openBadgeEl = document.getElementById("merchantTicketsOpenBadge");
-    if (openBadgeEl) {
-      openBadgeEl.textContent = isAr ? `● ${openCount} تذاكر مفتوحة` : `● ${openCount} Open Tickets`;
+  let currentTicketFilter="all",currentTicketPriority="all",merchantTickets=[];
+  async function fetchTickets(){
+    try{
+      const result=await fetch("/api/support",{cache:"no-store"});
+      if(!result.ok)throw Error();
+      merchantTickets=(await result.json()).filter(t=>t.merchantUserId);
+      renderMerchantTickets();
+    }catch{document.getElementById("merchantTicketsAdminContainer").textContent="Tickets unavailable · تعذّر تحميل التذاكر";}
+  }
+  const renderMerchantTickets=()=>{
+    const container=document.getElementById("merchantTicketsAdminContainer");
+    if(!container)return;
+    container.replaceChildren();
+    const all=merchantTickets.length, open=merchantTickets.filter(t=>!t.closed).length;
+    for(const [id,value] of Object.entries({tabTicketsBadge:all,countAllTickets:all,countOpenTickets:open,countResolvedTickets:all-open,merchantTicketsOpenBadge:open})){
+      const el=document.getElementById(id);if(el)el.textContent=value;
     }
-
-    const countAllEl = document.getElementById("countAllTickets");
-    if (countAllEl) countAllEl.textContent = tickets.length;
-    const countOpenEl = document.getElementById("countOpenTickets");
-    if (countOpenEl) countOpenEl.textContent = openCount;
-    const countResEl = document.getElementById("countResolvedTickets");
-    if (countResEl) countResEl.textContent = resolvedCount;
-
-    // Filter list
-    const filtered = tickets.filter((t) => {
-      const isOpen = t.status === "open" || t.status === "new";
-      if (currentTicketFilter === "open" && !isOpen) return false;
-      if (currentTicketFilter === "resolved" && isOpen) return false;
-
-      if (currentTicketPriority === "high" && t.priority !== "high" && t.priority !== "urgent") return false;
-      if (currentTicketPriority === "normal" && (t.priority === "high" || t.priority === "urgent")) return false;
-
-      if (currentSearch) {
-        const text = `${t.id} ${t.subject} ${t.message} ${t.department || ""} ${t.merchantName || ""} ${t.orderId || ""}`.toLowerCase();
-        if (!text.includes(currentSearch)) return false;
+    for(const ticket of merchantTickets){
+      if(currentTicketFilter==="open" && ticket.closed || currentTicketFilter==="resolved"&&!ticket.closed)continue;
+      const high=/ · (urgent|high) · /i.test(ticket.subject);
+      if(currentTicketPriority==="high"&&!high || currentTicketPriority==="normal"&&high)continue;
+      if(currentSearch && ![ticket.sender,ticket.subject,ticket.message].join(" ").toLowerCase().includes(currentSearch))continue;
+      const box=document.createElement("article");box.className="application-card";
+      for(const text of ["#"+ticket.id+" · "+ticket.subject,ticket.sender+" · "+ticket.email,ticket.message]){
+        const line=document.createElement("p");line.textContent=text;box.append(line);
       }
-      return true;
-    });
-
-    if (filtered.length === 0) {
-      container.innerHTML = `
-        <div style="text-align: center; padding: 40px 20px; background: #fff; border: 1px dashed #d1d5db; border-radius: 12px; color: #6b7280;">
-          <p style="font-size: 15px; margin: 0;">📋 ${isAr ? "لا توجد تذاكر دعم مطابقة للشروط المحددة." : "No nursery support tickets match the selected filters."}</p>
-        </div>
-      `;
-      return;
+      const btn=document.createElement("button");btn.className="table-action-btn";
+      btn.textContent=ticket.closed?(isArabic()?"إعادة فتح":"Reopen"):(isArabic()?"إغلاق":"Resolve");
+      btn.onclick=async()=>{
+        btn.disabled=true;
+        try{
+          const res=await fetch("/api/support/"+ticket.id+"/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(!ticket.closed)});
+          if(!res.ok)throw Error();
+          await fetchTickets();
+        }catch{btn.disabled=false;showToast(isArabic()?"تعذّر التحديث":"Update failed","error");}
+      };
+      box.append(btn);container.append(box);
     }
-
-    container.innerHTML = filtered
-      .map((t) => {
-        const isOpen = t.status === "open" || t.status === "new";
-        const priorityLabel =
-          t.priority === "high" || t.priority === "urgent"
-            ? `<span class="m-ticket-pill high">${isAr ? "⚠️ عالي" : "⚠️ High"}</span>`
-            : `<span class="m-ticket-pill normal">${isAr ? "عادي" : "Normal"}</span>`;
-
-        const statusLabel = isOpen
-          ? `<span class="m-ticket-pill status-open">⏳ ${isAr ? "قيد المتابعة" : "In Progress"}</span>`
-          : `<span class="m-ticket-pill status-resolved">✓ ${isAr ? "تم الحل" : "Resolved"}</span>`;
-
-        const dept = isAr && t.departmentAr ? t.departmentAr : t.department || (isAr ? "عام" : "General");
-        const merchant = isAr && t.merchantNameAr ? t.merchantNameAr : t.merchantName || (isAr ? "مشتل شريك" : "Partner Nursery");
-        const dateStr = isAr && t.dateAr ? t.dateAr : t.date || (isAr ? "اليوم" : "Today");
-
-        return `
-          <article class="merchant-ticket-admin-card ${isOpen ? "is-open" : "is-resolved"}" data-ticket-id="${t.id}">
-            <div class="m-ticket-top">
-              <div class="m-ticket-sender">
-                <span class="m-ticket-icon">🏪</span>
-                <div>
-                  <h4>${merchant} <code style="font-size: 12px; font-weight: normal; color: #15803d; background: #dcfce7; padding: 2px 6px; border-radius: 4px;">${t.id}</code></h4>
-                  <small>🏬 ${isAr ? "شريك مرخص في شبكة أجريسمارت" : "Verified Agrismart Network Partner"}</small>
-                </div>
-              </div>
-              <div class="m-ticket-badges">
-                ${priorityLabel}
-                ${statusLabel}
-              </div>
-            </div>
-
-            <div class="m-ticket-content">
-              <h5>${t.subject || (isAr ? "بدون عنوان" : "No Subject")}</h5>
-              <p>${t.message || ""}</p>
-              <div class="m-ticket-meta">
-                <span>🏷 <strong>${dept}</strong></span>
-                ${t.orderId ? `<span class="m-ticket-order-ref">📦 ${isAr ? "رقم الطلب:" : "Order:"} ${t.orderId}</span>` : ""}
-              </div>
-            </div>
-
-            <div class="m-ticket-actions">
-              <span class="m-ticket-date">🕒 ${dateStr}</span>
-              <div class="m-ticket-btn-group">
-                <a
-                  class="m-ticket-btn btn-reply"
-                  href="mailto:partner-support@agrismart.jo?subject=Re: [${t.id}] ${encodeURIComponent(t.subject || "Support Ticket")}&body=${encodeURIComponent(
-                    `Hello,\n\nRegarding nursery ticket ${t.id} ("${t.subject}"):\n\n[Write resolution notes here]\n\nBest regards,\nAgrismart Botanical Operations Team`
-                  )}"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  ✉ ${isAr ? "رد ومتابعة" : "Reply via Email"}
-                </a>
-                <button
-                  type="button"
-                  class="m-ticket-btn btn-toggle"
-                  onclick="window.AgrismartNurseries.toggleTicketStatus('${t.id}')"
-                >
-                  ${isOpen ? (isAr ? "✓ تحديد كمحلول" : "✓ Mark as Resolved") : isAr ? "↺ إعادة فتح التذكرة" : "↺ Reopen Ticket"}
-                </button>
-                <button
-                  type="button"
-                  class="m-ticket-btn btn-delete"
-                  onclick="window.AgrismartNurseries.deleteTicket('${t.id}')"
-                  title="${isAr ? "حذف التذكرة" : "Delete Ticket"}"
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg> ${isAr ? "حذف" : "Delete"}
-                </button>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
+    if(!container.childElementCount)container.textContent=isArabic()?"لا توجد تذاكر":"No tickets";
   };
 
-  const toggleTicketStatus = (id) => {
-    const tickets = getMerchantTickets();
-    const idx = tickets.findIndex((t) => t.id === id);
-    if (idx === -1) return;
-
-    const current = tickets[idx].status;
-    const newStatus = current === "resolved" ? "open" : "resolved";
-    tickets[idx].status = newStatus;
-    localStorage.setItem(MERCHANT_TICKETS_KEY, JSON.stringify(tickets));
-
-    renderMerchantTickets();
-
-    try {
-      window.dispatchEvent(new Event("storage"));
-    } catch {}
-  };
-
-  const deleteTicket = (id) => {
-    const isAr = isArabic();
-    if (!confirm(isAr ? "هل أنت متأكد من حذف هذه التذكرة نهائياً؟" : "Are you sure you want to permanently delete this ticket?")) return;
-
-    let tickets = getMerchantTickets();
-    tickets = tickets.filter((t) => t.id !== id);
-    localStorage.setItem(MERCHANT_TICKETS_KEY, JSON.stringify(tickets));
-
-    renderMerchantTickets();
-    try {
-      window.dispatchEvent(new Event("storage"));
-    } catch {}
-  };
-
-  // Render All
   const renderAll = () => {
     renderPending();
     renderActive();
     renderRejected();
     renderMerchantTickets();
+    if(pendingGrid)pendingGrid.hidden=!state.pending.length;
+    if(activeTableBody)activeTableBody.closest(".nursery-table-wrap").hidden=!state.active.length;
+    if(rejectedTableBody)rejectedTableBody.closest(".nursery-table-wrap").hidden=!state.rejected.length;
     updateMetrics();
   };
 
@@ -1169,12 +982,7 @@
       renderAll();
     });
 
-    // Real-time synchronization across admin and merchant tabs
-    window.addEventListener("storage", (e) => {
-      if (e.key === MERCHANT_TICKETS_KEY || !e.key) {
-        renderMerchantTickets();
-      }
-    });
+    fetchTickets();window.addEventListener("focus",fetchTickets);
   });
 
   // Global API
@@ -1188,8 +996,7 @@
     reopen,
     permanentDelete,
     renderMerchantTickets,
-    toggleTicketStatus,
-    deleteTicket,
+
     renderAll,
   };
 })();

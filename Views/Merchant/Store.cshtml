@@ -220,7 +220,8 @@
     <link rel="stylesheet" href="~/css/merchant-sidebar.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/agrismart-dash.css" asp-append-version="true" />
       <link rel="stylesheet" href="~/css/agrismart-icons.css" asp-append-version="true" />
-</head>
+  <script src="~/js/reviews.js" asp-append-version="true"></script>
+  </head>
 
   <body style="position: relative">
     <!-- Shared SVG Sprite from index.html -->
@@ -865,132 +866,9 @@
           <!-- Rendered by js/merchant-store.js -->
         </section>
 
-        <!-- Customer Reviews & Testimonials Section -->
-        <section style="margin-top: 2rem">
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              flex-wrap: wrap;
-              gap: 1rem;
-              margin-bottom: 1.25rem;
-            "
-          >
-            <div>
-              <h2
-                style="
-                  margin: 0 0 0.25rem;
-                  font-size: 1.45rem;
-                  font-weight: 800;
-                  color: var(--m-text);
-                "
-              >
-                Verified Customer Experiences
-              </h2>
-              <p
-                style="margin: 0; font-size: 0.9rem; color: var(--m-text-muted)"
-              >
-                Real reviews from botanical collectors who received plants from
-                this nursery.
-              </p>
-            </div>
-            <button
-              class="btn-merchant btn-merchant--outline"
-              id="writeReviewBtn"
-              type="button"
-            >
-              ✍️ Write a Review
-            </button>
-          </div>
 
-          <div class="reviews-grid">
-            <div class="review-card">
-              <div
-                style="
-                  display: flex;
-                  justify-content: space-between;
-                  align-items: center;
-                "
-              >
-                <strong>Rania Qasim · Amman</strong>
-                <span style="color: #d97706; font-size: 0.9rem">★★★★★</span>
-              </div>
-              <p
-                style="
-                  margin: 0;
-                  font-size: 0.92rem;
-                  color: var(--m-text);
-                  line-height: 1.5;
-                "
-              >
-                "The Monstera Albo arrived in immaculate shape. Moisture around
-                root balls was kept fresh and the white variegation is stunning.
-                Highly recommended nursery!"
-              </p>
-              <small style="color: var(--m-text-muted)"
-                >Verified Buyer · 3 days ago</small
-              >
-            </div>
-
-            <div class="review-card">
-              <div
-                style="
-                  display: flex;
-                  justify-content: space-between;
-                  align-items: center;
-                "
-              >
-                <strong>Tareq Masri · Dabouq</strong>
-                <span style="color: #d97706; font-size: 0.9rem">★★★★★</span>
-              </div>
-              <p
-                style="
-                  margin: 0;
-                  font-size: 0.92rem;
-                  color: var(--m-text);
-                  line-height: 1.5;
-                "
-              >
-                "Picked up the mature olive tree directly from their greenhouse.
-                The nursery team even helped me load it into my truck and gave
-                detailed pruning tips."
-              </p>
-              <small style="color: var(--m-text-muted)"
-                >Verified Buyer · 1 week ago</small
-              >
-            </div>
-
-            <div class="review-card">
-              <div
-                style="
-                  display: flex;
-                  justify-content: space-between;
-                  align-items: center;
-                "
-              >
-                <strong>Leen Al-Husseini · Zarqa</strong>
-                <span style="color: #d97706; font-size: 0.9rem">★★★★★</span>
-              </div>
-              <p
-                style="
-                  margin: 0;
-                  font-size: 0.92rem;
-                  color: var(--m-text);
-                  line-height: 1.5;
-                "
-              >
-                "Fast same-day delivery via Agrismart climate van. The
-                terracotta pots and organic seeds sprouted within 4 days. Top
-                quality."
-              </p>
-              <small style="color: var(--m-text-muted)"
-                >Verified Buyer · 2 weeks ago</small
-              >
-            </div>
-          </div>
-        </section>
       </div>
+      <section style="max-width:1100px;margin:2rem auto;padding:16px"><h2 data-ar="التقييمات">Reviews</h2><div id="storeReviews"></div></section>
     </main>
 
     <!-- Ask Expert Modal -->
@@ -1149,7 +1027,7 @@
         <div class="footer__bottom">
           <span>&copy; 2026 Agrismart. All rights reserved.</span>
           <div class="footer__bottom-links">
-            <a href="#">Privacy Policy</a><a href="#">Terms of Service</a>
+            <a href="/Home/Privacy" data-ar="الخصوصية">Privacy Policy</a>
           </div>
         </div>
       </div>

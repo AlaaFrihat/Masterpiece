@@ -229,7 +229,7 @@
                 : (item.img || "assets/logo.svg");
 
             // Resolve real stock count from AgrismartStock catalog or item metadata
-            const rawStock =
+            const rawStock = item.store?item.stock:
               window.AgrismartStock &&
               typeof window.AgrismartStock.getStock === "function"
                 ? window.AgrismartStock.getStock(id, item.name)
@@ -278,7 +278,7 @@
               <img class="cart-product-image" src="${safeText(image)}" alt="${safeText(item.name)}" style="width:58px;height:58px;min-width:58px;max-width:58px;border-radius:10px;object-fit:cover;" loading="lazy">
               <div class="min-w-0">
                 <p class="text-[10px] font-medium text-slate-400">${safeText(category)}</p>
-                <h3 class="truncate text-xs font-semibold text-slate-900 sm:text-sm">${safeText(item.name)}</h3>
+                <h3 class="truncate text-xs font-semibold text-slate-900 sm:text-sm">${safeText(item.name)}</h3><small>${safeText(item.store||"")}</small>
                 <div class="mt-1 flex flex-wrap items-center gap-1">
                   ${stockBadgeHtml}
                 </div>
@@ -418,7 +418,7 @@
         renderAvailableCoupons();
       }
       const chkBtn = document.getElementById("checkoutButton");
-      if (chkBtn) chkBtn.disabled = items.length === 0;
+      if (chkBtn) window.agriQuote.render("summary",items.map(([id,item])=>({...item,id:item.id||id})),appliedCpn,chkBtn);
       const countBadge = document.getElementById("cartCount");
       if (countBadge) countBadge.textContent = count;
     } catch (err) {

@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
 
@@ -25,63 +25,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const orderNumber = (values.get("orderNumber") || "").toString().trim();
     const subject = topic === "Order and delivery" && orderNumber ? `${topic} · ${orderNumber}` : topic;
     const message = (values.get("message") || "").toString().trim();
-    const attachmentFile = fileInput?.files?.[0];
-    const attachmentName = attachmentFile ? attachmentFile.name : null;
-
-    const refId = "INQ-" + Math.floor(1000 + Math.random() * 9000);
-    const now = new Date();
-    const dateFormatted = now.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-
-    const newInquiry = {
-      id: refId,
-      name: `${firstName} ${lastName}`.trim() || "Patron",
-      firstName,
-      lastName,
-      email,
-      phone: phone || "Not provided",
-      topic,
-      subject,
-      message,
-      attachment: attachmentName,
-      date: now.toISOString(),
-      dateFormatted,
-      status: "new",
-    };
-
-    // Store in localStorage for Admin Console access
-    const storageKey = "agrismart_contact_messages";
-    let storedMessages = [];
-    try {
-      const existing = localStorage.getItem(storageKey);
-      storedMessages = existing ? JSON.parse(existing) : [];
-      if (!Array.isArray(storedMessages)) storedMessages = [];
-    } catch (err) {
-      storedMessages = [];
-    }
-
-    storedMessages.unshift(newInquiry);
-    localStorage.setItem(storageKey, JSON.stringify(storedMessages));
-
-    // Show friendly success confirmation to user
-    const isArabic =
-      document.documentElement.lang === "ar" ||
-      document.documentElement.getAttribute("dir") === "rtl" ||
-      localStorage.getItem("agrismartLanguage") === "ar";
-
-    if (status) {
-      status.className = "contact-form-note is-success";
-      if (isArabic) {
-        status.innerHTML = `<strong>✓ تم إرسال رسالتك بنجاح إلى لوحة تحكم الإدارة!</strong><br />رقم المرجع: <code>#${refId}</code>. سيقوم فريق الدعم بمراجعة طلبك والرد على بريدك (${email}) قريباً.`;
-      } else {
-        status.innerHTML = `<strong>✓ Message sent to Admin Console successfully!</strong><br />Inquiry Reference: <code>#${refId}</code>. Our support team will review your message and reply to <em>${email}</em> shortly.`;
-      }
-      status.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    values.set("sender",firstName+" "+lastName);
+    values.set("subject",subject);
+    values.set("body",[phone, message].filter(Boolean).join("\n"));
+    const button=form.querySelector('[type="submit"]');
+    if(button?.disabled)return;
+    if(button)button.disabled=true;
+    const ar=document.documentElement.lang==="ar";
+    try{
+      const res=await fetch("/api/support",{method:"POST",body:values});
+      if(!res.ok)throw Error();
+      const {id}=await res.json();
+      status.className="contact-form-note is-success";
+      status.textContent=(ar?"تم حفظ الرسالة لدى الإدارة برقم ":"Message saved for admin · #")+id;
+    }catch{
+      status.className="contact-form-note is-error";
+      status.textContent=ar?"تعذّر حفظ الرسالة. تحقق من الحقول والمرفق وأعد المحاولة.":"Could not save. Check fields and attachment, then retry.";
+      return;
+    }finally{if(button)button.disabled=false;status.hidden=false;}
 
     // Reset form inputs
     form.reset();

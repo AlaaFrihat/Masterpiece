@@ -55,7 +55,8 @@ function saveCart() {
   } catch (_) {}
 }
 
-function addToCart(id, name, price, img, qty = 1, category = "Plant") {
+function addToCart(id, name, price, img, qty = 1, category = "Plant", product=null) {
+  if(product?.store && Number.isInteger(product.id))id="db_"+product.id;
   if (
     window.AgrismartAuth &&
     !window.AgrismartAuth.requireLogin("the shopping cart")
@@ -68,7 +69,7 @@ function addToCart(id, name, price, img, qty = 1, category = "Plant") {
   window.cart = cart;
 
   const isAr = (localStorage.getItem("agrismartLanguage") || "en") === "ar";
-  const maxStock =
+  const maxStock = Number.isFinite(product?.stock)?product.stock:
     window.AgrismartStock && typeof window.AgrismartStock.getStock === "function"
       ? window.AgrismartStock.getStock(id, name)
       : (cart[id] && cart[id].stock) || 10;
@@ -106,6 +107,11 @@ function addToCart(id, name, price, img, qty = 1, category = "Plant") {
     cart[id].category = category;
     cart[id].stock = maxStock;
   }
+  if(product?.store){
+    cart[id].store=product.store;
+    cart[id].price=product.price;
+    cart[id].warehouse=!!product.warehouse;
+  }
   cart[id].qty += allowed;
   saveCart();
   updateCartUI();
@@ -137,6 +143,7 @@ function triggerCartAnimation() {
 }
 
 function updateCartUI() {
+  const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;");
   const keys = Object.keys(cart);
   const total = keys.reduce((s, k) => s + cart[k].price * cart[k].qty, 0);
   const count = keys.reduce((s, k) => s + cart[k].qty, 0);
@@ -160,7 +167,7 @@ function updateCartUI() {
     cartItems.innerHTML = keys
       .map((k) => {
         const item = cart[k];
-        const maxStock =
+        const maxStock = item.store?item.stock:
           (window.AgrismartStock &&
             typeof window.AgrismartStock.getStock === "function" &&
             window.AgrismartStock.getStock(k, item.name)) ||
@@ -169,9 +176,9 @@ function updateCartUI() {
         const atLimit = Number(item.qty) >= maxStock;
         return `
         <div class="cart-item">
-          <div class="cart-item__img"><img src="${item.img}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;"></div>
+          <div class="cart-item__img"><img src="${esc(item.img)}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;"></div>
           <div class="cart-item__info">
-            <div class="cart-item__name">${item.name}</div>
+            <div class="cart-item__name">${esc(item.name)}</div><small>${esc(item.store)}</small>
             <div class="cart-item__price">$${Number(item.price).toFixed(2)}</div>
             <div class="cart-item__qty">
               <button onclick="changeQty('${k}',-1)">−</button>
@@ -198,7 +205,7 @@ function changeQty(id, delta) {
   if (!cart[id]) return;
 
   const isAr = (localStorage.getItem("agrismartLanguage") || "en") === "ar";
-  const maxStock =
+  const maxStock = cart[id].store?cart[id].stock:
     (window.AgrismartStock &&
       typeof window.AgrismartStock.getStock === "function" &&
       window.AgrismartStock.getStock(id, cart[id].name)) ||

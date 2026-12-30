@@ -243,6 +243,9 @@ BEGIN
         parent_category_id INT NULL,
         category_name NVARCHAR(120) NOT NULL,
         category_name_ar NVARCHAR(120) NULL,
+        slug NVARCHAR(120) NULL,
+        division NVARCHAR(160) NULL,
+        in_top_nav BIT NOT NULL DEFAULT 0,
         is_active BIT NOT NULL CONSTRAINT df_categories_active DEFAULT 1,
         CONSTRAINT pk_categories PRIMARY KEY (category_id),
         CONSTRAINT uq_categories_name_parent UNIQUE (category_name, parent_category_id),
@@ -265,6 +268,7 @@ BEGIN
         traits NVARCHAR(MAX) NULL,
         traits_ar NVARCHAR(MAX) NULL,
         retail_price DECIMAL(12,2) NOT NULL,
+        list_price DECIMAL(12,2) NULL,
         wholesale_price DECIMAL(12,2) NULL,
         image_url NVARCHAR(1000) NULL,
         product_status NVARCHAR(20) NOT NULL CONSTRAINT df_products_status DEFAULT N'ACTIVE',
@@ -600,6 +604,7 @@ GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ux_carts_one_active_per_user' AND object_id = OBJECT_ID(N'dbo.Carts'))
     CREATE UNIQUE INDEX ux_carts_one_active_per_user ON dbo.Carts(user_id) WHERE cart_status = N'ACTIVE';
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_products_store_status' AND object_id = OBJECT_ID(N'dbo.Products'))
+    CREATE UNIQUE INDEX UX_CategorySlug ON dbo.Categories(slug) WHERE slug IS NOT NULL;
     CREATE INDEX ix_products_store_status ON dbo.Products(store_id, product_status) INCLUDE (category_id, product_name, retail_price);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_orders_user_created' AND object_id = OBJECT_ID(N'dbo.Orders'))
     CREATE INDEX ix_orders_user_created ON dbo.Orders(user_id, created_at DESC) INCLUDE (order_status, total_amount);
@@ -616,4 +621,48 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_merchant_tickets_stor
 GO
 
 PRINT N'AgrismartDB schema setup completed.';
+GO
+
+GO
+IF COL_LENGTH('dbo.Merchants','DecisionReason') IS NULL
+    ALTER TABLE dbo.Merchants ADD DecisionReason nvarchar(500) NULL;
+IF OBJECT_ID('dbo.Reviews','U') IS NULL
+CREATE TABLE dbo.Reviews(
+ Id bigint IDENTITY PRIMARY KEY, Kind nvarchar(20) NOT NULL, Target bigint NOT NULL,
+ UserId bigint NOT NULL, StoreId bigint NOT NULL, ProductId bigint NULL, Label nvarchar(max) NOT NULL,
+ Rating int NOT NULL CHECK(Rating BETWEEN 1 AND 5), Comment nvarchar(max) NOT NULL,
+ Photos nvarchar(max) NOT NULL, Reply nvarchar(max) NULL, HiddenReason nvarchar(max) NULL,
+ Updated datetime2 NOT NULL, UNIQUE(Kind,Target));
+IF OBJECT_ID('dbo.SupportTickets','U') IS NULL
+CREATE TABLE dbo.SupportTickets(
+ Id bigint IDENTITY PRIMARY KEY, ReviewId bigint NULL, MerchantUserId bigint NULL, Attachment varbinary(max) NULL, Extension nvarchar(5) NULL, Sender nvarchar(max) NOT NULL,
+ Email nvarchar(max) NOT NULL, Subject nvarchar(max) NOT NULL, Message nvarchar(max) NOT NULL,
+ Closed bit NOT NULL, Created datetime2 NOT NULL);
+GO
+
+IF COL_LENGTH('dbo.Stores','IsWarehouse') IS NULL
+    ALTER TABLE dbo.Stores ADD IsWarehouse bit NOT NULL DEFAULT 0;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID('dbo.Stores') AND name='UX_SingleWarehouse')
+    EXEC('CREATE UNIQUE INDEX UX_SingleWarehouse ON dbo.Stores(IsWarehouse) WHERE IsWarehouse=1');
+IF COL_LENGTH('dbo.Orders','CheckoutMethod') IS NULL
+    ALTER TABLE dbo.Orders ADD CheckoutMethod nvarchar(20) NULL;
+IF OBJECT_ID('dbo.Shipments','U') IS NULL
+    CREATE TABLE dbo.Shipments (
+        shipment_id bigint IDENTITY PRIMARY KEY, store_order_id bigint NOT NULL REFERENCES dbo.StoreOrders(store_order_id),
+        carrier nvarchar(120) NULL, tracking_number nvarchar(120) NULL, shipment_status nvarchar(20) NOT NULL DEFAULT 'PENDING',
+        shipped_at datetime2 NULL, delivered_at datetime2 NULL, created_at datetime2 NOT NULL DEFAULT SYSUTCDATETIME());
+IF COL_LENGTH('dbo.Shipments','ReadyAt') IS NULL ALTER TABLE dbo.Shipments ADD ReadyAt datetime2 NULL;
+IF COL_LENGTH('dbo.Shipments','DueAt') IS NULL ALTER TABLE dbo.Shipments ADD DueAt datetime2 NULL;
+IF COL_LENGTH('dbo.Shipments','ClosedAt') IS NULL ALTER TABLE dbo.Shipments ADD ClosedAt datetime2 NULL;
+IF COL_LENGTH('dbo.Shipments','Reason') IS NULL ALTER TABLE dbo.Shipments ADD Reason nvarchar(500) NULL;
+IF COL_LENGTH('dbo.Shipments','Collected') IS NULL ALTER TABLE dbo.Shipments ADD Collected bit NOT NULL DEFAULT 0;
+GO
+IF OBJECT_ID('dbo.OperationsHistory','U') IS NULL
+ CREATE TABLE dbo.OperationsHistory(Revision int NOT NULL PRIMARY KEY, Editor bigint NOT NULL, SavedUtc datetime2 NOT NULL, Document nvarchar(max) NOT NULL);
+IF COL_LENGTH('dbo.Orders','DeliveryRegion') IS NULL ALTER TABLE dbo.Orders ADD DeliveryRegion nvarchar(40) NULL;
+IF COL_LENGTH('dbo.Orders','QuotedCarrier') IS NULL ALTER TABLE dbo.Orders ADD QuotedCarrier nvarchar(120) NULL;
+IF COL_LENGTH('dbo.Orders','PaymentDeadline') IS NULL ALTER TABLE dbo.Orders ADD PaymentDeadline datetime2 NULL;
+IF COL_LENGTH('dbo.Orders','CustomerCancellation') IS NULL ALTER TABLE dbo.Orders ADD CustomerCancellation bit NULL;
+IF COL_LENGTH('dbo.StoreOrders','PlatformCommission') IS NULL ALTER TABLE dbo.StoreOrders ADD PlatformCommission decimal(12,2) NULL;
+IF COL_LENGTH('dbo.StoreOrders','CommissionPercent') IS NULL ALTER TABLE dbo.StoreOrders ADD CommissionPercent decimal(5,2) NULL;
 GO

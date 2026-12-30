@@ -93,11 +93,7 @@
       @await Html.PartialAsync("_AdminTopbar")
 
       <main class="admin-content">
-        <div class="range-switch ag-range">
-          <button type="button" data-range="today">Today</button>
-          <button type="button" data-range="week" class="selected">Last 7 Days</button>
-          <button type="button" data-range="month">This Month</button>
-        </div>
+
         <section class="categories-heading">
           <div>
             <p>▦ CATALOG ARCHITECTURE <span>/</span> Store Taxonomy</p>
@@ -106,7 +102,8 @@
           </div>
           <div>
             <button id="reorderRoomsBtn">▦ Reorder Storefront</button>
-            <button class="category-primary" id="createCategoryBtn">＋ Create Category / Room</button>
+            <button class="category-primary" id="importCategories" hidden>Import local categories</button>
+            <button class="category-primary" id="createCategoryBtn">＋ Create Category</button>
           </div>
         </section>
 
@@ -118,8 +115,7 @@
           </article>
           <article>
             <small>BOTANICAL CATEGORIES</small>
-            <strong id="metricCategoryCount">8 <em>＋2 Seeds &amp; Pots</em></strong>
-            <p id="metricCategorySub">↗ 482 botanical SKUs attached</p>
+            <strong id="metricCategoryCount">—</strong><p id="metricCategorySub"></p>
           </article>
           <article>
             <small>LIVE HOMEPAGE BANNERS</small>
@@ -127,9 +123,7 @@
             <p>◷ Autumn Promo ending in 4d</p>
           </article>
           <article>
-            <small>TAXONOMY GMV SHARE</small>
-            <strong id="metricGmvShare">78.4% <em>Direct Clicks</em></strong>
-            <p id="metricGmvPeriod">↗ +14.2% from previous month</p>
+            <small>30-DAY GMV</small><strong id="metricGmvShare">—</strong><p>Across all categories</p>
           </article>
         </section>
 
@@ -170,7 +164,7 @@
             </div>
             <div id="categoryRows"></div>
             <div class="taxonomy-foot">
-              <span id="taxonomyCountText">Showing 1 to 5 of 8 active botanical categories</span>
+              <span id="taxonomyCountText">Loading categories…</span>
               <div class="pagination-controls" id="categoryPagination">
                 <button id="prevPageBtn" disabled>Previous</button>
                 <div id="pageNumbers" style="display:inline-flex; gap:4px;"></div>
@@ -198,13 +192,14 @@
       <div class="modal-card" style="max-width: 520px;">
         <button class="modal-close" id="closeCategoryModal">×</button>
         <h2 id="catModalTitle">Edit Botanical Category</h2>
-        <p id="catModalSubtitle">Update category taxonomy, attached SKUs, and storefront visibility.</p>
+        <p>Set storefront visibility. Sales and product counts update automatically.</p>
         <input type="hidden" id="catEditId" value="" />
         
         <label>
           Category Name
           <input id="catNameInput" placeholder="e.g. Succulent Varieties" required />
         </label>
+        <label>Arabic name (optional)<input id="catNameAr" dir="rtl" maxlength="120" /></label>
         <label>
           Division / Subtitle
           <input id="catDivisionInput" placeholder="e.g. Low Maintenance &amp; Arid" />
@@ -213,20 +208,7 @@
           Storefront Slug
           <input id="catSlugInput" placeholder="e.g. /categories/succulents" />
         </label>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <label>
-            Live Products
-            <input id="catSkusInput" placeholder="e.g. 64 SKUs" />
-          </label>
-          <label>
-            30-Day GMV
-            <input id="catGmvInput" placeholder="e.g. $15,220" />
-          </label>
-        </div>
-        <label>
-          Top Performing Item
-          <input id="catTopItemInput" placeholder="e.g. Echeveria Elegans ($12.00)" />
-        </label>
+
         <label>
           Visibility
           <select id="catVisibilitySelect" style="height: 44px; border: 1px solid #dce5df; border-radius: 8px; padding: 0 12px; font-size: 13px;">
@@ -336,7 +318,7 @@
     <script src="~/js/language.js"></script>
     <script src="~/js/header.js"></script>
     <script src="~/js/admin-auth.js"></script>
-    <script src="~/js/admin-categories.js"></script>
+    <script src="~/js/admin-categories.js" asp-append-version="true"></script>
     <script src="~/js/admin-number-motion.js"></script>
   </body>
 </html>

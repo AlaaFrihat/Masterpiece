@@ -252,12 +252,11 @@
               </div>
               <div class="flex justify-between gap-3">
                 <dt>Shipping</dt>
-                <dd class="font-semibold text-slate-800">Free</dd>
+                <dd id="summaryShipping" class="font-semibold text-slate-800">…</dd>
               </div>
               <div class="flex justify-between gap-3">
                 <dt>Taxes</dt>
-                <dd class="font-semibold text-slate-800">
-                  Calculated at checkout
+                <dd id="summaryTaxes" class="font-semibold text-slate-800">…
                 </dd>
               </div>
               <div
@@ -282,7 +281,7 @@
               Proceed to Checkout
             </button>
             <p class="mt-3 text-center text-[11px] text-slate-400">
-              Secure checkout · Free shipping
+              Secure checkout · Delivery by region
             </p>
           </div>
         </aside>
@@ -531,7 +530,7 @@
         <div class="footer__bottom">
           <span>&copy; 2026 Agrismart. All rights reserved.</span>
           <div class="footer__bottom-links">
-            <a href="#">Privacy Policy</a><a href="#">Terms of Service</a>
+            <a href="/Home/Privacy" data-ar="الخصوصية">Privacy Policy</a>
           </div>
         </div>
       </div>
@@ -568,6 +567,7 @@
     <script src="~/js/header.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
     <script src="~/js/seed-thumbnail.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
     <script src="~/js/coupon-manager.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
+    <script src="~/js/delivery-quote.js" asp-append-version="true"></script>
     <script src="~/js/cart-page.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
     <script src="~/js/theme.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>
     <script src="~/js/language.js?v=@DateTime.UtcNow.Ticks" asp-append-version="true"></script>

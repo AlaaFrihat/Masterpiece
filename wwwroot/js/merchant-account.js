@@ -201,7 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 7. Handle Security Form Submit
   const securityForm = document.getElementById("merchantSecurityForm");
   if (securityForm) {
-    securityForm.addEventListener("submit", (e) => {
+    securityForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const isAr = isArabic();
       const newPass = document.getElementById("newPassword")?.value;
@@ -213,6 +213,13 @@ document.addEventListener("DOMContentLoaded", () => {
             ? "⚠️ كلمتا المرور غير متطابقتين!"
             : "⚠️ Passwords do not match!",
         );
+        return;
+      }
+
+      const problem = await window.AgrismartAuth.changePassword(
+        document.getElementById("currentPassword").value, newPass);
+      if (problem) {
+        alert(problem);
         return;
       }
 

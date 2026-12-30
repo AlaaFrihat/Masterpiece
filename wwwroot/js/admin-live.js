@@ -1,403 +1,189 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const getLang = () =>
-    localStorage.getItem("agrismartLanguage") ||
-    localStorage.getItem("agrismartAdminLang") ||
-    "en";
-
-  const toast = (msg) => {
-    const el = document.getElementById("adminToast");
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(el._timer);
-    el._timer = setTimeout(() => el.classList.remove("show"), 2400);
+(()=>{
+  const $=id=>document.getElementById(id);
+  const t=(en,ar)=>document.documentElement.lang==="ar"?ar:en;
+  const money=n=>"$"+n.toFixed(2);
+  const day=iso=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Amman"}).format(new Date(iso));
+  const date=iso=>new Date(iso).toLocaleString(t("en-GB","ar-JO"),{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Amman"});
+  const stageNames={
+    NEW:["New","جديد"],ACCEPTED:["Accepted","مقبول"],PACKING:["Packing","قيد التجهيز"],READY:["Ready","جاهز للاستلام"],
+    IN_TRANSIT:["In transit","قيد التوصيل"],DELIVERED:["Delivered","تم التسليم"],RETURNED:["Returned","مرتجع"],
+    CANCELLED:["Cancelled","ملغي"],FAILED:["Delivery failed","تعذّر التسليم"],LATE:["Overdue","متأخر"],
+    COD:["Cash on delivery","الدفع عند الاستلام"],PAID:["Paid","مدفوع"],PENDING:["Pending","معلّق"],
+    REFUNDED:["Refunded","مسترد"],COLLECTED:["Collected","تم التحصيل"],UNCOLLECTED:["Not collected","غير محصّل"],
+    VOID:["Void","ملغي"],CARD:["Card","بطاقة"],PENDING_PAYMENT:["Awaiting payment","بانتظار الدفع"]
   };
-
-  const initialOrders = [
-    {
-      id: "#AG-9024",
-      priority: "Priority",
-      customer: "Lina Al-Husseini",
-      phone: "+962 79 554 1120",
-      zone: "Abdoun",
-      zoneFull: "Abdoun, Sector 4",
-      specimen: "Fiddle Leaf Fig (1.2m)",
-      items: "2 items",
-      care: "Eco-Fiber Root Wrap Applied",
-      climate: "Van-01 (Zone A)",
-      state: "packing",
-      time: "Today, 09:42 AM",
-      amount: "$86.50",
-      room: "Indoor Living",
-      packaging: "Eco-Fiber",
-    },
-    {
-      id: "#AG-9025",
-      priority: "Standard",
-      customer: "Tariq Mansour",
-      phone: "+962 78 890 2419",
-      zone: "Jabal Al-Weibdeh",
-      zoneFull: "Jabal Al-Weibdeh",
-      specimen: "Monstera Deliciosa (Medium, 70cm)",
-      items: "1 item",
-      care: "Requires Soil Moisture Verification",
-      climate: "Staging Bay 2",
-      state: "packing",
-      time: "Today, 10:15 AM",
-      amount: "$45.00",
-      room: "Indoor Living",
-      packaging: "Moisture",
-    },
-    {
-      id: "#AG-9026",
-      priority: "Standard",
-      customer: "Maya Qasemi",
-      phone: "+962 77 100 4883",
-      zone: "Dabouq",
-      zoneFull: "Dabouq, Villas Quarter",
-      specimen: "2× Snake Plant Laurentii, 1× Peace Lily",
-      items: "3 items",
-      care: "Cushioned Ceramic Packaging Certified",
-      climate: "Eco-Express Fleet 1",
-      state: "courier",
-      time: "Today, 10:45 AM",
-      amount: "$110.00",
-      room: "Bedroom",
-      packaging: "Cushioned",
-    },
-    {
-      id: "#AG-9027",
-      priority: "Fragile Bloom",
-      customer: "Kareem Nabulsi",
-      phone: "+962 79 321 0028",
-      zone: "Khalda",
-      zoneFull: "Khalda, Circle 1",
-      specimen: "White Cascade Orchid (Double Spike)",
-      items: "1 item",
-      care: "Staked & Bloom Support Ring Installed",
-      climate: "Van-02 (Climate Spec)",
-      state: "out",
-      time: "Today, 11:02 AM",
-      amount: "$62.00",
-      room: "Tropical Flowering",
-      packaging: "Staked",
-    },
-    {
-      id: "#AG-9028",
-      priority: "Standard",
-      customer: "Zaid Qasim",
-      phone: "+962 79 811 4455",
-      zone: "Abdoun",
-      zoneFull: "Abdoun North",
-      specimen: "ZZ Raven (Mature Pot)",
-      items: "1 item",
-      care: "Eco-Fiber Root Wrap Applied",
-      climate: "Van-03",
-      state: "complete",
-      time: "Today, 08:30 AM",
-      amount: "$54.00",
-      room: "Workspace",
-      packaging: "Eco-Fiber",
-    },
-  ];
-
-  let orders = [...initialOrders];
-  const rows = document.getElementById("liveOrderRows");
-
-  const updateCounts = () => {
-    const counts = {
-      all: orders.length,
-      packing: orders.filter((o) => o.state === "packing").length,
-      courier: orders.filter((o) => o.state === "courier").length,
-      out: orders.filter((o) => o.state === "out").length,
-      complete: orders.filter((o) => o.state === "complete").length,
-    };
-
-    const cAll = document.getElementById("countAll");
-    if (cAll) cAll.textContent = counts.all;
-    const cPack = document.getElementById("countPacking");
-    if (cPack) cPack.textContent = counts.packing;
-    const cCour = document.getElementById("countCourier");
-    if (cCour) cCour.textContent = counts.courier;
-    const cOut = document.getElementById("countOut");
-    if (cOut) cOut.textContent = counts.out;
-    const cComp = document.getElementById("countComplete");
-    if (cComp) cComp.textContent = counts.complete;
-
-    const mToday = document.getElementById("metricTodayOrders");
-    if (mToday) mToday.textContent = counts.all;
-    const mPack = document.getElementById("metricPrePack");
-    if (mPack) mPack.textContent = counts.packing;
-  };
-
-  const getFilteredOrders = () => {
-    const term = (document.getElementById("orderFilter")?.value || "")
-      .trim()
-      .toLowerCase();
-    const activeTab =
-      document.querySelector(".status-tabs button.active")?.dataset.status ||
-      "all";
-    const room = document.getElementById("liveRoomFilter")?.value || "all";
-    const zone = document.getElementById("liveZoneFilter")?.value || "all";
-    const packaging =
-      document.getElementById("livePackagingFilter")?.value || "all";
-
-    return orders.filter((order) => {
-      // Tab
-      if (activeTab !== "all" && order.state !== activeTab) return false;
-      // Search
-      if (
-        term &&
-        !`${order.id} ${order.customer} ${order.specimen} ${order.phone} ${order.zoneFull}`
-          .toLowerCase()
-          .includes(term)
-      )
-        return false;
-      // Room
-      if (
-        room !== "all" &&
-        !order.room.toLowerCase().includes(room.toLowerCase())
-      )
-        return false;
-      // Zone
-      if (
-        zone !== "all" &&
-        !order.zone.toLowerCase().includes(zone.toLowerCase())
-      )
-        return false;
-      // Packaging
-      if (
-        packaging !== "all" &&
-        !order.packaging.toLowerCase().includes(packaging.toLowerCase())
-      )
-        return false;
-
-      return true;
-    });
-  };
-
-  const advanceOrderState = (id) => {
-    const order = orders.find((o) => o.id === id);
-    if (!order) return;
-
-    const flow = {
-      packing: {
-        next: "courier",
-        labelEn: "Ready for Courier Pickup",
-        labelAr: "جاهز للاستلام من المندوب",
-      },
-      courier: {
-        next: "out",
-        labelEn: "Dispatched (Out for Delivery)",
-        labelAr: "خرج مع المندوب للتوصيل",
-      },
-      out: {
-        next: "complete",
-        labelEn: "Delivered Safely to Customer",
-        labelAr: "تم التسليم بأمان للعميل",
-      },
-      complete: {
-        next: "packing",
-        labelEn: "Reset to Packing Stage",
-        labelAr: "إعادة مرحلة التغليف",
-      },
-    };
-
-    const step = flow[order.state] || flow.packing;
-    order.state = step.next;
-    updateCounts();
-    render();
-    const isAr = getLang() === "ar";
-    toast(`${order.id}: ${isAr ? step.labelAr : step.labelEn}`);
-  };
-
-  const render = () => {
-    if (!rows) return;
-    const filtered = getFilteredOrders();
-    const isAr = getLang() === "ar";
-
-    if (filtered.length === 0) {
-      rows.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:36px;color:#7a867f;font-size:13px;">${isAr ? "لا توجد طلبات مطابقة للمعايير المحددة." : "No live orders match the active filters."}</td></tr>`;
-      return;
+  const title=v=>stageNames[v]?t(...stageNames[v]):v;
+  const overdue=p=>p.due && Date.parse(p.due)<Date.now() && !["DELIVERED","CANCELLED","RETURNED"].includes(p.stage);
+  function add(root,tag,value="",style=""){
+    const el=document.createElement(tag);
+    el.className=style;el.textContent=value;root.append(el);return el;
+  }
+  function button(root,label,action,style){
+    const b=add(root,"button",label,style);
+    b.type="button";b.onclick=action;return b;
+  }
+  let orders=[],source="all",loading=false,submitting=false;
+  const filters={};
+  const notice=$("deskNotice"),dialog=$("deskDialog");
+  function controls(){
+    const tabs=$("sourceTabs"),bar=$("deskFilters");
+    tabs.replaceChildren();bar.replaceChildren();
+    for(const [key,name] of [["all",t("All orders","كل الطلبات")],["warehouse",t("AgriSmart warehouse","مستودع أجري سمارت")],["nursery",t("Nurseries","المشاتل")]]){
+      const b=button(tabs,name,()=>{source=key;controls();render();});
+      b.setAttribute("aria-pressed",source===key);
     }
-
-    const stateLabels = {
-      packing: isAr ? "بحاجة لتغليف" : "Needs Packing",
-      courier: isAr ? "جاهز للمندوب" : "Ready Courier",
-      out: isAr ? "قيد التوصيل" : "In Transit",
-      complete: isAr ? "مكتمل" : "Delivered",
+    const parts=orders.flatMap(o=>o.parts);
+    function control(key,name,values){
+      const label=add(bar,"label",name);
+      const field=add(label,values?"select":"input");
+      if(values){
+        field.add(new Option(t("All","الكل"),""));
+        for(const value of new Set(values.filter(Boolean)))field.add(new Option(title(value),value));
+      }else field.type="date";
+      field.value=filters[key]||"";filters[key]=field.value;
+      field.onchange=()=>{filters[key]=field.value;render();};
+    }
+    control("stage",t("Fulfillment","الحالة"),["NEW","ACCEPTED","PACKING","READY","IN_TRANSIT","DELIVERED","FAILED","LATE","RETURNED","CANCELLED"]);
+    control("date",t("Order date · Amman","تاريخ الطلب · عمّان"));
+    control("carrier",t("Carrier","شركة التوصيل"),parts.map(p=>p.carrier));
+    control("method",t("Payment method","طريقة الدفع"),orders.map(o=>o.method));
+    control("payment",t("Payment status","حالة الدفع"),parts.map(p=>p.payment));
+    button(tabs,t("Clear filters","مسح الفلاتر"),()=>{
+      for(const key in filters)delete filters[key];
+      $("liveSearch").value="";source="all";controls();render();
+    });
+  }
+  function view(){
+    const query=$("liveSearch").value.trim().toLowerCase();
+    return orders.map(o=>({...o,parts:o.parts.filter(p=>
+      (source==="all"||p.warehouse===(source==="warehouse"))&&
+      (!filters.stage||(filters.stage==="LATE"?overdue(p):filters.stage===p.stage))&&
+      (!filters.date||day(o.created)===filters.date)&&
+      (!filters.carrier||p.carrier===filters.carrier)&&
+      (!filters.method||o.method===filters.method)&&
+      (!filters.payment||p.payment===filters.payment)&&
+      [o.id,o.customer,o.phone,o.region,o.city,o.address,p.store,p.carrier,p.reference,...p.items.flatMap(i=>[i.name,i.productId])]
+        .join(" ").toLowerCase().includes(query)
+    )})).filter(o=>o.parts.length);
+  }
+  function render(){
+    const list=view(),parts=list.flatMap(o=>o.parts);
+    const stats=$("deskMetrics"),results=$("deskResults");
+    stats.replaceChildren();results.replaceChildren();
+    const metric=(name,n)=>add(add(stats,"article",name),"b",n);
+    metric(t("Orders","الطلبات"),list.length);
+    metric(t("Parts ready","أجزاء جاهزة"),parts.filter(p=>p.stage==="READY").length);
+    metric(t("Overdue shipments","شحنات متأخرة"),parts.filter(overdue).length);
+    const active=list.filter(o=>!["REFUNDED","PENDING_PAYMENT","CANCELLED"].includes(o.orderStatus))
+      .flatMap(o=>o.parts).filter(p=>!["CANCELLED","RETURNED"].includes(p.stage));
+    metric(t("Active & delivered value","قيمة الطلبات النشطة والمسلّمة"),money(active.reduce((n,p)=>n+p.total,0)));
+    notice.textContent=list.length?t("Showing matching parts · times in Amman","الأجزاء المطابقة · الأوقات بتوقيت عمّان"):t("No matching orders","لا توجد طلبات مطابقة");
+    for(const o of list){
+      const box=add(results,"article","","delivery-order");
+      const heading=add(box,"div","","desk-line");
+      add(heading,"h2",o.id+" · "+o.customer);
+      add(heading,"strong",title(o.method)+" · "+date(o.created));
+      add(box,"p",[o.phone,o.region,o.city,o.address].join(" · "));
+      for(const p of o.parts){
+        const row=add(box,"section","","delivery-part");
+        const sourceBox=add(row,"div"),items=add(row,"div"),delivery=add(row,"div");
+        add(sourceBox,"span",p.warehouse?t("AgriSmart warehouse","مستودع أجري سمارت"):p.store,p.warehouse?"pill warehouse":"pill");
+        add(sourceBox,"p",title(p.stage)+" · "+title(p.payment));
+        add(sourceBox,"strong",money(p.total));
+        if(overdue(p))add(sourceBox,"span",title("LATE"),"pill late");
+        for(const item of p.items)add(items,"p",item.qty+" × "+item.name+" · "+money(item.qty*item.price));
+        if(p.discount)add(items,"small",t("Discount ","الخصم ")+money(p.discount));
+        add(delivery,"strong",[p.carrier,p.reference].filter(Boolean).join(" · ")||t("No carrier assigned","لم تُعيّن شركة توصيل"));
+        for(const [key,name] of [["ready",t("Ready","جاهز")],["pickup",t("Picked up","استلام الشركة")],["due",t("Due","الموعد")],["delivered",title("DELIVERED")],["closed",t("Closed","الإغلاق")]])
+          if(p[key])add(delivery,"small",name+" · "+date(p[key]));
+        if(p.reason)add(delivery,"p",p.reason);
+        const actions=add(box,"div","","actions");
+        const invoice=add(actions,"a",t("Invoice","فاتورة"));
+        invoice.href="/Admin/Invoice?part="+p.part;invoice.target="_blank";invoice.rel="noopener";
+        if(["PENDING_PAYMENT","CANCELLED","REFUNDED"].includes(o.orderStatus))continue;
+        const next=(status,label,style)=>button(actions,label,()=>change(o,p,status,label),style);
+        if(p.warehouse && ["NEW","ACCEPTED"].includes(p.stage))next("PACKING",t("Start packing","بدء التجهيز"),"primary");
+        if(p.warehouse && p.stage==="PACKING")next("READY",t("Mark ready","جاهز للاستلام"),"primary");
+        if(["READY","FAILED"].includes(p.stage)){
+          next("ASSIGN",p.carrier?t("Edit carrier","تعديل الشركة"):t("Assign carrier","تعيين شركة توصيل"),"primary");
+          if(p.carrier&&p.reference)next("IN_TRANSIT",t("Confirm pickup","تأكيد استلام الشركة"));
+        }
+        if(p.stage==="IN_TRANSIT"){
+          next("DELIVERED",t("Confirm delivery","تأكيد التسليم"),"primary");
+          next("FAILED",t("Delivery failed","تعذّر التسليم"));
+        }
+        if(p.stage==="DELIVERED" && p.payment==="UNCOLLECTED")next("COLLECT",t("Confirm collection","تأكيد التحصيل"));
+        if(["FAILED","IN_TRANSIT","DELIVERED"].includes(p.stage))next("RETURNED",t("Record return","تسجيل مرتجع"));
+        if(o.method==="COD" && ["NEW","ACCEPTED","PACKING","READY"].includes(p.stage))next("CANCELLED",t("Cancel part","إلغاء الجزء"));
+      }
+    }
+  }
+  function change(o,p,status,label){
+    dialog.replaceChildren();
+    const form=add(dialog,"form");
+    add(form,"h2",label);add(form,"p",o.id+" · "+p.store+" · "+money(p.total));
+    function field(name,caption,value="",type="text"){
+      const el=add(add(form,"label",caption),"input");
+      el.name=name;el.type=type;el.required=type!=="checkbox";el.maxLength=name==="reason"?500:120;
+      if(type!=="checkbox")el.value=value;
+      return el;
+    }
+    if(status==="ASSIGN"){
+      if(Array.isArray(o.carriers)){
+        const select=add(add(form,"label",t("Delivery company","شركة التوصيل")),"select");
+        select.name="carrier";select.required=true;
+        for(const name of o.carriers)select.add(new Option(name,name));
+        select.value=p.carrier||o.quotedCarrier||o.carriers[0]||"";
+        if(!o.carriers.length)add(form,"p",t("No carrier covers this region. Check settings.","لا توجد شركة تغطي المحافظة. راجع الإعدادات."));
+      }else field("carrier",t("Delivery company","شركة التوصيل"),p.carrier||"");
+      field("reference",t("Shipment reference","مرجع الشحنة"),p.reference||"");
+      field("due",t("Expected delivery · Amman time","موعد التسليم المتوقع بتوقيت عمّان"),
+        p.due?new Date(Date.parse(p.due)+10800000).toISOString().slice(0,16):"","datetime-local");
+    }
+    if(["CANCELLED","RETURNED","FAILED"].includes(status))field("reason",t("Reason","السبب"));
+    if(status==="RETURNED")add(form,"p",t("This records a return. Refund and stock inspection are separate.","هذا يسجّل المرتجع. رد المبلغ وفحص البضاعة خطوتان منفصلتان."));
+    if(status==="DELIVERED"&&o.method==="COD")field("collected",t("Payment collected for this part","تم تحصيل مبلغ هذا الجزء"),"","checkbox");
+    const error=add(form,"p");error.role="alert";
+    const buttons=add(form,"div","","actions");
+    const close=button(buttons,t("Back","رجوع"),()=>dialog.close());
+    const save=add(buttons,"button",t("Confirm","تأكيد"),"primary");save.type="submit";
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(submitting)return;
+      const input=Object.fromEntries(new FormData(form));
+      if(input.due){
+        input.due+="+03:00";
+        if(Date.parse(input.due)<=Date.now()){error.textContent=t("Choose a future delivery time","اختر موعد تسليم مستقبلي");return;}
+      }
+      input.collected=!!input.collected;
+      submitting=close.disabled=save.disabled=true;
+      try{
+        const result=await fetch("/api/database/orders/status",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({...input,part:p.part,orderId:o.id,expected:p.stage,status})});
+        if(result.status===409){
+          dialog.close();await load();alert(t("Order changed. Check the latest status.","تغيّرت حالة الطلب. راجع آخر تحديث."));return;
+        }
+        if(!result.ok || !(await result.json()).success)throw Error();
+        dialog.close();await load();
+      }catch{error.textContent=t("Update not confirmed. Check the details and refresh.","لم يتأكد الحفظ. راجع التفاصيل وحدّث الصفحة.");}
+      finally{submitting=close.disabled=save.disabled=false;}
     };
-
-    rows.innerHTML = filtered
-      .map(
-        (order) => `
-      <tr data-state="${order.state}">
-        <td><input type="checkbox" aria-label="Select ${order.id}"></td>
-        <td>
-          <div class="specimen">
-            <div class="plant-thumb">♧</div>
-            <span>
-              <strong>${order.id}</strong><em>${order.priority}</em>
-              <small>${order.time}<br>Visa · ${order.amount} Paid</small>
-            </span>
-          </div>
-        </td>
-        <td>
-          <strong>${order.customer}</strong>
-          <small>${order.phone}</small>
-          <small>⌖ ${order.zoneFull}</small>
-        </td>
-        <td>
-          <span class="care-tag">${order.room}</span>
-          <small>${order.items}</small>
-          <span class="care-note">◉ ${order.care}</span>
-          <small>${order.specimen}</small>
-        </td>
-        <td>
-          <strong class="climate">♧ ${order.climate}</strong>
-          <small style="color:var(--ag-primary-text);font-weight:600;">● ${stateLabels[order.state] || order.state}</small>
-          <small class="eta">${order.state === "complete" ? (isAr ? "تم بنجاح" : "Fulfilled") : "ETA: 45m"}</small>
-        </td>
-        <td>
-          <button class="row-action" data-order-action="${order.id}" title="${isAr ? "تحديث حالة الطلب" : "Advance Order Stage"}" aria-label="${isAr ? "تحديث حالة الطلب" : "Advance Order Stage"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-        </td>
-      </tr>
-    `,
-      )
-      .join("");
-
-    rows.querySelectorAll("[data-order-action]").forEach((btn) => {
-      btn.addEventListener("click", () =>
-        advanceOrderState(btn.dataset.orderAction),
-      );
-    });
-  };
-
-  // Status Tab Clicks
-  document.querySelectorAll(".status-tabs button").forEach((button) => {
-    button.addEventListener("click", () => {
-      document
-        .querySelectorAll(".status-tabs button")
-        .forEach((item) => item.classList.remove("active"));
-      button.classList.add("active");
-      render();
-    });
-  });
-
-  // Filter Listeners
-  const orderFilterInput = document.getElementById("orderFilter");
-  if (orderFilterInput) orderFilterInput.addEventListener("input", render);
-
-  const topSearch = document.getElementById("liveSearch");
-  if (topSearch) {
-    topSearch.addEventListener("input", (e) => {
-      if (orderFilterInput) orderFilterInput.value = e.target.value;
-      render();
-    });
+    dialog.showModal();
   }
-
-  const roomFilter = document.getElementById("liveRoomFilter");
-  if (roomFilter) roomFilter.addEventListener("change", render);
-
-  const zoneFilter = document.getElementById("liveZoneFilter");
-  if (zoneFilter) zoneFilter.addEventListener("change", render);
-
-  const packFilter = document.getElementById("livePackagingFilter");
-  if (packFilter) packFilter.addEventListener("change", render);
-
-  const clearBtn = document.getElementById("liveFilterClear");
-  if (clearBtn) {
-    clearBtn.addEventListener("click", () => {
-      if (orderFilterInput) orderFilterInput.value = "";
-      if (topSearch) topSearch.value = "";
-      if (roomFilter) roomFilter.value = "all";
-      if (zoneFilter) zoneFilter.value = "all";
-      if (packFilter) packFilter.value = "all";
-      document
-        .querySelectorAll(".status-tabs button")
-        .forEach((b) =>
-          b.classList.toggle("active", b.dataset.status === "all"),
-        );
-      render();
-      toast(
-        getLang() === "ar"
-          ? "تمت إعادة ضبط فلاتر الطلبات"
-          : "Order filters cleared",
-      );
-    });
+  async function load(){
+    if(loading||dialog.open)return;
+    loading=$("refreshDesk").disabled=true;
+    try{
+      const res=await fetch("/api/orderdesk/admin",{cache:"no-store"});
+      if(!res.ok)throw Error();
+      orders=await res.json();controls();render();
+    }catch{notice.textContent=t("Could not refresh orders. Retry.","تعذّر تحديث الطلبات. حاول مجدداً.");}
+    finally{loading=$("refreshDesk").disabled=false;}
   }
-
-  // Heading Buttons
-  const scanBtn = document.getElementById("scanPlantQrBtn");
-  if (scanBtn) {
-    scanBtn.addEventListener("click", () => {
-      toast(
-        getLang() === "ar"
-          ? "ماسح الباركود نشط: تم التحقق من سلامة شتلة Monstera"
-          : "QR Scanner Active: Verified specimen Monstera Deliciosa",
-      );
-    });
-  }
-
-  const batchBtn = document.getElementById("batchPassportsBtn");
-  if (batchBtn) {
-    batchBtn.addEventListener("click", () => {
-      toast(
-        getLang() === "ar"
-          ? "تم إصدار 14 جواز صحة نباتية لرحلات اليوم"
-          : "Generated 14 phytosanitary transit passports",
-      );
-    });
-  }
-
-  const manualOrderBtn = document.getElementById("manualOrderBtn");
-  if (manualOrderBtn) {
-    manualOrderBtn.addEventListener("click", () => {
-      const newId = `#AG-${Math.floor(9030 + Math.random() * 90)}`;
-      orders.unshift({
-        id: newId,
-        priority: "Priority",
-        customer: "Hana Al-Majali",
-        phone: "+962 79 123 4567",
-        zone: "Abdoun",
-        zoneFull: "Abdoun, Diplomatic Quarter",
-        specimen: "Calathea Medallion (Large)",
-        items: "1 item",
-        care: "Eco-Fiber Root Wrap Applied",
-        climate: "Van-01 (Zone A)",
-        state: "packing",
-        time: "Just now",
-        amount: "$34.00",
-        room: "Indoor Living",
-        packaging: "Eco-Fiber",
-      });
-      updateCounts();
-      render();
-      toast(
-        getLang() === "ar"
-          ? `تم إنشاء طلب جديد برقم ${newId}`
-          : `Created manual order ${newId}`,
-      );
-    });
-  }
-
-  const signoffBtn = document.querySelector(".signoff");
-  if (signoffBtn) {
-    signoffBtn.addEventListener("click", (event) => {
-      const isAr = getLang() === "ar";
-      event.currentTarget.textContent = isAr
-        ? "✓ تم توثيق الفحص الصحي"
-        : "✓ Health Verification Signed";
-      event.currentTarget.classList.add("signed");
-      toast(
-        isAr
-          ? "تم اعتماد الفحص البيولوجي بنجاح"
-          : "Biological check certified for driver release",
-      );
-    });
-  }
-
-  // Initial setup
-  updateCounts();
-  render();
-});
+  dialog.oncancel=e=>{if(submitting)e.preventDefault();};
+  $("refreshDesk").onclick=load;
+  $("liveSearch").oninput=render;
+  document.addEventListener("agrismart:languagechange",()=>{controls();render();});
+  setInterval(()=>{if(!document.hidden&&!submitting)load();},30000);
+  load();
+})();

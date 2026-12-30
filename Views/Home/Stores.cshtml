@@ -456,7 +456,7 @@
         <div class="footer__bottom">
           <span>&copy; 2026 Agrismart. All rights reserved.</span>
           <div class="footer__bottom-links">
-            <a href="#">Privacy Policy</a><a href="#">Terms of Service</a>
+            <a href="/Home/Privacy" data-ar="الخصوصية">Privacy Policy</a>
           </div>
         </div>
       </div>
@@ -470,7 +470,7 @@
     <script src="~/js/header.js"></script>
     <script src="~/js/stores-data.js"></script>
     <script>
-      function initStoresDirectory() {
+      async function initStoresDirectory() {
         const isArabic = () => document.documentElement.lang === "ar";
         const grid = document.getElementById("storesGrid");
         const searchInput = document.getElementById("storeSearchInput");
@@ -479,17 +479,18 @@
         const counterText = document.getElementById("storesCounterText");
         const chipButtons = document.querySelectorAll(".stores-chip");
 
-        let currentCat = "all";
+        let currentCat="all", stores;
+        const esc=value=>{const el=document.createElement("span");el.textContent=value||"";return el.innerHTML;};
+        try{
+          const result=await fetch("/api/database/nurseries",{cache:"no-store"});
+          if(!result.ok)throw Error();
+          stores=await result.json();
+          for(const store of stores)store.specialties=[...new Set(store.specialties)];
+        }catch{grid.textContent=isArabic()?"تعذّر تحميل المشاتل":"Unable to load nurseries";return;}
 
         function renderStores() {
           if (!grid) return;
-          if (
-            !window.AgrismartStores ||
-            typeof window.AgrismartStores.getStores !== "function"
-          ) {
-            return;
-          }
-          const stores = window.AgrismartStores.getStores() || [];
+
 
           const search = (searchInput?.value || "").toLowerCase().trim();
           const city = (cityFilter?.value || "all").toLowerCase().trim();
@@ -607,12 +608,12 @@
               return `
             <article class="store-card">
               <a class="store-card__cover-wrap" href="/Merchant/Store?id=${encodeURIComponent(store.id)}" tabindex="-1" aria-hidden="true">
-                <img class="store-card__cover" src="${store.cover || ""}" alt="" loading="lazy">
+                <img class="store-card__cover" src="${(store.cover || "/assets/hero-plants.jpg").replaceAll('"',"&quot;")}" alt="" loading="lazy">
               </a>
               <div class="store-card__body">
-                <h2 class="store-card__title"><a href="/Merchant/Store?id=${encodeURIComponent(store.id)}">${storeName}</a></h2>
-                <p class="store-card__meta"><span>${storeCity}</span><span class="store-card__rating">★ ${store.rating || 4.9} (${store.reviewsCount || 100})</span></p>
-                <p class="store-card__desc">${specs.slice(0, 2).join(" · ")}</p>
+                <h2 class="store-card__title"><a href="/Merchant/Store?id=${encodeURIComponent(store.id)}">${esc(storeName)}</a></h2>
+                <p class="store-card__meta"><span>${esc(storeCity)}</span><span class="store-card__rating">${store.reviewsCount?"★ "+store.rating.toFixed(1)+" ("+store.reviewsCount+")":isArabic()?"لا توجد تقييمات بعد":"No reviews yet"}</span></p>
+                <p class="store-card__desc">${esc(specs.slice(0, 2).join(" · "))}</p>
                 <a href="/Merchant/Store?id=${encodeURIComponent(store.id)}" class="btn-visit-store">${isArabic() ? "تسوّق من المشتل" : "Shop this nursery"}</a>
               </div>
             </article>

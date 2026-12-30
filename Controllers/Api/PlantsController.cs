@@ -73,7 +73,7 @@ public sealed class PlantsController : ControllerBase
 
         var plants = await _context.Products.AsNoTracking()
             .Include(p => p.Inventory)
-            .Where(p => p.ProductStatus == "ACTIVE" && p.Category!.CategoryName == "Plants")
+            .Where(p => p.ProductStatus == "ACTIVE" && p.Category!.IsActive && p.Category.CategoryName == "Plants")
             .ToListAsync();
 
         var results = plants
@@ -380,7 +380,7 @@ public sealed class PlantsController : ControllerBase
 
         var plants = (await _context.Products.AsNoTracking()
             .Include(p => p.Inventory)
-            .Where(p => p.ProductStatus == "ACTIVE" && p.Category!.CategoryName == "Plants")
+            .Where(p => p.ProductStatus == "ACTIVE" && p.Category!.IsActive && p.Category.CategoryName == "Plants")
             .ToListAsync(cancellationToken))
             .Where(p => p.Inventory == null || p.Inventory.QuantityOnHand > 0)
             .ToList();

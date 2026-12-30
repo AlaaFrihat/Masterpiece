@@ -152,7 +152,41 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
+  // Database results are read-only here. Local bulk actions only apply to the legacy list.
+  let inventory = [];
+  function renderCatalog() {
+    const matches = inventory.filter(p =>
+      (categoryFilter === "db-all" || categoryFilter === "db-" + p.categoryId) &&
+      [p.name,p.store,p.category].join(" ").toLowerCase().includes(searchQuery) &&
+      (stockFilter === "all" || (stockFilter === "low" ? p.stock > 0 && p.stock <= 5 :
+        stockFilter === "depleted" ? !p.stock : p.stock > 5)));
+    rowsContainer.replaceChildren();
+    for (const p of matches) {
+      const row = document.createElement("tr");
+      for (const value of ["",p.name,p.category,p.store,"$" + p.price.toFixed(2),p.stock,p.status]) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
+      }
+      rowsContainer.append(row);
+    }
+    if (paginationInfo) paginationInfo.textContent = matches.length + " catalog products";
+    if (!matches.length) {
+      const cell = rowsContainer.insertRow().insertCell();
+      cell.colSpan = 7;
+      cell.textContent = "No matching products.";
+    }
+  }
+
+  const headers = [...document.querySelectorAll(".inventory-table thead th")].slice(1);
+  const originalTitles = headers.map(el => el.textContent);
+  const liveTitles = ["Product","Category","Store","Price","Stock","Status"];
   const render = () => {
+    const live = categoryFilter.startsWith("db-");
+    headers.forEach((el,i) => el.textContent = (live ? liveTitles : originalTitles)[i]);
+    document.querySelectorAll(".bulk-bar,.focus-row,#roomFilter").forEach(el => el.style.display = live ? "none" : "");
+    if (selectAllEl) selectAllEl.disabled = live;
+    if (live) return renderCatalog();
     const filtered = getFilteredPlants();
     if (!rowsContainer) return;
 
@@ -326,6 +360,19 @@ document.addEventListener("DOMContentLoaded", () => {
   // Dropdown Category Filter
   const catFilterEl = document.getElementById("catFilter");
   if (catFilterEl) {
+    Promise.all(["admin","inventory"].map(async path => {
+      const response = await fetch("/api/categories/" + path);
+      if (!response.ok) throw Error();
+      return response.json();
+    })).then(([groups,products]) => {
+      inventory = products;
+      const options = document.createElement("optgroup");
+      options.label = "Store catalog";
+      options.append(new Option("All database products","db-all"));
+      for (const c of groups)
+        options.append(new Option(getLang() === "ar" && c.nameAr ? c.nameAr : c.name, "db-" + c.id));
+      catFilterEl.prepend(options);
+    }).catch(() => toast("Could not load database inventory."));
     catFilterEl.addEventListener("change", (e) => {
       categoryFilter = e.target.value;
       render();
