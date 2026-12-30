@@ -201,6 +201,7 @@
       draft={carrier:p.carrier||best,reference:p.reference||o.id+"-"+p.part,day:dueDay,other:false,typed:false};
       drafts.set(p.part,draft);
     }
+    if(offers)draft.typed=false;
     if(!draft.typed&&!names.includes(draft.carrier))draft.carrier=best;
     const form=add(panel,"form","","desk-ship");
     add(form,"h3",t("Shipping details","بيانات الشحن"));
@@ -219,13 +220,20 @@
       typed.maxLength=120;typed.value=draft.typed?draft.carrier:"";
       typed.oninput=()=>{draft.carrier=typed.value;};
       const show=()=>{typed.parentElement.hidden=!draft.typed;typed.required=draft.typed;};
+      const cost=add(form,"p","","desk-cost");
+      const price=()=>{
+        const offer=offers?.find(c=>c.name===draft.carrier);
+        cost.textContent=offer?t("Company price to ","سعر الشركة إلى ")+place(o)+": "+money(offer.fee):
+          offers?"":t("No delivery prices yet, so delivery is free for customers.","لا توجد أسعار توصيل بعد، فالتوصيل مجاني على العملاء.");
+      };
       pick.onchange=()=>{
         draft.typed=pick.value===another;
         draft.carrier=draft.typed?typed.value:pick.value;
-        show();if(draft.typed)typed.focus();
+        show();price();if(draft.typed)typed.focus();
       };
-      show();
+      show();price();
     }
+    button(form,offers?t("Edit prices","تعديل الأسعار"):t("Add prices","إضافة الأسعار"),prices,"desk-prices-open");
     // Our own number, one for each order part; the company's number can replace it.
     const trackingLabel=add(form,"label",t("Tracking number","رقم التتبع")),tracking=add(trackingLabel,"input");
     add(trackingLabel,"small",t("Filled in from the order. Replace it if the company gives you its own number.","يُعبّأ تلقائيًا من الطلب. استبدله إذا أعطتك الشركة رقمًا خاصًا بها."));
@@ -273,6 +281,124 @@
       }
       await load();
     };
+  }
+  // Accepts 3, 3.5, 3,50 and Arabic digits. Anything else is not a price.
+  const amount=text=>{
+    const n=text.trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,٫]/,".");
+    return /^\d{1,5}(\.\d{1,2})?$/.test(n)?Number(n):NaN;
+  };
+  const none=text=>/^[-–xX×]$/.test(text.trim());
+  async function prices(){
+    let saved,problem=t("The prices did not load. Try again.","لم تُحمّل الأسعار. حاول مجددًا.");
+    try{
+      const result=await fetch("/api/operations/prices",{cache:"no-store"});
+      if(result.status===403)problem=t("Your account cannot change prices.","حسابك لا يملك صلاحية تعديل الأسعار.");
+      if(result.ok)saved=await result.json();
+    }catch{}
+    if(dialog.open)return;
+    if(!saved){said=problem;details();return;}
+    const regions=Object.keys(saved.regions),regionName=r=>t(r,saved.regions[r]);
+    // One price for every governorate, and a column for each governorate where a company differs.
+    const columns=new Set();
+    const rows=saved.companies.map(c=>{
+      const fees=new Map(c.rates.map(r=>[r.region,r.fee])),list=[...fees.values()];
+      const times=fee=>list.filter(x=>x===fee).length;
+      const base=[...list].sort((a,b)=>times(b)-times(a))[0],cells={};
+      for(const r of regions)if(fees.get(r)!==base){columns.add(r);cells[r]=fees.has(r)?fees.get(r).toFixed(2):"-";}
+      return {...c,base:base===undefined?"":base.toFixed(2),cells,saved:true};
+    });
+    if(!rows.length)rows.push(...known().map(name=>({name,enabled:true,rates:[],base:"",cells:{}})));
+    function collect(){
+      const companies=[];
+      for(const row of rows){
+        const name=row.name.trim(),typed=[row.base,...Object.values(row.cells)].some(v=>v.trim());
+        if(!row.saved&&!typed)continue;
+        if(!name)return {error:t("Write the company name","اكتب اسم الشركة")};
+        if(companies.some(c=>c.name.toLowerCase()===name.toLowerCase()))return {error:name+": "+t("this company is listed twice","هذه الشركة مكررة")};
+        const rates=[];
+        for(const region of regions){
+          const text=row.cells[region]?.trim()||row.base;
+          if(none(text))continue;
+          const fee=amount(text);
+          if(Number.isNaN(fee))return {error:name+": "+t("write a price such as 3.00","اكتب سعرًا مثل 3.00")};
+          rates.push({region,fee,freeFrom:row.rates.find(r=>r.region===region)?.freeFrom??null});
+        }
+        if(!rates.length)return {error:name+": "+t("write a price for at least one governorate","اكتب سعرًا لمحافظة واحدة على الأقل")};
+        companies.push({name,enabled:row.enabled,rates});
+      }
+      if(!companies.length&&!saved.companies.length)return {error:t("Write a price for at least one company","اكتب سعرًا لشركة واحدة على الأقل")};
+      return {companies};
+    }
+    dialog.replaceChildren();
+    const form=add(dialog,"form","","desk-prices");
+    add(form,"h2",t("Delivery prices ($)","أسعار التوصيل ($)"));
+    add(form,"p",t("Leave a governorate empty to use the first price. Write - where the company does not deliver.","اترك خانة المحافظة فارغة ليُطبَّق السعر الأول. اكتب - إذا كانت الشركة لا توصّل."));
+    const holder=add(form,"div","","desk-prices-table"),bar=add(form,"div","","actions");
+    const effect=add(form,"p"),error=add(form,"p","","desk-error");effect.setAttribute("role","status");error.role="alert";
+    function check(){
+      error.textContent="";
+      const {companies}=collect(),active=(companies||[]).filter(c=>c.enabled);
+      const missing=regions.filter(r=>!active.some(c=>c.rates.some(x=>x.region===r)));
+      effect.textContent=!companies?"":!companies.length?t("Without companies, delivery is free for customers.","بدون شركات يكون التوصيل مجانيًا على العملاء."):
+        missing.length?t("Customers cannot order from: ","لن يستطيع العملاء الطلب من: ")+missing.map(regionName).join(t(", ","، ")):"";
+    }
+    function draw(){
+      holder.replaceChildren();bar.replaceChildren();
+      const table=add(holder,"table"),head=add(add(table,"thead"),"tr"),body=add(table,"tbody");
+      const shownColumns=regions.filter(r=>columns.has(r));
+      for(const name of [t("Company","الشركة"),t("All governorates","كل المحافظات"),...shownColumns.map(regionName),""])add(head,"th",name);
+      rows.forEach((row,i)=>{
+        const line=add(body,"tr");
+        const cell=(value,label,write)=>{
+          const input=add(add(line,"td"),"input");
+          input.value=value;input.setAttribute("aria-label",label);input.autocomplete="off";
+          input.oninput=()=>{write(input.value);check();};
+          return input;
+        };
+        const name=cell(row.name,t("Company name","اسم الشركة"),v=>{row.name=v;});name.maxLength=120;
+        const first=cell(row.base,row.name+" · "+t("All governorates","كل المحافظات"),v=>{row.base=v;});
+        const others=shownColumns.map(r=>cell(row.cells[r]||"",row.name+" · "+regionName(r),v=>{row.cells[r]=v;}));
+        for(const input of [first,...others]){input.dir="ltr";input.maxLength=8;}
+        first.placeholder="0.00";
+        const last=add(line,"td");
+        if(!row.enabled)add(last,"small",t("Paused","متوقفة"));
+        button(last,"×",()=>{rows.splice(i,1);draw();}).setAttribute("aria-label",t("Remove ","حذف ")+row.name);
+      });
+      button(bar,t("+ Company","+ شركة"),()=>{rows.push({name:"",enabled:true,rates:[],base:"",cells:{}});draw();});
+      const more=add(bar,"select");
+      more.setAttribute("aria-label",t("Different price for a governorate","سعر مختلف لمحافظة"));
+      more.add(new Option(t("+ Different price for a governorate","+ سعر مختلف لمحافظة"),""));
+      for(const r of regions)if(!columns.has(r))more.add(new Option(regionName(r),r));
+      more.onchange=()=>{if(more.value){columns.add(more.value);draw();}};
+      check();
+    }
+    draw();
+    const buttons=add(form,"div","","actions");
+    const save=add(buttons,"button",t("Save prices","حفظ الأسعار"),"primary");save.type="submit";
+    const close=button(buttons,t("Back","رجوع"),()=>dialog.close());
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(submitting)return;
+      const {companies,error:wrong}=collect();
+      if(wrong){error.textContent=wrong;return;}
+      submitting=close.disabled=save.disabled=true;
+      let status=0;
+      try{
+        status=(await fetch("/api/operations/prices",{method:"PUT",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({revision:saved.revision,companies})})).status;
+      }catch{}
+      submitting=close.disabled=save.disabled=false;
+      if(status!==200){
+        error.textContent=status===409?t("Someone else changed the prices. Close this window and open it again.","غيّر شخص آخر الأسعار. أغلق النافذة وافتحها من جديد."):
+          status===403?t("Your account cannot change prices.","حسابك لا يملك صلاحية تعديل الأسعار."):
+          status===400?t("Check the names and prices. Keep at least one active company.","راجع الأسماء والأسعار، وأبقِ شركة مفعّلة واحدة على الأقل."):
+          t("Not saved. Check the connection and try again.","لم يتم الحفظ. تحقق من الاتصال وحاول مجددًا.");
+        return;
+      }
+      said=t("Prices saved.","تم حفظ الأسعار.");
+      dialog.close();await load();
+    };
+    dialog.showModal();
   }
   async function send(o,p,status,input={}){
     try{

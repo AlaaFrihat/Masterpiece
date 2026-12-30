@@ -57,5 +57,18 @@ html[data-theme="dark"] #deskPanel .desk-error{color:#ffb4a9}
 .desk-chips{display:flex;flex-wrap:wrap;gap:8px}
 .delivery-desk .desk-chips button:not([aria-pressed="true"]):hover{background:var(--ag-tint);color:inherit}
 .delivery-desk .desk-ship select{width:100%}
+.desk-ship .desk-cost:empty{display:none}
+.delivery-desk .desk-prices-open{justify-self:start}
+#deskDialog:has(.desk-prices){width:min(720px,94vw)}
+#deskDialog .desk-prices p{margin:0;font-size:13px}
+#deskDialog .desk-prices p:empty{display:none}
+#deskDialog .desk-error{color:#b3261e}
+html[data-theme="dark"] #deskDialog .desk-error{color:#ffb4a9}
+.desk-prices-table{overflow-x:auto}
+.desk-prices-table table{width:100%;border-collapse:collapse}
+.desk-prices-table th{font-size:13px;font-weight:500;text-align:start;padding:4px}
+.desk-prices-table td{padding:4px}
+.desk-prices-table input{width:100%;min-width:76px}
+.desk-prices-table td:first-child input{min-width:120px}
 .delivery-desk [hidden]{display:none}
 @media(max-width:900px){.desk-split{grid-template-columns:minmax(0,1fr)}#deskPanel{display:none;position:static;max-height:none;padding:16px}.showing #deskPanel{display:block}.showing #deskResults{display:none}.delivery-desk .desk-back{display:inline-block;margin-bottom:10px}}

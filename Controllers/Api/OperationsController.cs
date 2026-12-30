@@ -85,11 +85,44 @@ public class OperationsController(AgrismartDbContext db, StripePaymentService st
             stores[0].Merchant!.DecisionReason=null;
             foreach(var store in stores)store.StoreStatus=change.To=="APPROVED"?"ACTIVE":"INACTIVE";
         }
-        p.Revision++;
-        db.OperationsHistory.Add(new(){Revision=p.Revision,Editor=Uid,SavedUtc=DateTime.UtcNow,
-            Document=JsonSerializer.Serialize(p)});
+        Append(p);
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return Ok(new{revision=p.Revision});
+    }
+
+    void Append(Operations p)
+    {
+        p.Revision++;
+        db.OperationsHistory.Add(new(){Revision=p.Revision,Editor=Uid,SavedUtc=DateTime.UtcNow,
+            Document=JsonSerializer.Serialize(p)});
+    }
+
+    // Delivery companies and their prices, edited from the orders screen. The other settings stay as saved.
+    [HttpGet("prices")]
+    public async Task<IActionResult> Prices()
+    {
+        var policy=await Operations.Read(db);
+        if(policy.Access(Uid)!="admin")return Forbid();
+        return Ok(new{policy.Revision,regions=Operations.Regions,policy.Companies});
+    }
+
+    public record PriceList(int Revision,List<DeliveryCompany> Companies);
+
+    [HttpPut("prices"),RequestSizeLimit(180000)]
+    public async Task<IActionResult> SavePrices(PriceList input)
+    {
+        await using var tx=await db.BeginExclusiveAsync();
+        await db.Database.ExecuteSqlRawAsync("SELECT TOP(1) Revision FROM dbo.OperationsHistory WITH(UPDLOCK,HOLDLOCK) ORDER BY Revision DESC");
+        var policy=await Operations.Read(db);
+        if(policy.Access(Uid)!="admin")return Forbid();
+        if(policy.Revision!=input.Revision)return Conflict(new{message="Settings changed. Reload first."});
+        policy.Companies=input.Companies;
+        var error=policy.ValidatePolicy();
+        if(error!=null)return BadRequest(new{message=error});
+        Append(policy);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return Ok(new{policy.Revision});
     }
 }
