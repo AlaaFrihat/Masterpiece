@@ -750,3 +750,9 @@ html[data-theme="dark"] .sv-stem {
 html[data-theme="dark"] .sv-leaf {
   opacity: 0.9 !important;
 }
+
+/* Delivery line under the order total */
+.delivery-note { color: #176043; }
+.delivery-note--error { color: #a83221; }
+html[data-theme="dark"] .delivery-note { color: #6ee7b7; }
+html[data-theme="dark"] .delivery-note--error { color: #fca5a5; }

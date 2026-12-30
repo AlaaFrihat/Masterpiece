@@ -18,6 +18,11 @@
     return "$" + Number(value || 0).toFixed(2);
   }
 
+  function shippingLabel() {
+    if (Number(order.shipping) > 0) return money(order.shipping);
+    return document.documentElement.lang === "ar" ? "مجاني" : "Free";
+  }
+
   function formatDate(isoDate) {
     const date = new Date(isoDate);
     const locale = document.documentElement.lang === "ar" ? "ar-JO" : "en-JO";
@@ -87,7 +92,7 @@
     const elSub = document.getElementById("orderSubtotal");
     if (elSub) elSub.textContent = money(order.subtotal);
     const elShip = document.getElementById("orderShipping");
-    if (elShip) elShip.textContent = money(order.shipping);
+    if (elShip) elShip.textContent = shippingLabel();
     const elTax = document.getElementById("orderTaxes");
     if (elTax) elTax.textContent = money(order.taxes);
     const elDisc = document.getElementById("orderDiscount");
@@ -121,7 +126,7 @@
       ),
       "",
       `${arabic ? "المجموع الفرعي" : "Subtotal"}: ${money(order.subtotal)}`,
-      `${arabic ? "الشحن" : "Shipping"}: ${money(order.shipping)}`,
+      `${arabic ? "الشحن" : "Shipping"}: ${shippingLabel()}`,
       `${arabic ? "الضرائب" : "Taxes"}: ${money(order.taxes)}`,
       `${arabic ? "خصم القسيمة" : "Coupon discount"}: -${money(order.discount)}`,
       `${arabic ? "الإجمالي" : "Total"}: ${money(order.total)}`,

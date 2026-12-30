@@ -16,3 +16,12 @@ input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+
+/* Delivery price box in dark mode */
+html[data-theme="dark"] #pd-delivery .bg-emerald-50 {
+  background: #12392f;
+  border-color: #2c5f50;
+}
+html[data-theme="dark"] #pd-delivery .fa-truck {
+  color: #6ee7b7;
+}

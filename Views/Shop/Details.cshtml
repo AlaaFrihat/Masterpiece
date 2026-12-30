@@ -33,6 +33,7 @@
     <script src="~/js/seed-thumbnail.js" asp-append-version="true" defer></script>
     <script src="~/js/product-guides.js" asp-append-version="true" defer></script>
     <script src="~/js/product-content.js" asp-append-version="true" defer></script>
+    <script src="~/js/delivery-quote.js" asp-append-version="true" defer></script>
     <script src="~/js/product.js" asp-append-version="true" defer></script>
     <link rel="stylesheet" href="~/css/footer.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/footer-v2.css" asp-append-version="true" />
@@ -336,6 +337,20 @@
                 class="w-5 h-5 rounded-full bg-[#064e3b] cursor-pointer hover:ring-2 hover:ring-gray-300 border-2 border-transparent"
               ></span>
             </div>
+          </div>
+          <!-- Delivery price: filled by delivery-quote.js -->
+          <div id="pd-delivery" hidden class="text-sm text-gray-700">
+            <div class="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+              <i class="fa-solid fa-truck text-emerald-700" aria-hidden="true"></i>
+              <label for="pd-region" data-text-en="Delivery to" data-text-ar="التوصيل إلى">Delivery to</label>
+              <select id="pd-region" class="rounded-full border-gray-200 bg-white text-gray-800 text-sm py-1.5"></select>
+              <span class="ms-auto" aria-live="polite"><strong data-fee dir="ltr" class="text-gray-900"></strong></span>
+            </div>
+            <p class="flex justify-between gap-3 px-4 pt-3">
+              <span data-text-en="Total with delivery" data-text-ar="المجموع مع التوصيل">Total with delivery</span>
+              <strong data-total dir="ltr" class="text-gray-900"></strong>
+            </p>
+            <p data-why class="px-4 pt-2 text-xs"></p>
           </div>
           <!-- Quantity & Action Buttons -->
           <div class="space-y-3 pt-2">

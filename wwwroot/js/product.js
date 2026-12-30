@@ -295,6 +295,20 @@ document.addEventListener("DOMContentLoaded", async () => {
   window.addEventListener("agrismart:discountchange", syncProductDiscount);
   document.addEventListener("agrismart:languagechange", syncProductDiscount);
 
+  // Delivery price for the chosen governorate and quantity
+  const deliveryBox = document.getElementById("pd-delivery");
+  const updateDelivery = deliveryBox && window.agriQuote ? window.agriQuote.product(deliveryBox, () => {
+    const source = activeProduct.seller || activeProduct.merchant;
+    const databaseId = activeProduct.databaseId || (Number.isInteger(source?.id) ? source.id : null);
+    return {
+      id: databaseId ? `db_${databaseId}` : activeProduct.id,
+      name: activeProduct.name,
+      qty: parseInt(document.getElementById("qty-value")?.textContent, 10) || 1,
+      stock: activeProduct.merchant ? activeProduct.stock
+        : window.AgrismartStock?.getStock(activeProduct.id, activeProduct.name) || activeProduct.stock || 10,
+    };
+  }) : () => {};
+
   // 1. Quantity Selector with Real Stock Limit
   const minusBtn = document.getElementById("qty-minus");
   const plusBtn = document.getElementById("qty-plus");
@@ -327,6 +341,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (current < productStock) {
         quantityValue.textContent = current + 1;
         updateBtns();
+        updateDelivery();
       }
     });
 
@@ -335,6 +350,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (current > 1) {
         quantityValue.textContent = current - 1;
         updateBtns();
+        updateDelivery();
       }
     });
   }

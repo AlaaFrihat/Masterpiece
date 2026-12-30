@@ -2244,7 +2244,7 @@
     "Agrismart?": "أجري سمارت؟",
     "Questions About": "أسئلة حول",
     "We Answer Here:": "نجيب عنها هنا:",
-    "Free Shipping & Delivery Fast": "شحن مجاني وتوصيل سريع",
+    "Free Shipping Over $49": "شحن مجاني للطلبات فوق \u2066$49\u2069",
     "Super Fast Delivery, Items Arrive Without Delay!":
       "توصيل فائق السرعة، تصلك طلباتك دون تأخير!",
     "Exclusive Discounts Await": "خصومات حصرية بانتظارك",

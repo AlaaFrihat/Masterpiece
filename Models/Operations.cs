@@ -60,7 +60,8 @@ public partial class Operations
         var available=from c in Companies where c.Enabled
                       from r in c.Rates where r.Region==region
                       let fee=r.FreeFrom.HasValue && net>=r.FreeFrom.Value ? 0m : r.Fee
-                      orderby fee,c.Name
+                      // When delivery is free for the customer, the store still pays the company: take the cheapest.
+                      orderby fee,r.Fee,c.Name
                       select new {c.Name,fee,r.FreeFrom};
         var choice=available.FirstOrDefault();
         if(Companies.Count!=0 && choice==null) return null;

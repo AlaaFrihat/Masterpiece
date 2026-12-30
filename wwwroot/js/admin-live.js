@@ -308,8 +308,12 @@
       return {...c,base:base===undefined?"":base.toFixed(2),cells,saved:true};
     });
     if(!rows.length)rows.push(...known().map(name=>({name,enabled:true,rates:[],base:"",cells:{}})));
+    // One free-delivery limit for all companies. Saved limits stay as they are until this field is edited.
+    const limits=saved.companies.flatMap(c=>c.rates.map(r=>r.freeFrom)).filter(v=>v!=null);
+    const free={value:limits.length?limits[0].toFixed(2):"",edited:false};
     function collect(){
-      const companies=[];
+      const companies=[],limit=free.value.trim()?amount(free.value):null;
+      if(Number.isNaN(limit))return {error:t("Free delivery: write an amount such as 49, or leave it empty","التوصيل المجاني: اكتب مبلغًا مثل 49 أو اترك الخانة فارغة")};
       for(const row of rows){
         const name=row.name.trim(),typed=[row.base,...Object.values(row.cells)].some(v=>v.trim());
         if(!row.saved&&!typed)continue;
@@ -321,7 +325,8 @@
           if(none(text))continue;
           const fee=amount(text);
           if(Number.isNaN(fee))return {error:name+": "+t("write a price such as 3.00","اكتب سعرًا مثل 3.00")};
-          rates.push({region,fee,freeFrom:row.rates.find(r=>r.region===region)?.freeFrom??null});
+          const old=row.rates.find(r=>r.region===region);
+          rates.push({region,fee,freeFrom:old&&!free.edited?old.freeFrom??null:limit});
         }
         if(!rates.length)return {error:name+": "+t("write a price for at least one governorate","اكتب سعرًا لمحافظة واحدة على الأقل")};
         companies.push({name,enabled:row.enabled,rates});
@@ -334,6 +339,9 @@
     add(form,"h2",t("Delivery prices ($)","أسعار التوصيل ($)"));
     add(form,"p",t("Leave a governorate empty to use the first price. Write - where the company does not deliver.","اترك خانة المحافظة فارغة ليُطبَّق السعر الأول. اكتب - إذا كانت الشركة لا توصّل."));
     const holder=add(form,"div","","desk-prices-table"),bar=add(form,"div","","actions");
+    const limitInput=add(add(form,"label",t("Free delivery for orders from ($), optional","توصيل مجاني للطلبات من ($)، اختياري")),"input");
+    limitInput.dir="ltr";limitInput.maxLength=8;limitInput.placeholder="49.00";limitInput.autocomplete="off";limitInput.value=free.value;
+    limitInput.oninput=()=>{free.value=limitInput.value;free.edited=true;check();};
     const effect=add(form,"p"),error=add(form,"p","","desk-error");effect.setAttribute("role","status");error.role="alert";
     function check(){
       error.textContent="";

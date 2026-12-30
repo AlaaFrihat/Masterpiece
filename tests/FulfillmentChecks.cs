@@ -50,6 +50,8 @@ Check(policy.Quote(30,"Amman")!.Shipping==0,"Free shipping includes threshold");
 Check(policy.Quote(30,"Irbid")!.Total==38,"Province pricing");
 Check(policy.Quote(30,"Ajloun")==null && policy.Quote(30,"Unknown")==null,"No unserved delivery");
 Check(string.Join(",",policy.Offers("Amman").Select(c=>c.Name+c.Fee.ToString("0")))=="Two2,One3" && policy.Offers("Ajloun").Length==0,"Active companies for the governorate, cheapest first");
+var bothFree=new Operations{Companies=[new("A",true,[new("Amman",4m,49m)]),new("B",true,[new("Amman",3m,49m)])]};
+Check(bothFree.Quote(49,"Amman") is {Shipping:0,Carrier:"B"} && bothFree.Quote(48.99m,"Amman") is {Shipping:3,Carrier:"B"},"Free delivery still picks the cheapest company");
 policy.Companies[1].Rates.Add(new("Amman",3,null));
 Check(policy.ValidatePolicy()!=null,"Reject duplicate coverage");
 policy.Companies[1].Rates.RemoveAt(1);

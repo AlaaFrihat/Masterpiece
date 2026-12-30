@@ -133,3 +133,11 @@ test("Editing keeps the saved free-delivery limits and refuses a wrong price",as
   set("Fast · All governorates","3");await save();
   assert.deepEqual(JSON.parse(JSON.stringify(writes[0].companies[0].rates)),[{...rates[0],fee:3},{...rates[1],fee:3},rates[2]]);
 });
+test("The free-delivery limit covers every company and governorate, and can be cleared",async()=>{
+  const rates=["Amman","Irbid","Aqaba"].map(region=>({region,fee:2,freeFrom:null}));
+  const {writes,set,save,form,field}=await editor([{name:"Fast",enabled:true,rates}],[{name:"Fast",fee:2}]);
+  const limit=field("Free delivery for orders from ($), optional","input"),type=v=>{limit.value=v;limit.oninput();};
+  type("x");await save();assert.equal(writes.length,0);assert.match(form.text(),/write an amount such as 49/);
+  type("49");await save();assert.deepEqual([...writes[0].companies[0].rates.map(r=>r.freeFrom)],[49,49,49]);
+  type("");await save();assert.deepEqual([...writes[1].companies[0].rates.map(r=>r.freeFrom)],[null,null,null]);
+});
